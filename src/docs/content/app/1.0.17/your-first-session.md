@@ -3,14 +3,14 @@ This page walks through one session, from an empty terminal to a finished task, 
 ## Install it
 
 ```bash
-pip install 'igni-core[decisions]==1.0.5'
+pip install 'igni-core[decisions]==1.0.17'
 ```
 
-Python 3.12 exactly. The command it installs is `igni`. That works today: `igni-core` is on PyPI at **1.0.5**.
+Python 3.12 exactly. The command it installs is `igni`. `igni-core` is on PyPI at **1.0.17**.
 
-**Use `igni-core`, not `ignite-ember`.** The `ignite-ember` name on PyPI is still **1.0.3**, the pre-split monolith — so `pip install ignite-ember` gives you that older release, not the new backend, until the alias package ships. `igni-core` puts both `igni` and `ignite-ember` on your `PATH`, so `igni --version` works straight away. [Changes and upgrades](/docs/core/changelog) has the version story.
+**Use `igni-core`, not `ignite-ember`.** The `ignite-ember` name on PyPI is an alias of `igni-core`, but it is published only at **1.0.4** — so `pip install ignite-ember` gives you that older release, not the current one. `igni-core` puts `igni` on your `PATH`, so `igni --version` works straight away. [Changes and upgrades](/docs/core/changelog) has the version story.
 
-There is also a Homebrew formula, `brew install ignite-ember/tap/ignite-ember`. It installs the published `ignite-ember` (the pre-split monolith, 1.0.3) and puts the `ignite-ember` command on your `PATH` — not `igni`; use `pip install igni-core` for the current backend.
+There is also a Homebrew formula, `brew install ignite-ember/tap/igni-core`. It puts `igni` on your `PATH`, but the formula is still at 1.0.4; use `pip install igni-core` for the current backend.
 
 Check it:
 
@@ -80,7 +80,7 @@ igni -m "In one sentence, what does this project do?"
 
 That is the whole interaction. The CLI runs one task and exits — there is no chat in the terminal. The exit code is 0 when the turn happened and 1 when it did not, which makes it safe to use from a script.
 
-`--verbose` — the flag's own help says *Show routing and reasoning* — turns on the `show_routing` and `show_reasoning` settings in igni's `display` block. An extension reads them through the host API; the terminal renderer prints neither of them, so on the command line the flag changes what igni records rather than what you see.
+`--verbose` sets the `show_routing` and `show_reasoning` settings in igni's `display` block for the run; its own help adds that `igni -m` itself prints no routing lines. An extension reads them through the host API; the terminal renderer prints neither of them, so on the command line the flag changes what igni records rather than what you see.
 
 ## What the first run in a folder does
 
@@ -135,7 +135,7 @@ That is the single most common reason a first run produces nothing. Four flags d
 
 | Flag | What the agent may do |
 |---|---|
-| `--read-only` | Read-only shell commands, web search and URL fetches run unasked. Edits and every other command are **refused**, not asked. |
+| `--read-only` | Read-only shell commands, web search and URL fetches, and `read_document` (PDF, Office and other document files in the project) run unasked. Edits and every other command are **refused**, not asked. |
 | `--accept-edits` | File edits are approved; shell commands are still asked for. |
 | `--auto-approve` | Everything is approved. Do not use it in a repository you care about. |
 | `--strict` | Nothing runs without an explicit allow rule, reads included. |

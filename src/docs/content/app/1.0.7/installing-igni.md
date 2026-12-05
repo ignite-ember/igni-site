@@ -142,7 +142,7 @@ Optional extras:
 |---|---|
 | `decisions` | igni's local decision model, used by Bypass mode's last check. The desktop app always installs it. |
 | `mcp` | MCP server support. |
-| `web` | DuckDuckGo search. |
+| `web` | The older `duckduckgo-search` package. Web search works without it: its DuckDuckGo dependency comes with the base install. |
 
 The CLI has no interactive chat in the terminal. Run with no arguments, it says so and lists what it can do:
 
