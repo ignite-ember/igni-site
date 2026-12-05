@@ -79,14 +79,16 @@ export function DocArticlePage(props?: { package?: string; version?: string; slu
 
   if (!view.found || !doc) {
     return (
-      <Blankslate spacious>
-        <Blankslate.Visual><BookIcon size={24} /></Blankslate.Visual>
-        <Blankslate.Heading>Article not found</Blankslate.Heading>
-        <Blankslate.Description>
-          The documentation page you're looking for doesn't exist.
-        </Blankslate.Description>
-        <Blankslate.PrimaryAction href="/docs">Back to docs</Blankslate.PrimaryAction>
-      </Blankslate>
+      <div className="doc-not-found">
+        <Blankslate spacious>
+          <Blankslate.Visual><BookIcon size={24} /></Blankslate.Visual>
+          <Blankslate.Heading>Article not found</Blankslate.Heading>
+          <Blankslate.Description>
+            The documentation page you're looking for doesn't exist.
+          </Blankslate.Description>
+          <Blankslate.PrimaryAction href="/docs">Back to docs</Blankslate.PrimaryAction>
+        </Blankslate>
+      </div>
     )
   }
 

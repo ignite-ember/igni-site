@@ -25,7 +25,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: The ref is a release tag
         env:
@@ -60,19 +60,6 @@ jobs:
       - run: npm run build
       - run: npm test
 
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
-      - name: Playwright (chromium)
-        run: npx playwright test --project=chromium
-
-      - name: Keep the Playwright results on failure
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-results
-          path: test-results/
-          retention-days: 7
-
       - name: Keep the build for the deploy
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -81,8 +68,43 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-  production:
+  # The Playwright suite in four parallel shards, after the ref checks above:
+  # one job ran it in about 19 of its 20 minutes.
+  e2e:
     needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Playwright (chromium), shard ${{ matrix.shard }} of 4
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}/4
+
+      - name: Keep the Playwright results on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+
+  production:
+    needs: [check, e2e]
     permissions:
       contents: read
       id-token: write

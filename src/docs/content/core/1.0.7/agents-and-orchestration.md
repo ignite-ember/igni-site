@@ -113,7 +113,7 @@ All under `orchestration:` in `.igni/config.yaml` (project) or `~/.igni/config.y
 | `max_ephemeral_per_session` | `5` | the store refuses past it; `create_agent` catches the refusal and returns `Error creating agent: ...` |
 | `max_nesting_depth` | `5` | see below |
 
-**Nesting.** A spawned agent with `can_orchestrate: true` gets its own spawn tools at the next depth. Of the bundled agents, `editor`, `docs`, `qa`, `architect`, `explorer` and `reviewer` have it; `debugger`, `simplifier`, `plan_researcher` and `visualizer` do not. At the last allowed level the tools are withheld rather than given and refused, and a spawn past the limit returns `Error: Maximum nesting depth (5) reached.` `max_total_agents` caps the same recursion by total count across the session.
+**Nesting.** A spawned agent with `can_orchestrate: true` gets its own spawn tools at the next depth. Of the bundled agents, `editor`, `docs`, `qa`, `architect`, `explorer`, `reviewer` and `security` have it; `debugger`, `simplifier`, `plan_researcher` and `visualizer` do not. At the last allowed level the tools are withheld rather than given and refused, and a spawn past the limit returns `Error: Maximum nesting depth (5) reached.` `max_total_agents` caps the same recursion by total count across the session.
 
 `sub_team_timeout` counts the agent's own work only. Time spent waiting for a person to answer an approval is taken out of the spawn's budget, and out of every enclosing spawn's, so a specialist waiting on you is not aborted for it.
 

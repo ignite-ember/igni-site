@@ -16,7 +16,7 @@ As of 2026-11-22:
 
 | | Published | Not published |
 |---|---|---|
-| igni-core | `igni-core` on PyPI, at **1.0.4** and **1.0.5** — the post-split package, whose module is `igni_core` | `igni-cloud` is not on PyPI; and `ignite-ember` on PyPI is still the pre-split monolith (**1.0.3**, module `ember_code`), not yet the alias that re-exports `igni-core` |
+| igni-core | `igni-core` on PyPI, at **1.0.4** and **1.0.5** — the post-split package, whose module is `igni_core` | `igni-cloud` is not on PyPI. `ignite-ember` on PyPI is the alias that installs `igni-core`, but only at **1.0.4**: `pip install ignite-ember` gives you igni-core 1.0.4, not the current release |
 
 **This documentation describes 1.0.5** — the current release, which is the version the rest of these pages are written against. Where that is ahead of what is published, this page says so. [Installing igni](/docs/app/installing-igni) carries the same note.
 
@@ -37,9 +37,9 @@ The alias package is not a fork. It carries metadata and nothing else, and depen
 pip install 'igni-core[decisions]==1.0.5'   # the backend and the decisions service
 ```
 
-`igni-core` is on PyPI now (1.0.4 and 1.0.5), so that command works today. The `ignite-ember` name, however, still serves the pre-split monolith (1.0.3) on PyPI; the alias package that re-exports `igni-core` is not published yet, so `pip install ignite-ember` does **not** give you the new backend for the moment — install `igni-core` directly. Once the alias ships, it re-exports every extra `igni-core` has, so `ignite-ember[decisions]` will install the decisions service along with the backend.
+`igni-core` is on PyPI now (1.0.4 and 1.0.5), so that command works today. The alias re-exports every extra `igni-core` has, so `ignite-ember[decisions]` installs the decisions service along with the backend. It is published only at **1.0.4**, though, so `pip install ignite-ember` gives you igni-core 1.0.4. Install `igni-core` directly for the current release.
 
-Both commands point at the same entry point, `igni_core.__main__:main`, so an existing shell alias or script keeps working.
+In 1.0.4 both commands pointed at the same entry point, `igni_core.__main__:main`. **From 1.0.5, `igni-core` installs only `igni`**: a script or shell alias that still calls `ignite-ember` has to call `igni`.
 
 **The cloud layer moved out.** `igni-cloud` is a separate distribution now, found through the `igni.layers` and `igni.storage` entry points: `igni.layers` names `CloudLayer`, and `igni.storage` names `PostgresStorage`. A deployment that used the shared PostgreSQL store installs it explicitly. It is not on PyPI yet either.
 

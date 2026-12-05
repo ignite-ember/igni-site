@@ -1,0 +1,385 @@
+Fleet's gateway is an ordinary network service, but the node agent runs microVMs on a real KVM host and needs the host set up for it. This page is what a host must bring and the configuration each binary reads; [Deployment](/docs/fleet/deployment) is how you lay the binaries and manifests down.
+
+## What a host needs
+
+- **Linux on x86_64 with KVM.** Bare metal with local NVMe is recommended. Nested virtualisation works but makes the first request after a restore several times slower.
+- **ext4 with encryption enabled** (`mkfs.ext4 -O encrypt`) for the node's `data_dir`. VM state is encrypted with fscrypt, which XFS does not have.
+- **dm-crypt and loop devices** for the per-VM volumes, which are `aes-xts-plain64`.
+- **cgroup v2** for the jailer, and **nftables** for VM networking.
+- **No swap**, unless you set `storage.allow_swap`.
+- **Shared storage** for volumes (`storage.volumes_dir`, for example NFS), so a VM can move between nodes.
+- **A key service.** Vault or OpenBao, with the Transit engine (`keys.provider = "transit"`).
+- **PostgreSQL** for the gateway.
+
+Arm64 hosts are not supported yet.
+
+## Configuration
+
+Each binary reads one TOML file and checks it with `--check`:
+
+```bash
+igni-gateway    --config /etc/igni/gateway.toml    --check
+igni-gateway    --config /etc/igni/gateway.toml    --migrate
+igni-node-agent --config /etc/igni/node-agent.toml --check
+```
+
+The gateway needs at least:
+
+| Section | Keys |
+|---|---|
+| `[public]` | `listen` — where clients connect |
+| `[nodes]` | `listen`, plus TLS and client-certificate settings; nodes connect over mutual TLS |
+| `[database]` | `url` |
+| `[igni_server]` | `url`, `client_id`, `private_key_file` |
+| `[licence]` | `file` (default `/etc/igni/licence/licence.json`) |
+
+The node agent needs at least `data_dir`, `[firecracker] binary` and `jailer`, `[image] kernel`, `rootfs` and `version`, `[storage] volumes_dir` and `keys_dir`, `[network] egress_interface`, and `[api] unix_socket`. On an air-gapped network, also set `air_gapped = true` and list what VMs may reach under `[[network.allow]]`.
+
+No ports have defaults; every listener is one you set. Inside each VM, igni listens on port 8765, and the guest agent on vsock port 1024.
+
+The gateway and the node agent each register with igni server as a **platform** client and are approved by a super admin on the portal's **Services** page, the same way a service is.
+
+## What `--check` prints
+
+`--check` validates the file and prints the **effective configuration**: the file merged with every default, as TOML, then (the node agent) what it found of the host's forward firewall, as comments ([A firewall on the node host](#a-firewall-on-the-node-host)), followed by `ok` (the gateway: `<file>: ok`). Secrets are masked as `***`: a password in a URL (`postgres://gateway:***@db/gateway`), a webhook's path, and any inline key, token or secret. An optional setting that is not set is left out. Run it after every upgrade to see what changed underneath your file.
+
+## Sleep, memory and lifecycle settings on a node
+
+The node agent's `[memory]` section sets how much of the host it keeps free; the paused tier and the balloon act on it:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `memory.low_watermark_mib` | 2048 | Below this much free memory the node is under **pressure**: it reclaims from running VMs (trim and free page hinting) up to `high_watermark_mib`, and sends paused VMs to disk (snapshot, then their Firecracker process is stopped and its memory freed), the longest paused first, until it is above this again. A new VM that does not fit sends paused VMs to disk the same way before it is refused. A VM sent to disk wakes from its snapshot on its next use. |
+| `memory.high_watermark_mib` | 3072 | Where reclaim from running VMs stops. |
+| `memory.placement_reserve_mib` | 1024 | Kept free beyond what placements are promised. |
+| `memory.interval_ms` | 1000 | The memory tick: the balloon, reclaim and the paused tier. |
+| `memory.reclaim_min_rss_mib` | 64 | Only VMs backing at least this much are reclaimed from. |
+| `memory.expected_fraction`, `min_expected_mib` | 0.25, 256 | A profile's expected use when it names none: the fraction of its most memory, at least the minimum. |
+| `memory.max_ceiling_mib` | 65536 | The largest VM this node runs. |
+
+The `[lifecycle]` section is how a VM sleeps and wakes on this node:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `lifecycle.pause_on_idle` | true | An idle VM is paused in place (memory kept) instead of written to disk at once. |
+| `lifecycle.pause_snapshot` | true | A paused VM is snapshotted in the background, so sending it to disk later is only a stop. |
+| `lifecycle.pause_max_s` | 86400 | The **upper bound** on how long any VM stays paused. Each VM's own limit is its profile's `pause_max_s` (default 300 s), set in the portal. |
+| `lifecycle.idle_tick_ms` | 500 | How often VMs are checked for idleness. |
+| `lifecycle.restore_mode` | `uffd` | How a snapshot is restored: `uffd` (pages on demand, with the working set prefetched), `file`, or `auto`. |
+| `lifecycle.ws_record_ms`, `ws_max_pages` | 2000, 65536 | The working set recorded after a restore, and its largest size. |
+| `lifecycle.journal_gib`, `journal_ram_pct` | 0, 5 | The suspend journal's size: `journal_gib`, or that share of the host's RAM (at least 8 GiB). |
+| `lifecycle.merge_delay_ms`, `merge_parallel` | 3000, 8 | When and how many suspend records are merged in the background. |
+| `lifecycle.stop_parallel`, `stop_timeout_s`, `stop_cleanup_s` | 32, 120, 30 | Stopping the agent: VMs suspended at once, how long that may take, then the clean-up. The service manager's stop timeout must be longer than their sum. |
+| `lifecycle.wake_lead_ms`, `wake_tick_ms`, `min_sleep_s` | 500, 100, 5 | Timed wakes: how early a VM is resumed before igni asked, and the shortest sleep worth taking. |
+| `lifecycle.hook_timeout_ms` | 30000 | Each image hook in the guest. |
+| `lifecycle.before_suspend_timeout_ms`, `flush_timeout_ms`, `attach_timeout_ms` | 60000 each | Those guest steps. |
+
+`storage.keep_policy = "pressure"` (the default) keeps a VM that was sent to disk *hot* (its key and volume mapped) while there is room, so it still wakes in about 150 ms; `keep_max_s` (86400) and `keep_max_producers` (2000) bound that.
+
+## The guests' DNS resolver
+
+A guest resolves names through the resolvers in its `/etc/resolv.conf`. Unset, that is the image's own, `8.8.8.8`, and the node adds no rule for it: under `internal` egress it is reachable only if you allow it yourself. To use your network's resolver instead — Azure's `168.63.129.16`, a VPC's `.2` address, an internal DNS server — name it in the node agent's file:
+
+```toml
+[network]
+egress_interface = "eth0"
+guest_dns = ["168.63.129.16"]
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `network.guest_dns` | `[]` (the image's `8.8.8.8`) | Up to three IPv4 addresses, in the order a guest tries them. Each is reachable from every VM on port 53 (TCP and UDP) under either egress, and nothing else on it is: the node adds that rule itself (`guest-dns` in `nft list ruleset`), so drop any `[[network.allow]]` entry or host rule you added for DNS. On a host with Docker or another firewall that drops forwarded packets, see [A firewall on the node host](#a-firewall-on-the-node-host). |
+
+The resolvers are handed to the guest on its kernel command line (`igni.dns=`), so they apply to a VM booted after the change. A suspended VM and the warm bases were booted with the old resolver: with `guest_dns` set, its value is part of every snapshot's key, and a change boots those VMs afresh at their next wake (their volume kept, their memory not) instead of resuming a guest whose resolver is no longer allowed. More than one resolver needs a guest image newer than Fleet 0.1.8 (its igni-init reads one); one works with every image. `--check` prints the setting, and refuses an address that is not IPv4, more than three, or `igni.dns=` in `[image] boot_args` alongside it.
+
+## A firewall on the node host
+
+The node forwards each guest's traffic from its veth (`igv<slot>`) out of `network.egress_interface`, and its own table (`igni_node`) accepts what the guest may reach: the `guest_dns` resolvers, `[[network.allow]]`, and under `internet` egress anything outside `network.blocked`. A forwarded packet passes every firewall chain on the host's forward hook, though, and a drop in any of them is final: an accept in `igni_node` does not stop another chain from dropping the same packet. Docker sets the iptables `FORWARD` chain's policy to `DROP`; ufw does by default (`DEFAULT_FORWARD_POLICY="DROP"`). On such a host, without more, every guest's DNS lookups and egress are dropped although the node's own rules accept them.
+
+So when the iptables `FORWARD` chain can drop (its policy is `DROP`, or it has rules), the node agent accepts its guests' traffic there too, in a chain of its own:
+
+```text
+-A FORWARD -j IGNI-FORWARD
+-A IGNI-FORWARD -s 10.200.0.0/16 -i igv+ -m comment --comment igni-guests-out -j ACCEPT
+-A IGNI-FORWARD -d 10.200.0.0/16 -o igv+ -m conntrack --ctstate RELATED,ESTABLISHED -m comment --comment igni-guests-back -j ACCEPT
+```
+
+(`10.200.0.0/16` is `network.link_net`.) It accepts only packets from the VMs' veths and the replies back to them, so Docker's containers and the rest of the host keep their own rules; and it does not decide what a guest reaches: the `igni_node` table and each VM's namespace still drop everything outside `guest_dns`, `[[network.allow]]` and the VM's egress, whatever `IGNI-FORWARD` accepts. Docker keeps the chain across its restarts (it re-inserts its own jumps above it); a firewall reload that flushes it (`ufw reload`, `iptables -F`) is undone within 5 seconds, with a warning in the agent's log. The agent takes the chain out when it stops. On a host whose `FORWARD` chain drops nothing it adds nothing, and adds the chain if Docker or a firewall starts dropping later.
+
+A forward chain in another nftables table cannot be answered from iptables: firewalld's (`table inet firewalld`), or one in your own `/etc/nftables.conf` with `policy drop`. The agent names such a chain in a warning at start; accept interfaces `igv*` there (firewalld: put them in a zone that forwards, such as `trusted`), or the guests' DNS and egress fail.
+
+`--check` (run as root) ends with what it found, as comments:
+
+```text
+# host forward firewall: Docker makes the iptables FORWARD chain drop by default (policy DROP); the agent accepts its guests' forwarded traffic there in chain IGNI-FORWARD (from igv+ in 10.200.0.0/16, and replies back), jumped to first from FORWARD, put back within 5s if removed, taken out when the agent stops: in place. What a guest reaches is still decided by the igni_node table.
+ok
+```
+
+and a `# WARNING host forward firewall:` line for each nftables chain it cannot answer.
+
+## Every setting and its default
+
+What `--check` prints for the smallest node agent file (a test node with file keys):
+
+```toml
+air_gapped = false
+allow_plaintext_keys = true
+data_dir = "/var/lib/igni"
+images = []
+
+[api]
+unix_socket = "/run/igni/node-agent.sock"
+
+[balloon]
+base_hint_timeout_ms = 500
+default_normal_mib = 1024
+deflate_on_oom = true
+enabled = true
+free_page_hinting = true
+free_page_reporting = false
+grow_below_mib = 256
+grow_step_mib = 512
+headroom_mib = 512
+hint_timeout_ms = 300
+idle_settle_ms = 5000
+inactive_settle_ms = 500
+min_grant_mib = 32
+min_shrink_mib = 64
+pause_settle_ms = 300
+psi_grow_avg10 = 10.0
+psi_timeout_ms = 500
+reporting_order = 3
+settle_after_idle_s = 3
+settle_before_pause = "idle"
+settle_ms = 3000
+shrink_after_s = 30
+shrink_slack_mib = 256
+stall_ticks = 5
+stats_interval_s = 1
+stats_stale_ms = 2500
+
+[firecracker]
+api_timeout_s = 60
+binary = "/usr/local/bin/firecracker"
+gid = 200000
+jailer = "/usr/local/bin/jailer"
+log_level = "Warn"
+prespawn = 32
+uid_base = 200000
+volume_cache = "Writeback"
+
+[image]
+bind_timeout_s = 60
+boot_args = "console=ttyS0 reboot=k panic=1 pci=off quiet ro rootfstype=squashfs init=/sbin/igni-init"
+kernel = "/var/lib/igni/image/vmlinux"
+ready_timeout_s = 120
+rootfs = "/var/lib/igni/image/rootfs.squashfs"
+version = "base"
+warm_base = true
+
+[keys]
+provider = "file"
+
+[layer_builder]
+command = "/opt/igni/fleet/image/profile/build_layer.sh"
+enabled = false
+offline = false
+timeout_s = 7200
+work_dir = "/var/lib/igni-node/layer-build"
+
+[layer_trust]
+keys = []
+revoked = []
+
+[lifecycle]
+after_restore_delay_ms = 0
+attach_timeout_ms = 60000
+before_suspend_timeout_ms = 60000
+flush_timeout_ms = 60000
+guest_call_timeout_ms = 10000
+hint_before_suspend = false
+hint_threshold_mib = 64
+hook_timeout_ms = 30000
+hot_threshold = 0.8
+idle_tick_ms = 500
+journal_full_wait_ms = 30000
+journal_gib = 0
+journal_ram_pct = 5
+journal_warn_pct = 75
+merge_delay_ms = 3000
+merge_parallel = 8
+min_sleep_s = 5
+park_port = 0
+pause_max_s = 86400
+pause_on_idle = true
+pause_snapshot = true
+prefetch_direct_threads = 1
+prefetch_populate = false
+prefetch_threads = 8
+restore_mode = "uffd"
+resume_readahead = false
+status_timeout_ms = 2000
+stop_cleanup_s = 30
+stop_parallel = 32
+stop_timeout_s = 120
+stream_connect_timeout_ms = 5000
+trim_before_suspend = false
+wake_lead_ms = 500
+wake_tick_ms = 100
+warm_stream_port = 8765
+warm_stream_s = 5
+ws_compression = "lz4"
+ws_max_pages = 65536
+ws_record_grace_ms = 50
+ws_record_ms = 2000
+ws_record_until = "window"
+ws_zstd_level = 1
+wsz_verify = false
+zero_removed_ms = 20
+
+[memory]
+expected_fraction = 0.25
+high_watermark_mib = 3072
+interval_ms = 1000
+low_watermark_mib = 2048
+max_ceiling_mib = 65536
+min_expected_mib = 256
+placement_reserve_mib = 1024
+reclaim_min_rss_mib = 64
+
+[network]
+allow = []
+blocked = [
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "169.254.0.0/16",
+    "100.64.0.0/10",
+]
+egress = "internal"
+egress_interface = "eth0"
+guest_dns = []
+link_net = "10.200.0.0"
+
+[storage]
+allow_swap = false
+expire_tick_s = 30
+fence_check_ms = 2000
+keep_mapped_s = 600
+keep_max_producers = 2000
+keep_max_s = 86400
+keep_policy = "pressure"
+keys_dir = "/var/lib/igni/keys"
+offload_after_s = 604800
+read_ahead_kb = 128
+state_encryption = "fscrypt"
+volume_size_gb = 8
+volumes_dir = "/srv/igni/volumes"
+```
+
+And for the smallest gateway file:
+
+```toml
+[autoscale]
+cooldown_s = 300
+idle_after_s = 600
+min_nodes = 1
+target_utilization = 0.75
+
+[background]
+busy_backoff_max_s = 300
+busy_backoff_s = 10
+erasures_per_node = 2
+max_load_per_cpu = 1.5
+prestarts_per_node = 2
+slot_lease_s = 600
+
+[compliance]
+alert_cooldown_s = 600
+idle_erasure_tick_s = 60
+idle_erasures_per_tick = 200
+idle_erasures_queued_per_node = 50
+overdue_after_s = 300
+
+[database]
+pool_size = 16
+url = "postgres://gateway:***@db:5432/gateway"
+
+[drain]
+grace_s = 300
+moves_per_minute = 60
+rebalance_imbalance = 0.3
+
+[events]
+backoff_max_s = 600
+deliver_method = "deliver_service_events"
+deliver_timeout_s = 45
+max_attempts = 5
+
+[health]
+dead_after_s = 15
+poll_ms = 2000
+suspect_after_s = 6
+
+[igni_server]
+alg = "ES256"
+client_id = "gateway"
+feed_wait_s = 25
+poll_producers_ms = 5000
+poll_wakes_ms = 2000
+private_key_file = "/tmp/c/key.pem"
+url = "https://igni.example"
+
+[layers]
+build_timeout_s = 7200
+copy_timeout_s = 1800
+wake_wait_s = 20
+
+[licence]
+file = "/etc/igni/licence/licence.json"
+
+[nodes]
+ensure_timeout_s = 120
+request_timeout_s = 30
+static_nodes = []
+stream_port = 8765
+stream_timeout_s = 15
+
+[placement]
+expected_fraction = 0.25
+lease_s = 60
+max_overcommit = 4.0
+min_expected_mib = 256
+reserve_mib = 512
+
+[provisioning]
+enabled = true
+per_minute = 60
+rollout_batch = 10
+
+[public]
+allowed_origins = []
+hold_timeout_s = 20
+listen = "0.0.0.0:8443"
+max_buffered_messages = 256
+max_page_bytes = 33554432
+max_reconnects = 3
+page_timeout_s = 30
+pre_wake = true
+pre_wake_per_ip_per_minute = 30
+reconnect_window_s = 300
+
+[queue]
+live_first = true
+org_max_awake = 0
+reserved_workers = 2
+workers = 8
+```
+
+Every field and its default live in the code — `crates/gateway/src/config.rs` and `crates/node-agent/src/config.rs` — and the per-component references spell out the sections that matter in production: see the [gateway reference](/docs/fleet/gateway-reference#configuration) and the [node agent reference](/docs/fleet/node-agent-reference#configuration), which also covers each VM's own egress.
+
+## Where to go next
+
+- **[Deploying the gateway and the node agent](/docs/fleet/deployment)** — the Helm chart, Compose file and systemd unit that write and mount these files.
+- **[Node agent reference](/docs/fleet/node-agent-reference)** — VM isolation, per-VM egress and the full configuration surface.
+- **[Gateway reference](/docs/fleet/gateway-reference)** — the licence clock, metrics and the egress guarantee.

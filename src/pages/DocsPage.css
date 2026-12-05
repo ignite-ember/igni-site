@@ -628,6 +628,12 @@
     min-height: var(--base-size-44);
   }
 
+  /* And the not-found page's way back, which an old version's link to an
+     article it did not have lands on. */
+  .doc-not-found a {
+    min-height: var(--base-size-44);
+  }
+
   /* So is the old-version banner's link to the latest docs. */
   .doc-version-banner a {
     display: inline-flex;

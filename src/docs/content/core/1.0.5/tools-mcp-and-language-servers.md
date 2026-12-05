@@ -9,7 +9,7 @@ Built-ins live in a single catalog — one `ToolSpec` subclass per tool, assembl
 | `Write` | `save_file` | agno's `FileTools` with every other function switched off |
 | `Edit` | `edit_file`, `edit_file_replace_all`, `create_file` | |
 | `Bash` (alias `BashOutput`) | `run_shell_command`, `read_process_output`, `await_process`, `watch_process`, `stop_process`, `list_processes` | |
-| `WebSearch` | `web_search`, `search_news` | needs the optional duckduckgo dependency |
+| `WebSearch` | `web_search`, `search_news` | DuckDuckGo; its dependency comes with igni-core |
 | `WebFetch` | `fetch_url`, `fetch_json` | TLS verification is never disabled |
 | `Schedule` | `schedule_task`, `list_scheduled_tasks`, `cancel_scheduled_task` | never gated on confirmation |
 | `NotebookEdit` | `notebook_read`, `notebook_read_cell`, `notebook_edit_cell`, `notebook_add_cell`, `notebook_remove_cell` | |
@@ -29,7 +29,7 @@ This is deliberate and it is load-bearing. The `Write` spec constructs agno's `F
 
 Ordinary files are read through the shell: `cat path`, `sed -n '10,40p' path`, `rg pattern`. ripgrep is a hard dependency of the package, so `rg` is there. The permission schema states the consequence outright — the `file_read` category is left unmapped to any function, because igni has no read tool and pointing the category at the shell would silently govern writes too.
 
-The flag that will bite you is `--strict`. It selects `dontAsk` — deny-by-default — and since reads go through `run_shell_command`, denying the shell denies reads. There is no "allow the safe reads" shortcut; pair it with explicit `permissions.allow` entries. (Hooks run on a separate path that no permission gates.)
+The flag that will bite you is `--strict`. It selects `dontAsk`, which denies anything no allow rule names, and since reads go through `run_shell_command`, that denies reads too. Pair it with explicit `permissions.allow` entries. `--read-only` is the safe-reads shortcut: read-only shell commands run, everything else is refused. (Your own hooks run on a separate path that no permission gates; `--strict` makes your group's hooks ask first.)
 
 `run_shell_command` takes one string, executed via `/bin/sh -c`, so pipes, redirection, `&&`, globs and builtins all work. Pass a single string, not an argv list — a list is tolerated, but it is simply joined with spaces before execution, which is not what argv semantics would give you. Defaults: `timeout=7` seconds, `background=False`, `tail=100`. A foreground command that exceeds the timeout is **automatically backgrounded** and its PID returned rather than killed. `await_process` defaults to 3600 seconds and is clamped to 24 hours.
 
@@ -129,8 +129,8 @@ Resolution is permission-aware: denied tools are dropped at build time and never
 | `file_write` | `ask` |
 | `shell_execute` | `ask` |
 | `shell_restricted` | `allow` (unmapped) |
-| `web_search` | `allow` |
-| `web_fetch` | `allow` |
+| `web_search` | `ask` |
+| `web_fetch` | `ask` |
 | `git_push` | `ask` |
 | `git_destructive` | `ask` |
 | `mode` | `default` |
@@ -144,5 +144,5 @@ A confirmation gate is only real if it names a function that exists. Two did not
 ## Where to go next
 
 - **[Building extensions](/docs/core/building-extensions)** — adding tools of your own.
-- **[Permissions and safety](/docs/core/permissions-and-safety)** — the six categories these tools fall into, and who may grant them.
+- **[Permissions and safety](/docs/core/permissions-and-safety)** — the categories these tools fall into, and who may grant them.
 - **[Hooks, workflows and scheduled tasks](/docs/core/hooks-workflows-and-scheduled-tasks)** — running your own code when igni does something.

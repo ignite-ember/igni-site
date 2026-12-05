@@ -98,14 +98,16 @@ export function DocPackagePage(props?: { package?: string; version?: string }) {
 
   if (!pkg) {
     return (
-      <Blankslate spacious>
-        <Blankslate.Visual><BookIcon size={24} /></Blankslate.Visual>
-        <Blankslate.Heading>Documentation not found</Blankslate.Heading>
-        <Blankslate.Description>
-          There is no documentation package by that name.
-        </Blankslate.Description>
-        <Blankslate.PrimaryAction href="/docs">Back to docs</Blankslate.PrimaryAction>
-      </Blankslate>
+      <div className="doc-not-found">
+        <Blankslate spacious>
+          <Blankslate.Visual><BookIcon size={24} /></Blankslate.Visual>
+          <Blankslate.Heading>Documentation not found</Blankslate.Heading>
+          <Blankslate.Description>
+            There is no documentation package by that name.
+          </Blankslate.Description>
+          <Blankslate.PrimaryAction href="/docs">Back to docs</Blankslate.PrimaryAction>
+        </Blankslate>
+      </div>
     )
   }
 

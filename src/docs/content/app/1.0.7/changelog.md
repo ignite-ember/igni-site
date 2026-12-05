@@ -18,15 +18,6 @@ The igni app is the desktop app and the web client. It ships **in lockstep with 
 
 **This documentation describes 1.0.7** — the current release. There is no separate 1.0.6 snapshot: what 1.0.6 changed is below, and these pages include it.
 
-## igni app 1.0.5
-
-1.0.5 follows 1.0.4 in the same lockstep with igni-core, so it installs `igni-core==1.0.5` on first launch. It carries the fixes the end-to-end test campaign turned up against the real backend, server and model, each one held by a test:
-
-- **The window tells the truth about the igni server.** The account chip's `cloud_connected` follows the last real request the session made — a connection error, a timeout or a 5xx makes it false, the next success makes it true — with no polling and no extra traffic. A 401 or 403 stays a credentials problem, not a reachability one.
-- **A signed-in person is not pushed to a login form because the server is down.** The sign-in wall follows the account, not the connection: the chip reads "signed in, but the igni server is not answering" and the person stays signed in.
-- **A pending approval survives the tab it was asked in.** Closing the tab no longer strands a run that is waiting for an answer.
-- **The app's per-launch window token no longer sits in the process list.** The shell hands the backend its token over a pipe (`IGNI_WS_TOKEN_FD`) rather than on the command line.
-
 ## igni app 1.0.6
 
 1.0.6 is the desktop app's new look, and installs `igni-core==1.0.6`. The release notes are [docs/releases/v1.0.6.md](https://github.com/ignite-ember/igni-app/blob/main/docs/releases/v1.0.6.md) in igni-app; [the desktop window](/docs/app/installing-igni#the-desktop-window) describes what it added.
@@ -42,6 +33,13 @@ The igni app is the desktop app and the web client. It ships **in lockstep with 
 - **A backend that crashes is started again**, up to three crashes in five minutes.
 - **The Linux menu and the Windows bridges work.** Close, Minimize and Maximize work on Linux; external links, menu events and `igni://` links reach the page on Windows.
 - **Two browser tabs on one chat both work**, and the visualizer's card says what it could not draw and tells the backend what it drew.
+
+**Fixes from the end-to-end test campaign**, run against the real backend, server and model, each one held by a test:
+
+- **The window tells the truth about the igni server.** The account chip's `cloud_connected` follows the last real request the session made — a connection error, a timeout or a 5xx makes it false, the next success makes it true — with no polling and no extra traffic. A 401 or 403 stays a credentials problem, not a reachability one.
+- **A signed-in person is not pushed to a login form because the server is down.** The sign-in wall follows the account, not the connection: the chip reads "signed in, but the igni server is not answering" and the person stays signed in.
+- **A pending approval survives the tab it was asked in.** Closing the tab no longer strands a run that is waiting for an answer.
+- **The app's per-launch window token no longer sits in the process list.** The shell hands the backend its token over a pipe (`IGNI_WS_TOKEN_FD`) rather than on the command line.
 
 Its first start adds one table to the global database, for the chats' read state.
 

@@ -80,7 +80,7 @@ igni -m "In one sentence, what does this project do?"
 
 That is the whole interaction. The CLI runs one task and exits — there is no chat in the terminal. The exit code is 0 when the turn happened and 1 when it did not, which makes it safe to use from a script.
 
-`--verbose` — the flag's own help says *Show routing and reasoning* — turns on the `show_routing` and `show_reasoning` settings in igni's `display` block. An extension reads them through the host API; the terminal renderer prints neither of them, so on the command line the flag changes what igni records rather than what you see.
+`--verbose` sets the `show_routing` and `show_reasoning` settings in igni's `display` block for the run; its own help adds that `igni -m` itself prints no routing lines. An extension reads them through the host API; the terminal renderer prints neither of them, so on the command line the flag changes what igni records rather than what you see.
 
 ## What the first run in a folder does
 

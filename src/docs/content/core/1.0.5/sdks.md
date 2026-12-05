@@ -18,7 +18,7 @@ Most real extensions use several at once: a `igni-service` backend that ships an
 
 ## Where the packages live and how they version
 
-The Python packages are on PyPI and require **Python 3.12**. The page packages are on npm.
+The Python packages are on PyPI and require **Python 3.12 or later**. The page packages are on npm.
 
 ```bash
 uv add igni-client             # or: pip install igni-client
@@ -109,7 +109,7 @@ curl https://igni.example.com/v1/chat/models \
 | Errors | OpenAI-shaped `{"error":{…}}`, but `error.code`/`error.param` are always `null`, and a non-standard `detail` key sits alongside |
 | Validation errors | A malformed field returns FastAPI's native `{"detail":[…]}` (HTTP 422), not the OpenAI envelope |
 | `x-org-id` | Selects the organisation and enforces active membership — no OpenAI analogue |
-| Saturation | A request with no free backend is **refused, not queued**: `429` with `Retry-After: 30`. A deploy with no backend configured is `503` (not retryable) |
+| Saturation | A request that finds every node at its concurrency limit **waits its turn** in a queue shared fairly between organisations, for up to `CHAT_QUEUE_MAX_WAIT_SECONDS` (900), then gets `429` with `Retry-After: 30`; with `CHAT_QUEUE_MAX_LENGTH` (2000) already waiting in that replica, the `429` comes at once. A deploy with no backend configured is `503` (not retryable) |
 
 ### Error envelopes
 
@@ -124,7 +124,7 @@ Errors on the chat routes are OpenAI-shaped:
 | 400 / 404 / 409 / 413 | `invalid_request_error` | Bad request, unknown model, etc. |
 | 401 | `authentication_error` | Missing or invalid bearer token |
 | 403 | `permission_error` | Token valid but not an active member of the org |
-| 429 | `rate_limit_error` | No backend free — honour `Retry-After` |
+| 429 | `rate_limit_error` | No backend free within the queue's wait — honour `Retry-After` |
 | ≥ 500 | `server_error` | 502 no node answered, 503 none configured, 504 stream stalled |
 
 ## Authentication and identity
@@ -465,7 +465,7 @@ connect()
 
 ## The CLI: igni-core / igni
 
-The CLI is the same agent as the desktop app, for scripts and CI. It is the package `igni-core` (command `igni`), on PyPI now, and needs Python 3.12. It was published as `ignite-ember` before the split; that name is meant to become an alias that re-exports `igni-core`, but the alias is not published yet, so `pip install ignite-ember` still gives you the 1.0.3 monolith — install `igni-core` directly. The command `ignite-ember` is kept as an alias of `igni`.
+The CLI is the same agent as the desktop app, for scripts and CI. It is the package `igni-core` (command `igni`), on PyPI now, and needs Python 3.12. It was published as `ignite-ember` before the split; that name is now an alias that installs `igni-core`, but only at 1.0.4, so `pip install ignite-ember` gives you igni-core 1.0.4 — install `igni-core` directly. The command is `igni`; `igni-core` no longer installs an `ignite-ember` command.
 
 ```bash
 pip install igni-core               # the current backend and CLI
@@ -475,7 +475,7 @@ igni -c -m "and the tests?"         # continue the last session
 igni --model platform-review-lora -m "review this branch"
 ```
 
-The Homebrew formula `ignite-ember/tap/ignite-ember` installs the published `ignite-ember` (the pre-split monolith, 1.0.3) and puts the `ignite-ember` command on your `PATH` — not `igni`; use `pip install igni-core` for the current backend.
+The Homebrew formula `ignite-ember/tap/igni-core` installs `igni-core` and puts `igni` on your `PATH`, but the formula is still at 1.0.4; use `pip install igni-core` for the current backend.
 
 It reads its server from `~/.igni/config.yaml` (`api_url:`) and its token from `~/.igni/credentials.json`. Flags set the permission mode (`--read-only`, `--accept-edits`, `--auto-approve`, `--strict`), turn off web tools (`--no-web`), or add directories (`--add-dir`). Four subcommands exist: `igni ext` for extensions, `igni login` to sign in, `igni migrate` for igni's own database, and `igni trust` to record whether a folder may run its own code. There is no interactive terminal chat. Headless sign-in is `igni login`: it runs the same flow as the app's sign-in page and prints the address to open, for a machine with no browser of its own, and `igni login --token-stdin` keeps an access token read from stdin, once igni server has accepted it — the path for a script or a CI job. The token is never an argument, so it does not land in the shell's history or in the process list. See [Installing igni](/docs/app/installing-igni) for the full flag list.
 
@@ -507,20 +507,20 @@ and the npm packages from the packed tarballs (or your internal registry). An ai
 | Event payload | ≤ 64 KiB |
 | Item delivery | At-least-once, de-duplicated by `event_id`, held up to 14 days |
 | Service token lifetime | 10 minutes (refreshed for you); person session token: 30 days |
-| Backend saturation | `429` with `Retry-After` — refused, never queued |
+| Backend saturation | queued up to 900 s by default, then `429` with `Retry-After` |
 
 **Not built yet.** A few surfaces are declared but not wired up: the host error code `stage_2` is reserved; some host-model JSON values are not yet part of the schema's shape promise; the page bridge has no `identity`, `setTitle`, `setStatus` or `storage` yet; a service cannot replace a view it showed (it shows a new one); sidecar (container) extensions are in the manifest schema but do not run — use a Python package; development mode has no hot reload; and secrets are plain environment variables, not handles. Deprecated in favour of clearer names: `igni_service` `Host.vm_profile()` (use `extension_vm_profile()`), and `IgniApp.request_vm_profile` / `vm_profile_request` (use the `app.vm_profile.{request,status,effective}` trio).
 
 ## Versions and changes
 
-The SDKs are six packages, and they version together on their own cadence, in `ignite-ember/igni-sdk`. They moved together from 0.1.0 to 0.2.0, and the Python half has since had a patch, **0.2.1**, so there is no single "SDK version" today: the Python packages are at **0.2.1**, the npm packages at **0.2.0**.
+The SDKs are six packages, and they version together on their own cadence, in `ignite-ember/igni-sdk`. They moved together from 0.1.0 to 0.2.0, then to the patch **0.2.1**.
 
 | | Package | Registry | Version now |
 |---|---|---|---|
 | Python | `igni-client`, `igni-service`, `igni-extension` | PyPI | 0.2.1 |
-| TypeScript | `@ignite-ember/extension-bridge`, `@ignite-ember/ui-react`, `@ignite-ember/ui-css` | npm | 0.2.0 |
+| TypeScript | `@ignite-ember/extension-bridge`, `@ignite-ember/ui-react`, `@ignite-ember/ui-css` | npm | 0.2.1 |
 
-As of 2026-11-22, the three Python packages are published on PyPI at **0.2.1**, under the tag `sdk-v0.2.1`, with a GitHub Release for it. The three npm packages are still at **0.2.0** and not on npm yet: their publish waits on per-package trusted publishing being set up on the `@ignite-ember` scope.
+As of 2026-11-22, all six are published at **0.2.1**, under the tag `sdk-v0.2.1`, with a GitHub Release for it: the three Python packages on PyPI, and the three npm packages on npm, where 0.2.0 had been since 2026-11-11.
 
 0.2.0 was a minor release because the refactor changed what an extension relies on — the fakes' shape, the typed client, the bridge's types. The notes are in each Python package's README, under *Changes since 0.1.0*; the npm packages that carry them write *Changed since 0.1.0, on purpose* instead, and `@ignite-ember/ui-css` has no such section. One large change is `igni_service.testing`: the fake is one object of collaborators now, so `fake.add_organisation(...)` is `fake.directory.add_organisation(Organisation(...))` and `fake.person_token(...)` is `fake.signer.person_token(...)`. 0.2.1 is a patch over that refactor; the `igni_service.testing` change is the one from 0.2.0 that most code has to follow.
 
