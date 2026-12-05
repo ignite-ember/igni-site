@@ -171,7 +171,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://igni.sh/docs/server/cloud-workspaces</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://igni.sh/docs/server/running-the-documents-service</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://igni.sh/docs/server/running-the-decision-model</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -227,6 +237,11 @@
   </url>
   <url>
     <loc>https://igni.sh/docs/fleet/operations</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://igni.sh/docs/fleet/docker</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -636,6 +651,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://igni.sh/docs/sdk/extension-bridge/under-igni-s-header</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://igni.sh/docs/sdk/extension-bridge/where-the-page-is</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
@@ -787,6 +807,11 @@
   </url>
   <url>
     <loc>https://igni.sh/docs/sdk/ui-css/how-theming-works</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://igni.sh/docs/sdk/ui-css/the-top-of-the-page</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>

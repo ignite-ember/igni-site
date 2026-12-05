@@ -163,29 +163,29 @@ export const PACKAGES: DocPackage[] = [
     title: 'igni core',
     tagline:
       'The engine, the igni CLI and the agent: configuration, project context, permissions, agents, tools, hooks, models, and extending igni.',
-    versions: ['1.0.7', '1.0.5'],
+    versions: ['1.0.17', '1.0.7', '1.0.5'],
   },
   {
     slug: 'app',
     name: 'igni app',
     title: 'igni app',
     tagline: 'The desktop app and the web client: installing igni and your first session.',
-    versions: ['1.0.7', '1.0.5'],
+    versions: ['1.0.17', '1.0.7'],
   },
   {
     slug: 'server',
     name: 'igni server',
     title: 'igni server',
     tagline:
-      'Self-hosting the API, portal and migrations: configuration, inference and cloud providers, administration, offline updates and licensing.',
-    versions: ['0.8'],
+      'Self-hosting the API, portal and migrations: configuration, inference and cloud providers, administration, cloud workspaces, the decision model, offline updates and licensing.',
+    versions: ['0.12', '0.8'],
   },
   {
     slug: 'fleet',
     name: 'Fleet',
     title: 'Fleet',
     tagline: 'A cloud agent in an isolated microVM for every person and app, on your own servers.',
-    versions: ['0.1.2'],
+    versions: ['0.1.12', '0.1.2'],
   },
   {
     slug: 'artifacts',
@@ -315,7 +315,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'tools-mcp-and-language-servers',
     title: "Tools, MCP servers and language servers",
-    description: "The eight built-in tools, why there is no Read or Grep, how to add your own, and how to attach MCP servers.",
+    description: "The nine built-in tools, why there is no Read or Grep, how to add your own, and how to attach MCP servers.",
     category: 'features',
     package: 'core',
     content: latestContent('core', 'tools-mcp-and-language-servers'),
@@ -395,12 +395,28 @@ export const DOCS: DocArticle[] = [
     content: latestContent('server', 'administering-your-organisation'),
   },
   {
+    slug: 'cloud-workspaces',
+    title: "Cloud workspaces: what has to be set",
+    description: "Everything the desktop's This computer · Cloud switch needs, in the order the server checks it, and what the app says when one is missing.",
+    category: 'operations',
+    package: 'server',
+    content: latestContent('server', 'cloud-workspaces'),
+  },
+  {
     slug: 'running-the-documents-service',
     title: "Running the documents service",
     description: "The optional deployment behind shared documents: what it needs, how it pairs with the server, and what is not yet packaged.",
     category: 'operations',
     package: 'server',
     content: latestContent('server', 'running-the-documents-service'),
+  },
+  {
+    slug: 'running-the-decision-model',
+    title: "Running the decision model beside the server",
+    description: "Laya for cloud workspaces: the decisions service igni server relays to, its two settings, and pre-seeding the model offline.",
+    category: 'operations',
+    package: 'server',
+    content: latestContent('server', 'running-the-decision-model'),
   },
   {
     slug: 'offline-updates',
@@ -421,7 +437,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'changelog',
     title: "igni server: changes and upgrades",
-    description: "The API, portal and migrations: the pools removal, the offline bundle's new shape, and the 0.7.1, 0.8.0 and 0.8.1 releases.",
+    description: "The API, portal and migrations: what each release from 0.7.0 to 0.12.3 changed, and how to upgrade.",
     category: 'release-notes',
     package: 'server',
     content: latestContent('server', 'changelog'),
@@ -492,6 +508,14 @@ export const DOCS: DocArticle[] = [
     category: 'operations',
     package: 'fleet',
     content: latestContent('fleet', 'operations'),
+  },
+  {
+    slug: 'docker',
+    title: "Docker in a cloud workspace",
+    description: "The profile layer that installs Docker and Compose, starting the daemon on first use, its data on the volume, volume size, registry mirrors for air-gapped sites, and what does not run.",
+    category: 'operations',
+    package: 'fleet',
+    content: latestContent('fleet', 'docker'),
   },
   // ── Artifacts (single page) ───────────────────────────────────────
   {
