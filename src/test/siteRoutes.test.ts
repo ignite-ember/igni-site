@@ -75,6 +75,8 @@ describe('the route copies the deploy uploads', () => {
     expect(objects).toContain('docs/server/0.12')
     expect(objects).toContain('docs/server/0.12/cloud-workspaces')
     expect(objects).toContain('docs/fleet/0.1.12/docker')
+    expect(objects).toContain('docs/server/0.13')
+    expect(objects).toContain('docs/fleet/0.1.13/docker')
     expect(objects).toContain('docs/server/latest')
     expect(objects).toContain('docs/server/latest/self-hosting-the-server')
   })
