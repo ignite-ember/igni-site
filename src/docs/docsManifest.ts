@@ -163,14 +163,14 @@ export const PACKAGES: DocPackage[] = [
     title: 'igni core',
     tagline:
       'The engine, the igni CLI and the agent: configuration, project context, permissions, agents, tools, hooks, models, and extending igni.',
-    versions: ['1.0.17', '1.0.7', '1.0.5'],
+    versions: ['1.0.18', '1.0.17', '1.0.7', '1.0.5'],
   },
   {
     slug: 'app',
     name: 'igni app',
     title: 'igni app',
     tagline: 'The desktop app and the web client: installing igni and your first session.',
-    versions: ['1.0.17', '1.0.7'],
+    versions: ['1.0.18', '1.0.17', '1.0.7'],
   },
   {
     slug: 'server',
@@ -178,14 +178,14 @@ export const PACKAGES: DocPackage[] = [
     title: 'igni server',
     tagline:
       'Self-hosting the API, portal and migrations: configuration, inference and cloud providers, administration, cloud workspaces, the decision model, offline updates and licensing.',
-    versions: ['0.12', '0.8'],
+    versions: ['0.13', '0.12', '0.8'],
   },
   {
     slug: 'fleet',
     name: 'Fleet',
     title: 'Fleet',
     tagline: 'A cloud agent in an isolated microVM for every person and app, on your own servers.',
-    versions: ['0.1.12', '0.1.2'],
+    versions: ['0.1.13', '0.1.12', '0.1.2'],
   },
   {
     slug: 'artifacts',
@@ -437,7 +437,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'changelog',
     title: "igni server: changes and upgrades",
-    description: "The API, portal and migrations: what each release from 0.7.0 to 0.12.3 changed, and how to upgrade.",
+    description: "The API, portal and migrations: what each release from 0.7.0 to 0.13.0 changed, and how to upgrade.",
     category: 'release-notes',
     package: 'server',
     content: latestContent('server', 'changelog'),
