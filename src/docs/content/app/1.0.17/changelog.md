@@ -81,7 +81,7 @@ Its first start adds one table to the global database, for the chats' read state
 
 ## igni app 1.0.14
 
-1.0.14 installs `igni-core==1.0.14`. The release notes are [docs/releases/v1.0.14.md](https://github.com/ignite-ember/igni-app/blob/main/docs/releases/v1.0.14.md).
+1.0.14 installs `igni-core==1.0.14`. The GitHub release is [v1.0.14](https://github.com/ignite-ember/igni-app/releases/tag/v1.0.14).
 
 - **The files panel follows the project.** A file or folder made in the terminal, written by the agent or uploaded, and a deletion, shows within a second or two, in Cloud mode too, and empty folders show in the tree.
 - **A cloud sign-in that did not get through is tried again**: four tries in all, 1, 3 and 9 seconds apart, with *"Trying again (2 of 4)…"* on the banner. A refusal is never tried again. When igni in the VM answers that it could not reach igni server, it takes over the retrying and the app follows it.
@@ -91,7 +91,7 @@ Its first start adds one table to the global database, for the chats' read state
 
 ## igni app 1.0.17
 
-1.0.17 is the current release, and installs `igni-core==1.0.17`. The release notes are [docs/releases/v1.0.17.md](https://github.com/ignite-ember/igni-app/blob/main/docs/releases/v1.0.17.md).
+1.0.17 is the current release, and installs `igni-core==1.0.17`. The GitHub release is [v1.0.17](https://github.com/ignite-ember/igni-app/releases/tag/v1.0.17).
 
 - **Workflows have a Node.js to run on.** The app downloads Node.js 24.23.0 (LTS) once, in the background, checks it against a SHA-256 pinned in the app, keeps it in its cache and tells the backend where it is in `IGNI_NODE`. Air-gapped or on Cloud nothing is downloaded. See [the desktop app](/docs/app/installing-igni#the-desktop-app).
 - **Every approval a team asks for stays on screen.** New approvals add to the open ones instead of replacing them, and reopening the chat shows every waiting run's approvals.
