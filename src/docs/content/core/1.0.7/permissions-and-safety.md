@@ -43,7 +43,7 @@ The category sets are fixed in code. File-edit is `Edit`, `Write`, `NotebookEdit
 Plan mode sorts every shell call into one of three outcomes:
 
 1. **Denied** — the obvious writers. A regex matches `rm`, `rmdir`, `mv`, `cp`, `mkdir`, `touch`, `chmod`, `chown`, `ln`, `dd`, `truncate`, `tee` at a command head, plus `sed -i`, `perl -i`, a `>` redirect to a path, and `>>`. No prompt; the agent is told to come back through `exit_plan_mode`.
-2. **Run without asking** — only a command built entirely from this allow-list: `ls`, `cat`, `head`, `tail`, `grep`, `egrep`, `fgrep`, `rg` (not `--pre`), `find` (not `-exec`, `-execdir`, `-ok`, `-delete`, `-fprint*`, `-fls`), `git status`, `git log`, `git diff`, `git show` (not `--output`), `git branch` (listing only — no name to create, no `-d`/`-m`/`-c`), `git rev-parse`, `git ls-files`, `git blame`, `git grep`, `pwd`, `wc`, `echo`, `printf`, `stat`, `du`, `df`, `basename`, `dirname`, `realpath`, `readlink`, `which`, `whoami`, `uname`, `diff`, `cmp`, `cut`, `tr`, `nl`, `jq`, `sort` (not `-o`).
+2. **Run without asking** — only a command built entirely from this allow-list: `ls`, `cat`, `head`, `tail`, `grep`, `egrep`, `fgrep`, `rg` (not `--pre`), `find` (not `-exec`, `-execdir`, `-ok`, `-delete`, `-fprint*`, `-fls`), `git status`, `git log`, `git diff`, `git show` (not `--output`), `git branch` (listing only — no name to create, no `-d`/`-m`/`-c`), `git rev-parse`, `git ls-files`, `git for-each-ref`, `git blame`, `git grep`, `pwd`, `wc`, `echo`, `printf`, `stat`, `du`, `df`, `basename`, `dirname`, `realpath`, `readlink`, `which`, `whoami`, `uname`, `diff`, `cmp`, `cut`, `tr`, `nl`, `jq`, `sort` (not `-o`).
 3. **Asked about** — everything else: `git push`, `git commit`, `terraform apply`, `kubectl delete`, `curl -o`, `npm install`, any command the lists above have never heard of. You decide.
 
 The allow-list is parsed conservatively. A command is not read-only if it contains command substitution (`$(…)`, backticks), process substitution, a redirection to or from a file, `;`, `&&`, `||`, `&` or a newline, a leading `VAR=value`, a path to the command (`/bin/ls`), or a global `git` option before the subcommand (`git -c …`). A pipe is fine only between allow-listed commands: `grep -rn TODO src | head` runs, `ls | xargs …` is asked about. The redirects `2>&1`, `>&2` and `>/dev/null` write nowhere and are allowed.
@@ -89,8 +89,8 @@ Alongside the rule lists there are coarse per-category levels. Each one maps to 
 |---|---|---|
 | `file_write` | `ask` | `save_file`, `create_file`, `edit_file`, `edit_file_replace_all`, `notebook_add_cell`, `notebook_edit_cell`, `notebook_remove_cell` |
 | `shell_execute` | `ask` | `run_shell_command` |
-| `web_search` | `allow` | `web_search`, `search_news` |
-| `web_fetch` | `allow` | `fetch_url`, `fetch_json` |
+| `web_search` | `ask` | `web_search`, `search_news` — a request out of your network, asked each time |
+| `web_fetch` | `ask` | `fetch_url`, `fetch_json` |
 | `file_read` | `allow` | nothing — there is no read tool to govern |
 | `shell_restricted` | `allow` | nothing |
 | `git_push` | `ask` | shell rules for `git push` |
@@ -98,7 +98,7 @@ Alongside the rule lists there are coarse per-category levels. Each one maps to 
 
 `file_read` and `shell_restricted` are real fields that govern no tool. The two git categories become `run_shell_command(<cmd>*)` and `run_shell_command(* <cmd>*)` rules, so they also catch `cd repo && git push`. They over-match on purpose: `echo git push` matches too, and over-matching only costs a prompt.
 
-Only non-default values are emitted, on purpose: emitting defaults would hand `--strict` an explicit `allow` rule for `web_search`, loosening a safety flag as a side effect of making config work.
+Only a level that differs from its default is emitted, or one your organisation set in managed settings or group policy, which is emitted even at its default so a lower tier's `allow: [Bash]` meets its ask rule. Every default is `ask` or governs nothing, which is what an unmatched tool does already.
 
 ## CLI flags
 
@@ -108,17 +108,17 @@ Only non-default values are emitted, on purpose: emitting defaults would hand `-
 |---|---|
 | `--auto-approve` | `mode: bypassPermissions`; `file_write`, `shell_execute`, `git_push`, `git_destructive` → `allow` |
 | `--accept-edits` | `mode: acceptEdits`; `file_write` → `allow` (shell still asks) |
-| `--read-only` | `mode: plan`; `file_write` → `deny`; `shell_execute` → `deny` |
-| `--strict` | `mode: dontAsk`; `file_write`, `shell_execute`, `git_push`, `git_destructive` → `deny` |
+| `--read-only` | `mode: plan`; `file_write` → `deny`; reads run, everything else is refused (below) |
+| `--strict` | `mode: dontAsk`; `file_write`, `shell_execute`, `git_push`, `git_destructive` held at `ask` (so `dontAsk` denies what no allow rule names); hooks your group ships need your approval (`hooks.group: ask`) |
 | `--no-web` | `web_search`, `web_fetch` → `deny` |
 
 They are applied permissive-to-strict in that order, so passing several leaves you with the strictest: `igni --auto-approve --strict -m "..."` ends in `dontAsk`.
 
-**`--read-only` also denies reads.** Denying `shell_execute` denies `cat`, `grep`, `ls` and everything else, because that is how files are read. This is the stated trade, not an oversight: leaving the shell open would leave `>`, `sed -i` and `git checkout` able to write, making the flag an honour system. What survives is analysis that avoids the shell: the tools an extension declares read-only (CodeIndex's graph query, for one), the notebook readers, and web search and fetch. How much that is depends on what is installed. When the shell is off entirely, the block message says so and tells the agent to use another tool if one can answer, or else to say what it would have run — so the model stops retrying the same call.
+**`--read-only` reads, and refuses everything else.** A shell command built entirely from the read-only allow-list runs without asking, so the agent can read your working tree; so do web search and GET fetches, and the tools an extension's manifest declares read-only (CodeIndex's graph query, for one). A fetch whose URL looks like it carries a secret is asked about. Every other shell command, the edit tools, and an extension's tools that change something are refused, not asked. The flag is held by the evaluator itself, so switching mode (`/plan off`, `/bypass`) does not reopen them.
 
-`--strict` has the same shape, harder: `dontAsk` never prompts, so anything without an explicit allow rule fails closed — reads included. Pair it with `permissions.allow` to opt tools back in.
+`--strict` is harder: `dontAsk` never prompts, so anything without an explicit allow rule fails closed — reads included, since they go through the shell. The categories are held at `ask` rather than `deny`, so a `permissions.allow` rule opts a tool back in.
 
-**Neither flag touches hooks.** `CommandHookHandler` runs `bash -c <command>` and is handed no permissions object, so a hook supplied by config or by an org's group policy still executes under `--strict`. That is pinned as intended behaviour — hooks exist to run commands — but it means a client-side flag does not reduce the trust you place in whoever administers your hooks.
+**`--read-only` does not touch hooks; `--strict` asks before your group's.** A hook runs `bash -c <command>` outside the agent's permissions. `--strict` sets `hooks.group` to `ask`, so a hook your organisation's group ships runs only once you approve it, and not at all in a headless run. Your own and your project's hooks are not affected.
 
 ## Protected paths and blocked commands
 
@@ -243,6 +243,6 @@ These are client commands. `igni -m` and `igni -p` run one message and exit, wit
 
 ## Where to go next
 
-- **[Tools, MCP servers and language servers](/docs/core/tools-mcp-and-language-servers)** — the capabilities the six categories act on.
+- **[Tools, MCP servers and language servers](/docs/core/tools-mcp-and-language-servers)** — the capabilities the categories act on.
 - **[Configuration and precedence](/docs/core/configuration-and-precedence)** — where a permission rule may be set, and which one wins.
 - **[Troubleshooting](/docs/core/troubleshooting)** — what a paused run and an untrusted folder look like.

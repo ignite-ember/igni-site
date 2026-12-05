@@ -4,7 +4,7 @@ Every run of igni assembles one `Settings` object out of a stack of files, and t
 
 There are two config directories and they hold different things:
 
-- `~/.igni` — this machine's state and credentials (`credentials.json`, `ember.db`, the group-policy cache), plus your personal settings.
+- `~/.igni` — this machine's state and credentials (`credentials.json`, `igni.db`, the per-project `projects/<id>/state.db`, the group-policy cache), plus your personal settings.
 - `<project>/.igni` — the project's own configuration and the files a team would share.
 
 > **Version note.** These pages describe 1.0.7, the current release
@@ -157,7 +157,7 @@ Now run `igni --model claude-sonnet-4 -m "..."`. The CLI tier sets `models.defau
 
 `--auto-approve`, `--accept-edits`, `--read-only` and `--strict` all set `permissions.mode` (`bypassPermissions`, `acceptEdits`, `plan`, `dontAsk`). They are applied permissive-first, so the strictest flag you pass wins: `--auto-approve --strict` ends up in `dontAsk`.
 
-Two of them bite harder than they read. `--read-only` denies the shell as well as file writes — and since igni reads files through `run_shell_command`, that also denies reading the working tree. `--strict` is deny-by-default for the agent's own tool use, reads included, and it does not touch hooks: a hook's shell command still runs.
+Two of them bite harder than they read. `--read-only` refuses rather than asks: reads (read-only shell commands, web search and fetch) run, and everything else is refused. `--strict` is deny-by-default for the agent's own tool use, reads included, and it makes your group's hooks ask before they run.
 
 ## The same tiering, for everything else
 
