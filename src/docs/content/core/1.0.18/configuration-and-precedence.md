@@ -193,6 +193,30 @@ Plugins — directories containing `.claude-plugin/plugin.json` — are scanned 
 
 The `.claude` roots for agents, skills, rules files and hooks are read only while the matching `cross_tool_support` setting is true. There are four of those settings — `agents`, `skills`, `rules`, `hooks` — and all four default to `true`. Markdown commands gate their `.claude` roots on `rules.cross_tool_support`. The plugin loader is not gated at all: `~/.claude/plugins` and `<project>/.claude/plugins` are always scanned.
 
+## OpenTelemetry, to your own collector only
+
+igni can send traces and metrics over OTLP to **your own** OpenTelemetry collector. It is off by default and there is **no default endpoint**: with none configured nothing is exported and the OpenTelemetry SDK is not set up at all. It needs igni-core's `otel` extra; without it a configured endpoint is ignored with a warning.
+
+```yaml
+# managed-settings.yaml, or the group policy's settings — not ~/.igni/config.yaml
+telemetry:
+  otlp:
+    endpoint: http://otel-collector.acme.internal:4318   # the collector's base URL
+    protocol: http/protobuf        # or grpc (then the endpoint is the gRPC address)
+    headers:
+      authorization: Bearer <token>
+    service_name: igni
+    capture_content: false         # the default
+```
+
+The block is managed-only: the managed-settings file, the group policy and the environment may set it, and the same block in `~/.igni/config.yaml`, a project's config or on the command line is ignored with a warning. A repository that could name the collector could send its readers' traces anywhere. The environment uses the standard variables and fills only what the organisation left unset: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS` (`key=value,key2=value2`, values URL-encoded), `OTEL_SERVICE_NAME`, and `IGNI_OTEL_CAPTURE_CONTENT=true`. The endpoint must be an `http://` or `https://` URL, and under `air_gapped: true` it must be inside the network, or nothing is exported and a warning says why.
+
+Exported are spans for each agent or team run, model call, tool call and httpx request. The httpx requests carry `traceparent` to igni server, so one trace follows a turn across the deployment. Spans keep an allow-listed set of attributes: agent or team name, model id and provider, token counts, timings, tool name, outcome, igni's permission decision for a tool call (`igni.permission.decision`), the session id, and on a run span `igni.org.id` and `igni.producer.id`. There are three metrics: `igni.agent.runs` with `igni.agent.run.duration`, `igni.llm.tokens` by direction, and `igni.tool.calls` by outcome (`ok`, `error`, `denied`).
+
+Prompts, responses, file content, tool arguments and results, error messages, stack traces and full URLs are not exported unless `capture_content: true`, which exports spans as recorded. Set it only for a collector that may hold your source.
+
+This is separate from Agno's own run telemetry to `os-api.agno.com`, which igni keeps off unless `AGNO_TELEMETRY=true` is set explicitly, and overrules under air-gapped mode.
+
 ## Things that will bite
 
 - **Unknown keys are silently ignored.** `Settings` is a plain Pydantic model with no `extra` configuration, so a typo'd or obsolete top-level key is dropped without a word. An obsolete block from an older template — `knowledge:`, say — is simply ignored.
