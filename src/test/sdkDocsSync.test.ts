@@ -38,7 +38,7 @@ describe('the SDK pages', () => {
 
   it('are one snapshot per release, newest first, and nothing else', () => {
     const versions = sdkVersions()
-    expect(versions).toEqual(expect.arrayContaining(['0.2.0', '0.2.1', '0.2.2', '0.2.3']))
+    expect(versions).toEqual(expect.arrayContaining(['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5']))
     expect([...versions].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))).toEqual(versions)
     // No flat copy left from before the snapshots.
     expect(existsSync(join(TARGET, 'index.json'))).toBe(false)
