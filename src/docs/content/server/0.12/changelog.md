@@ -1,0 +1,153 @@
+# igni server: changes and upgrades
+
+igni server is the API, the portal and the migrations. It versions on its own cadence, independently of igni-core, the igni app and the SDKs, because different people install them at different times. The server's changelog says when a release changes an interface; while the major version is 0, a minor version may, and 0.7.0's did.
+
+## Version now
+
+| Package | What it is | Repository | Version now |
+|---|---|---|---|
+| igni server | the API, the portal, the migrations | `ignite-ember/igni-server` | 0.12.3 |
+
+The **Helm chart** version (`0.3.1`) moves independently of the server app version. Keep the two separate.
+
+## What is published
+
+As of 2026-12-03:
+
+| | Published |
+|---|---|
+| igni server | the git tags **v0.12.3** (and **v0.12.2**, **v0.12.1**, **v0.11.0**, **v0.10.0**, **v0.9.0**, **v0.8.1**, **v0.8.0**, **v0.7.1**, **v0.7.0**) |
+
+**This documentation describes 0.12.3** — the current release, which is the version the rest of the server pages are written against.
+
+## igni server 0.7.0: the pools are gone
+
+0.7.0 is the first release of igni server that has ever shipped, and it changes an interface.
+
+**Inference pools are gone.** igni server routes chat over your nodes and nothing else; CodeIndex runs its own nodes from its own configuration. A node no longer has `pools` — in registration, on the portal's node page, or in storage, where a migration drops the column — and `GET /v1/portal/inference` answers one flat list of nodes with one set of totals, where it used to answer a list of pools. The `codeindex` pool type is gone with it.
+
+**What was left of CodeIndex and Artifacts in igni server is gone too**, because it was not theirs to host: the chart's `artifacts:` block and its second Ingress and ConfigMap, `docker-compose.artifacts.yml`, the `documents_base_url` and `app_base_url` settings, the Redis-database formula for each product, the portal's link to Artifacts' document settings, and the `repo`, `event_id` and `commit` log fields. Those products are registered services like any other, and deploy themselves.
+
+**New in 0.7.0:**
+
+- **Personal API keys.** A person makes a key on the portal and gives it to a program, which exchanges it at the token endpoint for a 15-minute session as them. Keys expire, stop when the person signs out everywhere, leaves or is deactivated, and are recorded at every exchange. A key's session cannot make keys, take a CLI session, sign a VM in or authorise a service.
+- **A licence page.** *Deployment → Licence* shows the licensee, the licence ID, its kind and issue date, and each paid module's state, expiry, band and message, and installs a licence file there. Everybody signed in sees *Licensed to &lt;customer&gt; · &lt;licence ID&gt;* at the foot of the sidebar.
+- **A refused client is told its state.** A `401 invalid_client` answer now carries `client_state` (`pending` or `revoked`), so an SDK need not read `error_description`. Only an assertion that verifies against the client's key is told; every other refusal is unchanged.
+
+**The `dev-` and `stage-` images are gone.** The release workflow builds unprefixed tags now, and it builds three of them for the API image — the commit, the version, and a moving `:latest` — and two for the portal, the commit and `:latest`. The offline bundle carries both images under the version tag whatever the registry holds.
+
+### The offline bundle changed shape
+
+**The bundle is signed with cosign instead of minisign**, with the same release key as the images. You now hold one public key (`cosign.pub`) and need one tool (`cosign`):
+
+- the signature is **`MANIFEST.sig`**, not `MANIFEST.minisig`;
+- the bundle **format is 2**, and an earlier `igni-import` refuses it.
+
+So verify the first format-2 bundle by hand, or with the `igni-import` from this release. See [Offline updates](/docs/server/offline-updates).
+
+## igni server 0.7.1, 0.8.0 and 0.8.1
+
+The server has moved on three times since 0.7.0. **0.8.1 was the release before 0.9.0** (the git tag `v0.8.1`); `v0.8.0` and `v0.7.1` sit between it and `v0.7.0`.
+
+**0.7.1** changes no interface — every entry is a fix, an addition that keeps what it was, or a documentation correction. It carries the end-to-end campaign's server-side findings:
+
+- **The chart can mount files into the API pod.** `extraVolumes` / `extraVolumeMounts` let `INFERENCE_BACKENDS_PATH` name a file, not only the inline `INFERENCE_BACKENDS`.
+- **A second igni can run on the same host.** The production compose file's container names follow `IGNI_STACK` and its host ports `IGNI_API_PORT` / `IGNI_PORTAL_PORT`; the defaults are unchanged.
+- **Organisation databases have a downgrade.** `python -m app.db.sql.tenant_migrations --downgrade <revision>` (and `make downgrade-tenants REV=...`) takes the tenant template and every active organisation back, so a rollback to the previous image does not stop at a missing revision.
+- **The portal shows and keeps a VM profile's volume.** The profile form now shows and sends `volume_gib` and `volume_max_gib`, so a portal edit no longer resets a volume set through the API.
+- **A group's pinned model is one chat completions actually serves.** Saving refuses a pin that only `/v1/messages` serves and says why, and the portal offers only the chat-completions models.
+- **The scheduled vulnerability scan scans the newest release's images** — it checks out the newest `vX.Y.Z` tag and builds that, rather than the moving default branch.
+
+**0.8.0** tightens the trust model of a release:
+
+- **A release build trusts only the release key.** The images and the offline bundle are verified against the one release key and nothing else; a signature from any other key is refused.
+- **A tamper-evident central licence clock.** The licence check reads a central, tamper-evident clock rather than the machine's own, so a deployment cannot extend a lapsed licence by moving its system time back.
+
+**0.8.1** changes no interface — its one change is a fix:
+
+- **SES forwards the session token for temporary credentials.** With `email_backend=ses` and credentials in the environment, the transport passed the access key and secret to boto3 but not the `AWS_SESSION_TOKEN` that a temporary set (assume-role, SSO, any federated login) requires, so SES refused the send and the mail vanished in the background task. The token is now forwarded when present. A long-lived IAM user's key (no token) and the role/IMDS ambient path are unaffected.
+
+## igni server 0.9.0: the licence band binds
+
+**0.9.0 changes an interface**: the shape of the licence payload. A licence in format 2 names its band `people` instead of `users`, and the band binds — a person the deployment has never counted is refused once the grace month is spent, while everybody already counted keeps working. A format-1 licence is read exactly as it was, and its band is still only reported, never enforced.
+
+**What else is in it:**
+
+- **Accounts an admin creates.** An organisation admin creates an account on one of the organisation's domains, or resets a member's password, and passes on a temporary password shown once; the person chooses their own at the next sign-in, and every other route answers `403 password_change_required` until they do.
+- **Limits on an agent's turn.** The super admin caps what one turn may spend on the platform (`PUT /v1/portal/run-caps`) and an org admin sets their organisation's own, never looser (`PUT /v1/portal/orgs/{org_id}/run-quota`): `max_tool_calls`, `max_turn_seconds`, `max_turn_tokens` and `detect_loops`. The effective limits reach igni in the signed group pack.
+- **A scheduled task binds the VM with a live sign-in.** The `vm-sign-in` grant takes `occasion=scheduled_task`, so a scheduled task may bind a person's VM with the person's own live session. It never undoes a revocation somebody chose, and every sign-in, granted or refused, is audited with its occasion.
+- **Waiting runs tell their person.** A scheduled run that waits for a sign-in notifies the person, and the gateway asks the server first whether it may bind.
+- **A scheduled run keeps the credential alive.** The `vm-credential` grant takes `use`, so a person's credential moves its ninety-day idle clock only for a client or for a successful scheduled run.
+- **The igni mark is the cat.** The portal's favicon, touch icon and logo, and the logo every email carries, show the white cat on the coral `#EE6138` tile instead of the flame.
+
+**What a customer does:** nothing, if the licence stays in format 1. A customer who wants the band to bind upgrades the server and the paid modules first, and installs a format-2 licence afterwards.
+
+**Not in this release:** the portal's daily licence usage sample, the licence usage view and the over-band notice wording. The band binds and the modules answer with it; the portal's own view of the licence is still to come.
+
+## igni server 0.10.0: each organisation its own
+
+**0.10.0 changes two interfaces**, extension approval and model connections, which are now per organisation. Nothing changes for an existing organisation on upgrade: every extension approved before stays approved in every existing organisation, and every model connection there before becomes a shared one.
+
+- **Each organisation approves an extension for itself.** The super admin's approval makes an extension available on the server; an organisation's admins then approve it for their organisation, and only then can it act there. A new organisation starts with none.
+- **Models per organisation, plus shared ones.** An organisation adds its own model connections with its own credentials and uses them first; the server's shared connections are the fallback. Another organisation's connection never serves a request.
+- **The portal, rebuilt.** Seven pages for an organisation and a Server section only super admins see; Home says what needs you, and Cloud workspaces has a live view with one tile per cloud workspace.
+- **Cloud use, reported.** Usage per model, people counted against each module's band, cloud time per organisation against its quota (reported, never enforced) and a live snapshot of every awake workspace. Fleet 0.1.6, Artifacts 0.1.2 and CodeIndex 0.1.1 report it; older module versions keep working and report nothing.
+
+The offline bundle carries Fleet 0.1.6, Artifacts 0.1.2 and CodeIndex 0.1.1.
+
+## igni server 0.11.0: an app in a group
+
+**0.11.0 changes interfaces**: an app may now be put in a group, an app's and a space's token are taken by the model list, and the model list says which models take images. Nothing changes for an existing app on upgrade: no app is in a group until an admin puts it in one.
+
+- **An app in a group.** An organisation's admin puts an app in one of its groups, and the app gets what a person in the group gets: the group's pack, extensions, VM profile and default model. The app's own settings are kept and apply again once it leaves the group. A group that runs igni only locally cannot take an app.
+- **An app's igni finds its models.** `GET /v1/chat/models` answers an app's and a space's token; an app in a group gets the group's default model first.
+- **The model list says which models take images.** Each model carries `multimodal`, true only when every connection serving it to the organisation takes images.
+- **The app card names its group**, with the group icon, and Groups has that icon in the sidebar.
+
+The offline bundle carries Fleet 0.1.7, Artifacts 0.1.2 and CodeIndex 0.1.1. Fleet 0.1.7 fixes the guest image's apt sources, which pointed at the machine that built it.
+
+## igni server 0.12.1: controls per organisation
+
+**0.12.1 changes interfaces**: an organisation's agent limits replace the server's instead of fitting under them (`RunQuotaResponse.caps` is now `defaults`), and a new model connection is read, edited and removed by the `node_id` its add returns. Nothing changes for an existing organisation on upgrade: every extension and shared connection stays available to every organisation, no model has a budget, and existing connections keep their ids.
+
+- **Extensions and shared connections for chosen organisations.** The super admin can make an extension, or a shared model connection, available to chosen organisations only. To any other organisation it is as if it were not there.
+- **Usage budgets per model.** The super admin gives an organisation a budget on a model per day or month, in tokens, requests or both. Once it is spent, the next request is refused before anything is sent upstream; its admins see their use against it on the Models page.
+- **An organisation sets its own agent limits.** Its own value replaces the server's, field by field; the server's applies where it sets none.
+- **A connection's name is not its id.** A new connection keeps the name typed and gets an id of its own, so the name is refused only within the organisation's own connections or the shared ones.
+- **Privileged layer paths, approved by the super admin.** A profile lists the dangerous guest paths its layer may change, and only a super admin adds one. A layer build refused for paths the profile does not list waits on the profile's own page for a super admin to approve exactly those paths.
+- **A profile has its own page**, with every setting, the last build and its log.
+- **A paused workspace is asleep.** A profile says how long a paused workspace stays in memory (`pause_max_s`, capped by the server's `max_pause_s`), and a paused workspace is shown asleep and not counted awake.
+
+The offline bundle carries Fleet 0.1.8, Artifacts 0.1.2 and CodeIndex 0.1.1, and accepts the `cosign.pub` Fleet now ships beside its signature only when it is exactly the release key, leaving it out of the bundle. Upgrade Fleet's node agents to 0.1.8 first: a 0.1.7 node agent refuses the new profile fields.
+
+## igni server 0.12.2: group changes at once, cloud workspaces documented
+
+- **A change to a person's group reaches their desktop at once.** Moving a person to another group, taking them out of one, deleting their group, and changing a group's mode each send that group's people a `policy` event on their notification stream, so igni fetches the group pack straight away and the desktop app switches between the computer and the cloud within seconds. The event travels between server processes through Postgres `LISTEN`/`NOTIFY`, so it reaches a stream held by any worker.
+- **The portal confirms every change of where igni runs, and says what it does now.** Each mode asks first: to the computer only, the people using igni in the cloud are moved back now; to the cloud only, the people on their computer move when their current run ends; to both, people can switch themselves. The group's page counts how many of its people use igni in the cloud (`cloud_member_count` on `GET /v1/portal/groups/{id}`) to say so. Moving a person, taking them out of a group and deleting a group add a line when that changes where igni runs for them, and say their tools and agents change right away.
+- **What cloud workspaces need, documented.** [Cloud workspaces: what has to be set](/docs/server/cloud-workspaces) lists every requirement for the desktop's *This computer · Cloud* switch in the order the server checks it, with the sentence the app shows when one is missing. The chart sets `FLEET_GATEWAY_URL` from its new `fleetGatewayUrl` value.
+- **Laya beside the server, for cloud workspaces.** `/v1/decisions` relays a cloud workspace's Bypass check, and an extension's `host.decide`, to a decisions service run beside igni server (`DECISIONS_URL`, `DECISIONS_SECRET`): the new optional `igni-decisions` image, the chart's `decisions` Deployment and `docker-compose.decisions.yml`. Neither the image nor the model is in the offline bundle. See [Running the decision model](/docs/server/running-the-decision-model).
+
+The offline bundle carries Fleet 0.1.9, Artifacts 0.1.2 and CodeIndex 0.1.1. Upgrade Fleet's node agents first, then the gateway, then igni server.
+
+
+## igni server 0.12.3: replies as long as the model allows
+
+A reply was cut off at 8,192 tokens, the model library's default, because igni asked for no limit. The model list now carries `max_output_tokens` for each model (a connection's own maximum, else the family default: 128,000 for current Claude models and GPT-5), and igni-core 1.0.15 asks for that much. A connection's set maximum is also a ceiling the chat proxy holds a request to. Upgrade Fleet to 0.1.10, then igni server, then the desktop app to 1.0.15.
+
+Also in 0.12.3:
+
+- **The main agent is one of a group's agents.** Every group lists igni's main agent first, as **igni (main)**: an admin edits its prompt, its default model and the specialists it may call, and **Reset to default** puts back what igni ships.
+- **A provider's refusal says why.** Both chat routes pass on the provider's own error type, code and message after igni server's sentence, with addresses and secrets struck out.
+- **A thinking block from another conversation no longer fails a Claude turn.** On `/v1/messages` the proxy asks Claude to drop such a block instead of refusing (`AI__THINKING_DROP_BLOCK_BACKENDS`, `anthropic` and `azure_anthropic` by default).
+
+The offline bundle carries Fleet 0.1.10 (igni-core 1.0.15 in its guest image), Artifacts 0.1.2 and CodeIndex 0.1.1; the `igni-decisions` image installs igni-core 1.0.16.
+
+## Where the release notes live
+
+igni server keeps its release notes in `CHANGELOG.md` in the `ignite-ember/igni-server` repository, in Keep a Changelog format, newest first.
+
+## Where to go next
+
+- **[Self-hosting the igni server](/docs/server/self-hosting-the-server)** — deploying the API, portal and migrations.
+- **[Offline updates](/docs/server/offline-updates)** — carrying a release into a network with no route out.
+- **[Connecting your GPUs: inference backends](/docs/server/inference-backends)** — routing chat over the nodes and cloud providers you own.

@@ -128,6 +128,12 @@ it copies the updated content into `content/server/0.8/` in place. The `versions
 list is unchanged (`['0.8']`), so there is nothing to touch in `docsManifest.ts`
 and no new sitemap or bucket-object entries — the address stayed the same.
 
+**Sync from the release, never from main.** Between releases igni-server's
+`main` keeps writing unreleased text into the current minor's folder, so the
+checkout you sync from is the release tag, or a branch made from it that only
+corrects the shipped text. The `0.12` folder came from igni-server's
+`docs/0.12-snapshot-fixes` (made from `v0.12.3`). The same holds for Fleet.
+
 **A new minor (e.g. 0.9.0).** Same first two steps, but `make docs-site` writes a
 new `docs/site/server/0.9/` folder; the sync lands it as `content/server/0.9/`
 (the old `0.8/` folder stays as the previous series). Then:

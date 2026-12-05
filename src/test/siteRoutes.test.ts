@@ -72,6 +72,9 @@ describe('the route copies the deploy uploads', () => {
     // Spot-checks: a pinned landing, a pinned article, and the aliases.
     expect(objects).toContain('docs/server/0.8')
     expect(objects).toContain('docs/server/0.8/self-hosting-the-server')
+    expect(objects).toContain('docs/server/0.12')
+    expect(objects).toContain('docs/server/0.12/cloud-workspaces')
+    expect(objects).toContain('docs/fleet/0.1.12/docker')
     expect(objects).toContain('docs/server/latest')
     expect(objects).toContain('docs/server/latest/self-hosting-the-server')
   })
