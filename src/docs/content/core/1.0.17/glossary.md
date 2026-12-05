@@ -70,7 +70,7 @@ Every term igni uses, and what it means here. Where a word means more than one t
 
 **MCP** — the Model Context Protocol. igni is an MCP *client*: servers named in `.mcp.json` give the agent their tools. igni is not an MCP server.
 
-**host API** — the igni app as an object model, with properties, signals and methods, which an extension reads and writes. `ext.host` in Python, `bridge.host` on a page. Its version is 1.13.0.
+**host API** — the igni app as an object model, with properties, signals and methods, which an extension reads and writes. `ext.host` in Python, `bridge.host` on a page. Its version is 1.13.1.
 
 **decision model** — the local model, Laya, that Bypass mode consults before it allows an action, that extensions reach through `host.decide`, and that reads whether a person's message is pleased or displeased with igni (`user_sentiment`). It is installed by the `decisions` extra on a person's computer; in a Fleet VM igni reaches it through igni server.
 
