@@ -185,7 +185,7 @@ export const PACKAGES: DocPackage[] = [
     name: 'Fleet',
     title: 'Fleet',
     tagline: 'A cloud agent in an isolated microVM for every person and app, on your own servers.',
-    versions: ['0.1.13', '0.1.12', '0.1.2'],
+    versions: ['0.1.14', '0.1.13', '0.1.12', '0.1.2'],
   },
   {
     slug: 'artifacts',
@@ -516,6 +516,14 @@ export const DOCS: DocArticle[] = [
     category: 'operations',
     package: 'fleet',
     content: latestContent('fleet', 'operations'),
+  },
+  {
+    slug: 'opentelemetry',
+    title: "OpenTelemetry: Fleet in your own Grafana",
+    description: "Traces and metrics from the gateway and the node agent to your own OpenTelemetry collector — every wake, placement, VM and node — and what they never carry. Off unless you name a collector.",
+    category: 'operations',
+    package: 'fleet',
+    content: latestContent('fleet', 'opentelemetry'),
   },
   {
     slug: 'docker',

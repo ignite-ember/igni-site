@@ -246,6 +246,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://igni.sh/docs/fleet/opentelemetry</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://igni.sh/docs/fleet/docker</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
