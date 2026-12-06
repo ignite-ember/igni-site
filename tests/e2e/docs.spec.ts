@@ -65,8 +65,8 @@ test.describe('docs versions', () => {
     await expect(selector).toBeVisible()
 
     // Pinning the current release puts the version in the URL.
-    await selector.selectOption('0.13')
-    await expect(page).toHaveURL(/\/docs\/server\/0\.13$/)
+    await selector.selectOption('0.14')
+    await expect(page).toHaveURL(/\/docs\/server\/0\.14$/)
     await expect(page.getByRole('heading', { level: 1, name: 'igni server' })).toBeVisible()
 
     // Back to "Latest" returns to the canonical, version-less URL.
