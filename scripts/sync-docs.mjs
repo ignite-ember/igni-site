@@ -346,39 +346,37 @@ function syncFleet(argv) {
 
 // ── The hand-written packages: freeze a version snapshot ──────────────
 
-/** The versions of a hand-written package, newest-first, from its content
- *  folders — the folder names, sorted the way directory listing gives them
- *  then reversed is not reliable, so this is only used to find "latest" as
- *  the single current entry callers pass explicitly. */
-function versionFolders(pkg) {
-  const dir = join(CONTENT, pkg)
+/** The versions of a hand-written package, newest first, from its content folders. */
+export function versionFolders(pkg, content = CONTENT) {
+  const dir = join(content, pkg)
   if (!existsSync(dir)) return []
   return readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
+    .sort(compareVersionsDesc)
 }
 
 /**
- * Freeze a new version: copy `content/<pkg>/<from>` to `content/<pkg>/<to>`.
+ * Freeze a new version: copy `content/<pkg>/<from>` (by default the newest version) to `content/<pkg>/<to>`.
  * Refuses to overwrite an existing snapshot — snapshots are immutable.
  */
-export function snapshot(pkg, to, from) {
-  const existing = versionFolders(pkg)
+export function snapshot(pkg, to, from, content = CONTENT) {
+  const existing = versionFolders(pkg, content)
   if (existing.length === 0) {
     console.error(`no documentation package "${pkg}" under src/docs/content/`)
     return 2
   }
   const source = from ?? existing[0]
-  if (!existsSync(join(CONTENT, pkg, source))) {
+  if (!existsSync(join(content, pkg, source))) {
     console.error(`no snapshot src/docs/content/${pkg}/${source} to copy from`)
     return 2
   }
-  const dest = join(CONTENT, pkg, to)
+  const dest = join(content, pkg, to)
   if (existsSync(dest)) {
     console.error(`src/docs/content/${pkg}/${to} already exists; snapshots are immutable`)
     return 1
   }
-  cpSync(join(CONTENT, pkg, source), dest, { recursive: true })
+  cpSync(join(content, pkg, source), dest, { recursive: true })
   console.log(`froze src/docs/content/${pkg}/${to} from ${source}`)
   console.log(`next: prepend '${to}' to ${pkg}'s \`versions\` in src/docs/docsManifest.ts,`)
   console.log(`      edit the prose under src/docs/content/${pkg}/${to}/, then run \`npm run sitemap\``)
