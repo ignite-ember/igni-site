@@ -185,7 +185,7 @@ export const PACKAGES: DocPackage[] = [
     name: 'Fleet',
     title: 'Fleet',
     tagline: 'A cloud agent in an isolated microVM for every person and app, on your own servers.',
-    versions: ['0.1.14', '0.1.13', '0.1.12', '0.1.2'],
+    versions: ['0.1.15', '0.1.14', '0.1.13', '0.1.12', '0.1.2'],
   },
   {
     slug: 'artifacts',
