@@ -178,14 +178,14 @@ export const PACKAGES: DocPackage[] = [
     title: 'igni server',
     tagline:
       'Self-hosting the API, portal and migrations: configuration, inference and cloud providers, administration, cloud workspaces, the decision model, offline updates and licensing.',
-    versions: ['0.13', '0.12', '0.8'],
+    versions: ['0.14', '0.13', '0.12', '0.8'],
   },
   {
     slug: 'fleet',
     name: 'Fleet',
     title: 'Fleet',
     tagline: 'A cloud agent in an isolated microVM for every person and app, on your own servers.',
-    versions: ['0.1.13', '0.1.12', '0.1.2'],
+    versions: ['0.1.14', '0.1.13', '0.1.12', '0.1.2'],
   },
   {
     slug: 'artifacts',
@@ -379,6 +379,14 @@ export const DOCS: DocArticle[] = [
     content: latestContent('server', 'server-configuration'),
   },
   {
+    slug: 'grafana-dashboards',
+    title: "Seeing igni in your own Grafana",
+    description: "The collector configuration, dashboards and alert rules for the OpenTelemetry every igni component sends, in your Grafana or the bundled stack.",
+    category: 'operations',
+    package: 'server',
+    content: latestContent('server', 'grafana-dashboards'),
+  },
+  {
     slug: 'inference-backends',
     title: "Connecting your GPUs: inference backends",
     description: "How the server routes chat over the inference nodes and cloud providers you own, and how capacity is shared between them.",
@@ -437,7 +445,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'changelog',
     title: "igni server: changes and upgrades",
-    description: "The API, portal and migrations: what each release from 0.7.0 to 0.13.0 changed, and how to upgrade.",
+    description: "The API, portal and migrations: what each release from 0.7.0 to 0.14.0 changed and how to upgrade.",
     category: 'release-notes',
     package: 'server',
     content: latestContent('server', 'changelog'),
@@ -508,6 +516,14 @@ export const DOCS: DocArticle[] = [
     category: 'operations',
     package: 'fleet',
     content: latestContent('fleet', 'operations'),
+  },
+  {
+    slug: 'opentelemetry',
+    title: "OpenTelemetry: Fleet in your own Grafana",
+    description: "Traces and metrics from the gateway and the node agent to your own OpenTelemetry collector — every wake, placement, VM and node — and what they never carry. Off unless you name a collector.",
+    category: 'operations',
+    package: 'fleet',
+    content: latestContent('fleet', 'opentelemetry'),
   },
   {
     slug: 'docker',

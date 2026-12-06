@@ -132,7 +132,9 @@ and no new sitemap or bucket-object entries — the address stayed the same.
 `main` keeps writing unreleased text into the current minor's folder, so the
 checkout you sync from is the release tag, or a branch made from it that only
 corrects the shipped text. The `0.12` folder came from igni-server's
-`docs/0.12-snapshot-fixes` (made from `v0.12.3`). The same holds for Fleet.
+`docs/0.12-snapshot-fixes` (made from `v0.12.3`), the `0.13` folder from
+`docs/0.13-snapshot-fixes` (made from `v0.13.0`), and the `0.14` folder from the
+`v0.14.0` tag itself. The same holds for Fleet.
 
 **A new minor (e.g. 0.9.0).** Same first two steps, but `make docs-site` writes a
 new `docs/site/server/0.9/` folder; the sync lands it as `content/server/0.9/`
