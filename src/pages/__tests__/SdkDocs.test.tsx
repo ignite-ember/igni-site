@@ -265,7 +265,7 @@ describe('the version shown', () => {
 
 describe('the versions', () => {
   test('are every snapshot, newest first, and the latest is the bundled index', () => {
-    expect(SDK_VERSIONS).toEqual(expect.arrayContaining(['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5', '0.2.6']))
+    expect(SDK_VERSIONS).toEqual(expect.arrayContaining(['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5', '0.2.6', '0.3.0']))
     expect([...SDK_VERSIONS].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))).toEqual(SDK_VERSIONS)
     expect(SDK_LATEST.version).toBe(LATEST)
     for (const pkg of SDK_PACKAGES) expect(pkg.version, pkg.name).toBe(LATEST)
