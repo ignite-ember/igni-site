@@ -22,5 +22,6 @@ export declare function fleetDiff(
   version: string,
   source?: string,
 ): { changed: string[]; removed: string[] }
-export declare function snapshot(pkg: string, to: string, from?: string): number
+export declare function versionFolders(pkg: string, content?: string): string[]
+export declare function snapshot(pkg: string, to: string, from?: string, content?: string): number
 export declare function main(argv?: string[]): number
