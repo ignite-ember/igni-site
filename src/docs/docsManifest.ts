@@ -445,7 +445,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'changelog',
     title: "igni server: changes and upgrades",
-    description: "The API, portal and migrations: what each release from 0.7.0 to 0.14.1 changed and how to upgrade.",
+    description: "The API, portal and migrations: what each release from 0.7.0 to 0.14.2 changed and how to upgrade.",
     category: 'release-notes',
     package: 'server',
     content: latestContent('server', 'changelog'),
