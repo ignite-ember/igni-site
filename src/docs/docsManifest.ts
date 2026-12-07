@@ -163,7 +163,7 @@ export const PACKAGES: DocPackage[] = [
     title: 'igni core',
     tagline:
       'The engine, the igni CLI and the agent: configuration, project context, permissions, agents, tools, hooks, models, and extending igni.',
-    versions: ['1.0.20', '1.0.19', '1.0.18', '1.0.17', '1.0.7', '1.0.5'],
+    versions: ['1.0.21', '1.0.20', '1.0.19', '1.0.18', '1.0.17', '1.0.7', '1.0.5'],
   },
   {
     slug: 'app',
