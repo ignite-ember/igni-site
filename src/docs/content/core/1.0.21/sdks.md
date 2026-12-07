@@ -518,8 +518,8 @@ The SDKs are seven packages, and they version together on their own cadence, in 
 
 | | Package | Registry | Version now |
 |---|---|---|---|
-| Python | `igni-client`, `igni-service`, `igni-extension` | PyPI | 0.3.0 |
-| TypeScript | `@ignite-ember/igni-client`, `@ignite-ember/extension-bridge`, `@ignite-ember/ui-react`, `@ignite-ember/ui-css` | npm | 0.3.0 |
+| Python | `igni-client`, `igni-service`, `igni-extension` | PyPI | 0.3.1 |
+| TypeScript | `@ignite-ember/igni-client`, `@ignite-ember/extension-bridge`, `@ignite-ember/ui-react`, `@ignite-ember/ui-css` | npm | 0.3.1 |
 
 Each release is tagged `sdk-v<version>` with a GitHub Release. The releases since 0.2.0:
 
@@ -530,6 +530,7 @@ Each release is tagged `sdk-v<version>` with a GitHub Release. The releases sinc
 - **0.2.5** — follows igni-core 1.0.10: an app signs in with an EC P-256 key as well as an RSA one, and the host model gains a chat's own workspace (`host.ui.workspace`, `ui.workspace_changed`).
 - **0.2.6** — follows igni-core 1.0.18 and igni server 0.13.0: an app sets named secrets on each of its spaces (`app.spaces.secrets(id)`), the host model is generated from host schema 1.14.0, and `igni-extension` refuses a host on another major version of it.
 - **0.3.0** — follows igni-core 1.0.19 and igni server 0.14.0: `igni-service[otel]` and `igni-extension[otel]` send an extension's traces and metrics (and the service's logs) to the organisation's own OpenTelemetry collector when `OTEL_EXPORTER_OTLP_ENDPOINT` names one, and the clients carry a `traceparent` on `user_message`, `command`, `hitl_response_batch` and `rpc_request`, which igni continues. Nothing is removed.
+- **0.3.1** — follows igni-core 1.0.21, igni server 0.14.2 and Fleet 0.1.16, all of it additions: an app reads when its cloud VM was stopped without being saved (`IgniApp.vm_events.recent()`); a run through Fleet outlives its socket's token (the client re-authenticates on the open socket, against Fleet 0.1.16's gateway) and a dropped socket; `RunFailed` carries a guardrail refusal's `code` and, for PII, its `findings`; a withdrawn approval is an `ApprovalWithdrawn` event instead of `NotAllowed`; and a call igni answers `not_ready` is asked again for up to a minute.
 
 Each release's notes are in igni-sdk's `CHANGELOG.md`, and every package's own pages are under [the SDK docs](/docs/sdk).
 
