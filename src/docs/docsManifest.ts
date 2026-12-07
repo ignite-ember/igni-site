@@ -185,7 +185,7 @@ export const PACKAGES: DocPackage[] = [
     name: 'Fleet',
     title: 'Fleet',
     tagline: 'A cloud agent in an isolated microVM for every person and app, on your own servers.',
-    versions: ['0.1.16', '0.1.15', '0.1.14', '0.1.13', '0.1.12', '0.1.2'],
+    versions: ['0.1.17', '0.1.16', '0.1.15', '0.1.14', '0.1.13', '0.1.12', '0.1.2'],
   },
   {
     slug: 'artifacts',
@@ -528,7 +528,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'docker',
     title: "Docker in a cloud workspace",
-    description: "The profile layer that installs Docker and Compose, starting the daemon on first use, its data on the volume, volume size, registry mirrors for air-gapped sites, and what does not run.",
+    description: "The guest image's own Docker and Compose: the daemon that starts with the volume, its data on the volume, running a compose stack from a profile, volume size, registry mirrors for air-gapped sites, and what does not run.",
     category: 'operations',
     package: 'fleet',
     content: latestContent('fleet', 'docker'),
