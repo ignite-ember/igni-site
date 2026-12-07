@@ -17,7 +17,7 @@ Two file formats sit side by side in each directory, and they contribute differe
 
 | File | Format | What it contributes |
 |---|---|---|
-| `config.yaml` | YAML | Any top-level key of `Settings` — `models`, `permissions`, `safety`, `storage`, `context`, `guardrails`, … |
+| `config.yaml` | YAML | Any top-level key of `Settings` — `models`, `permissions`, `safety`, `storage`, `context`, `guardrails` (see [PII refusals](/docs/core/permissions-and-safety#pii-refusals)), … |
 | `settings.json` | JSON | Only the top-level `permissions` block is lifted into `Settings` |
 
 The whitelist is literally one entry: `_JSON_KEYS_TO_LIFT = ("permissions",)`. The `hooks` block in a `settings.json` is deliberately *not* lifted — the hook loader reads those files itself, so lifting them would create two sources of truth. A test pins that. Missing and malformed `settings.json` files are skipped silently; a syntax error there will not stop the backend from starting, it will just quietly not apply.

@@ -247,6 +247,30 @@ The agent itself cannot change mode toward looser either way: its `slash_command
 
 These are client commands. `igni -m` and `igni -p` run one message and exit, with no human to answer a prompt; interactive use means starting `python -m igni_core.backend --socket <path>` and attaching a client. One concession to that: a headless `--read-only` run prints the plan the agent submitted at the end, because the usual consumer is a frontend card nobody is looking at.
 
+## PII refusals
+
+`guardrails.pii_detection` (on by default) checks every message before it is sent to a model: a chat in igni's window or the desktop app, a cloud VM's igni, `igni -m`, a scheduled task. It runs inside igni, on the machine or VM that runs igni, so a refused message never leaves it: no model call is made, and the model never sees the message or the refusal. It looks for email addresses, phone numbers, US social security numbers and credit card numbers (16 digits in groups of four), by pattern. It works alongside the permission system and protected paths, not instead of them.
+
+**Names set aside for documentation and tests pass:** addresses at `example`, `example.com`, `example.net`, `example.org`, `.test`, `.invalid`, `.localhost` and their subdomains (RFC 2606, RFC 6761), and the fictional 555-0100 to 555-0199 phone numbers. A seed script's `admin@acme.example` is sent; `admin@acme.com` is refused.
+
+**A refusal names each kind it found and where, never the value:**
+
+```
+Potential PII detected in input: an email address on line 4, columns 9–30. The message was not sent to the model. ...
+```
+
+Something found in text igni added to the message (an attached or mentioned file, a hook's context) is named without a place.
+
+**On the wire** the run ends with `run_error` carrying `code: "pii_detected"` and `findings`, one `{kind, where, start, end, line, column}` per finding: `start` and `end` count characters from 0 in the person's text (`end` exclusive), `line` and `column` count from 1, and all four are null when `where` is `context`. The other guardrails refuse with the `code` `prompt_injection` or `input_not_allowed` (moderation); every other failure, a provider's among them, has an empty `code`. igni-client's `RunFailed` carries both as `code` and `findings` (see [its errors reference](/docs/sdk/igni-client/errors-reference#runfailed)).
+
+**How an organisation sets it.** `guardrails` is an ordinary setting: an admin adds a `settings` entry (JSON) to the group's policy on igni server, and it applies to every member's igni, a cloud VM's included, above the person's own configuration (see [Where the settings come from](#where-the-settings-come-from)):
+
+```json
+{"guardrails": {"pii_detection": false}}
+```
+
+The managed-settings file sets it for one machine the same way. A person can change it in their own `config.yaml` only where neither sets it.
+
 ## The audit log
 
 Every tool call writes one JSON line to `~/.igni/audit.log` (`storage.audit_log`): the time, the session, the agent, the tool, its status, and `details` saying whether it ran (`decision`), what decided (`decided_by`: `rule`, `mode`, `policy`, `hook`, `extension`, `person`, `protected_path`, `blocked_command`, `bypass_guard`, `vision_disabled` or `limit`), the permission mode when it is known, the names of the call's arguments, how long it ran, and the exception type if it failed. A sub-agent's call that the mode confirmed (Auto, say) is written as the rule's, mode's or policy's, not as yours. When Bypass's last check asked Laya, `details.guard` records the checkpoint (`checkpoint`), how long the answer took (`latency_ms`), whether Laya judged or was unavailable (`outcome`), and whether the score reached the threshold (`flagged`); never the call's text. Argument values, results and error messages are never written.
