@@ -277,9 +277,9 @@ An app's or a space's VM approves its own tool calls by the policy its org admin
 
 - **`sandbox`** — the VM's sessions start in Auto (`bypassPermissions`): every call runs with no client waiting, and the Bypass guard's rules and Laya still stop a dangerous one.
 - **`rules`** — Strict (`dontAsk`): the rules decide, and nothing waits.
-- **`ask`**, or no claim — as before. A claim igni cannot read means ask.
+- **`ask`**, or no claim — as before. A claim igni cannot read, or a pack that does not verify, means ask.
 
-The organisation's limits still clamp it: a group with `allow_bypass: false` keeps the VM in Ask. A call the guard stops under a policy waits five minutes for a client, then is declined with the guard's usual text. A workflow run may take a policy of its own (`run_workflow`'s `approvals`), never looser than its VM's. Your own chats in the desktop app are unchanged.
+The policy and the limits in effect are those of the latest pack that verifies, read again after every pack check, so a changed policy reaches new sessions and runs without a restart. The organisation's limits still clamp it: a group with `allow_bypass: false` keeps the VM in Ask, and a refreshed pack's limits clamp the sessions already running too. A call the guard stops under a policy waits five minutes for a client, then is declined with the guard's usual text. A workflow run may take a policy of its own (`run_workflow`'s `approvals`), never looser than its VM's. Your own chats in the desktop app are unchanged.
 
 ## The audit log
 

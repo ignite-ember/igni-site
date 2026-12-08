@@ -3,10 +3,10 @@ This page walks through one session, from an empty terminal to a finished task, 
 ## Install it
 
 ```bash
-pip install 'igni-core[decisions]==1.0.23'
+pip install 'igni-core[decisions]==1.0.24'
 ```
 
-Python 3.12 exactly. The command it installs is `igni`. `igni-core` is on PyPI at **1.0.23**.
+Python 3.12 exactly. The command it installs is `igni`. `igni-core` is on PyPI at **1.0.24**.
 
 **Use `igni-core`, not `ignite-ember`.** The `ignite-ember` name on PyPI is an alias of `igni-core`, but it is published only at **1.0.4** — so `pip install ignite-ember` gives you that older release, not the current one. `igni-core` puts `igni` on your `PATH`, so `igni --version` works straight away. [Changes and upgrades](/docs/core/changelog) has the version story.
 

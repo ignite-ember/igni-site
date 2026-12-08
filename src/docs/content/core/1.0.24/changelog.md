@@ -6,7 +6,7 @@ igni-core is the backend, the `igni` command and the decisions service. It share
 
 | Package | What it is | Repository | Version now |
 |---|---|---|---|
-| igni-core | the backend, the `igni` command, the decisions service | `ignite-ember/igni-core` | 1.0.23 |
+| igni-core | the backend, the `igni` command, the decisions service | `ignite-ember/igni-core` | 1.0.24 |
 
 **The old repository names still work.** `github.com/ignite-ember/igni` redirects to `github.com/ignite-ember/igni-app`, and Homebrew's `ignite-ember/tap` is the repository `ignite-ember/homebrew-tap`.
 
@@ -14,9 +14,9 @@ igni-core is the backend, the `igni` command and the decisions service. It share
 
 | | Published | Not published |
 |---|---|---|
-| igni-core | `igni-core` on PyPI, at **1.0.4**, **1.0.5**, **1.0.6**, **1.0.7**, **1.0.8**, **1.0.9**, **1.0.10**, **1.0.14**, **1.0.15**, **1.0.16**, **1.0.17**, **1.0.18**, **1.0.19**, **1.0.20**, **1.0.21**, **1.0.22** and **1.0.23** — the post-split package, whose module is `igni_core` | `igni-cloud` is not on PyPI. `ignite-ember` on PyPI is the alias that installs `igni-core`, but only at **1.0.4**: `pip install ignite-ember` gives you igni-core 1.0.4, not the current release |
+| igni-core | `igni-core` on PyPI, at **1.0.4**, **1.0.5**, **1.0.6**, **1.0.7**, **1.0.8**, **1.0.9**, **1.0.10**, **1.0.14**, **1.0.15**, **1.0.16**, **1.0.17**, **1.0.18**, **1.0.19**, **1.0.20**, **1.0.21**, **1.0.22**, **1.0.23** and **1.0.24** — the post-split package, whose module is `igni_core` | `igni-cloud` is not on PyPI. `ignite-ember` on PyPI is the alias that installs `igni-core`, but only at **1.0.4**: `pip install ignite-ember` gives you igni-core 1.0.4, not the current release |
 
-**This documentation describes 1.0.23** — the current release, which is the version the rest of these pages are written against. What each release since 1.0.7 changed is below, and these pages include it; the 1.0.21, 1.0.20, 1.0.19, 1.0.18, 1.0.17, 1.0.7 and 1.0.5 pages stay in the version selector.
+**This documentation describes 1.0.24** — the current release, which is the version the rest of these pages are written against. What each release since 1.0.7 changed is below, and these pages include it; the 1.0.21, 1.0.20, 1.0.19, 1.0.18, 1.0.17, 1.0.7 and 1.0.5 pages stay in the version selector.
 
 ## igni-core 1.0.4: the package and the module were renamed
 
@@ -32,7 +32,7 @@ The monolith was split. igni's backend and CLI are now the **`igni-core`** distr
 The alias package is not a fork. It carries metadata and nothing else, and depends on `igni-core` at the same version:
 
 ```bash
-pip install 'igni-core[decisions]==1.0.23'   # the backend and the decisions service
+pip install 'igni-core[decisions]==1.0.24'   # the backend and the decisions service
 ```
 
 The alias re-exports every extra `igni-core` has, so `ignite-ember[decisions]` installs the decisions service along with the backend. It is published only at **1.0.4**, though, so `pip install ignite-ember` gives you igni-core 1.0.4. Install `igni-core` directly for the current release.
@@ -143,7 +143,7 @@ For integrators: new RPC methods `terminal_list` and `terminal_attach`; the wind
 
 ## igni-core 1.0.14: the cloud workspace keeps its models and its sign-in
 
-The release notes are [docs/releases/v1.0.14.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.14.md).
+The release notes are [docs/releases/v1.0.14.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.14.md).
 
 - **The files panel follows the project.** A file or folder made anywhere shows within a second or two (`files_changed`), and an empty folder is listed.
 - **A cloud VM asks igni server for decisions.** It starts no decisions service of its own; Bypass's last check goes to igni server's relay, `{api_url}/v1/decisions`, and a server running none leaves the rules alone, remembered for up to five minutes.
@@ -155,13 +155,13 @@ For integrators: the `files_changed` push channel, and `complete_files` returns 
 
 ## igni-core 1.0.15: replies as long as the model allows
 
-The release notes are [docs/releases/v1.0.15.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.15.md).
+The release notes are [docs/releases/v1.0.15.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.15.md).
 
 - **Cloud replies were cut off at 8,192 tokens.** The `max_output_tokens` igni server's catalogue lists now becomes the model's `max_tokens`. An entry with neither takes its family's maximum from a table of model-name prefixes; an explicit `max_tokens` still wins.
 
 ## igni-core 1.0.16: the group's main agent
 
-The release notes are [docs/releases/v1.0.16.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.16.md).
+The release notes are [docs/releases/v1.0.16.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.16.md).
 
 - **A group pack may ship the main agent.** One agent entry flagged as the main one replaces the main agent's prompt (extensions' edits still land on it), names its default model when the person chose none, and lists the only specialists it keeps. See [Agents and orchestration](/docs/core/agents-and-orchestration#what-ships).
 - **Workflows run on the Node.js the desktop app hands over** in `IGNI_NODE`, else `node` from `PATH`; with neither, a run is refused with a message that says Node.js is missing.
@@ -169,7 +169,7 @@ The release notes are [docs/releases/v1.0.16.md](https://github.com/ignite-ember
 
 ## igni-core 1.0.17: team approvals
 
-The release notes are [docs/releases/v1.0.17.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.17.md).
+The release notes are [docs/releases/v1.0.17.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.17.md).
 
 - **One pause, one request.** Every question of a team member's pause reaches the person in one approval request.
 - **A mode change settles what waits.** Switching to a looser mode (Auto, say) settles every sub-agent approval already waiting: what the new mode allows is confirmed, and every window is told. What it refuses or would still ask about stays.
@@ -178,7 +178,7 @@ The release notes are [docs/releases/v1.0.17.md](https://github.com/ignite-ember
 
 ## igni-core 1.0.18: limits the server reports, workflows that name their agent
 
-The release notes are [docs/releases/v1.0.18.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.18.md).
+The release notes are [docs/releases/v1.0.18.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.18.md).
 
 - **A model's output limit is the one igni server reports.** The table of limits by model name that 1.0.15 added is gone. A model is built with its entry's `max_tokens`, which for a cloud model is the server's `max_output_tokens`. With none, an OpenAI-compatible or Gemini request sends no limit; an `anthropic` entry gets 8,192, which the Messages API requires, and igni logs once per model that the connection should set the real one.
 - **A retry waits as long as the provider asked**: a `Retry-After` or `retry-after-ms` header, or a wait the error message names, up to 120 seconds.
@@ -195,7 +195,7 @@ The release notes are [docs/releases/v1.0.18.md](https://github.com/ignite-ember
 
 ## igni-core 1.0.19: the conversation from the prompt cache, telemetry to your own collector
 
-The release notes are [docs/releases/v1.0.19.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.19.md).
+The release notes are [docs/releases/v1.0.19.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.19.md).
 
 - **Claude reads each turn's conversation from its prompt cache,** not only the system prompt and the tool list. An `anthropic` model also marks the conversation with `cache_control`: its last block, where each request writes it, and the block the request before ended on, where it reads it back. In a five-turn coding session replayed against Anthropic's documented caching rules, the share of the prompt read from the cache goes from 47% to 88%. Sub-agents, teams and workflows get the same; nothing the model reads changes.
 - **`prompt_cache_ttl: 1h`** keeps a cached prompt for an hour instead of five minutes; it costs twice as much to write. A cloud model takes the TTL igni server names for it. `prompt_caching: false` still turns all of it off.
@@ -211,7 +211,7 @@ For integrators: `user_message`, `command`, `hitl_response_batch` and `rpc_reque
 
 ## igni-core 1.0.20: a long chat reads a fraction of what it read
 
-The release notes are [docs/releases/v1.0.20.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.20.md).
+The release notes are [docs/releases/v1.0.20.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.20.md).
 
 - **A tool call the person refuses is counted `denied`.** It never runs, so it made no tool span and `igni.tool.calls` never counted it; the dashboards' denial panels stayed empty. It is now counted with `igni.outcome=denied` and its permission decision, and traced as a tool span with the same attributes. See [OpenTelemetry, to your own collector only](/docs/core/configuration-and-precedence#opentelemetry-to-your-own-collector-only).
 - **Writing the usage ledger and reading the session's name read only the session's row,** not every run the chat has stored, each with the whole prompt it was asked with. In a 100-turn chat that was about 5.7 MB per read; on a cloud VM, where the session lives in the organisation's PostgreSQL, the guest received 2.8 GiB in 30 minutes of a long chat.
@@ -226,7 +226,7 @@ For integrators: the wire, the RPC and the host schema are unchanged; the host s
 
 ## igni-core 1.0.21: a turn reads only what changed, and a refusal says why
 
-The release notes are [docs/releases/v1.0.21.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.21.md).
+The release notes are [docs/releases/v1.0.21.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.21.md).
 
 - **A chat's runs are kept between turns in the cloud.** Every turn used to read every run of the chat from the organisation's PostgreSQL to build the history the model is shown. The rows are now kept in the backend's memory with each row's version (PostgreSQL's `xmin`); each later turn fetches the chat's list of run ids and versions and then only the runs that are new or changed. Any write to a run, from this backend or anything else, changes its version, and a deleted run drops out of the list, so nothing written elsewhere is missed. The model is shown byte-identical requests. One cache per process holds the 16 chats read most recently and at most 64 MiB of run text; the desktop's SQLite is read as before.
 - Replayed for 100 turns against PostgreSQL, with the app's `list_sessions` and `count_context_tokens` after every run, the database sends 6.1 MB instead of 30.5 MB. At turn 100 a turn reads 67 KB instead of 560 KB, and `get_chat_history` 24 KB instead of 522 KB.
@@ -240,7 +240,7 @@ For integrators: `run_error` carries `code` (`pii_detected`, `prompt_injection`,
 
 ## igni-core 1.0.22: approvals by the app's policy, a workflow run read back from any point
 
-The release notes are [docs/releases/v1.0.22.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.22.md). The igni app 1.0.22 installs this release.
+The release notes are [docs/releases/v1.0.22.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.22.md). The igni app 1.0.22 installs this release.
 
 - **An app's or a space's VM approves its own tool calls by the policy its org admin sets on the app in igni server** (customer request D-FR2). The signed pack's `approvals` claim is `sandbox` (the VM's sessions start in Auto: every call runs with no client, and the Bypass guard's rules and Laya still stop a dangerous one), `rules` (Strict: the rules decide, nothing waits) or absent/`ask` (as before). The organisation's limits still clamp it: a group with `allow_bypass: false` keeps the VM in Ask. A call the guard stops under a policy waits five minutes for a client, then is declined with the guard's existing text. A claim igni cannot read means ask.
 - **`run_workflow` takes `approvals`** (`ask`, `rules`, `sandbox`): the run's agent calls are decided in that policy instead of the session's mode, and the guard still runs. A run is at most as permissive as its VM's policy and the organisation's limits; a looser one is refused before the run starts. Every tool call decided under a policy names it in its audit entry.
@@ -254,13 +254,25 @@ For integrators: `run_workflow` has a new optional argument, `approvals`; `get_w
 
 ## igni-core 1.0.23: a VM-credential renewal holds the busy flag
 
-The release notes are [docs/releases/v1.0.23.md](https://github.com/ignite-ember/igni-core/blob/v1.0.23/docs/releases/v1.0.23.md). A patch release for igni in a Fleet VM; the desktop app stays on 1.0.22, and nothing changes for it.
+The release notes are [docs/releases/v1.0.23.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.23.md). A patch release for igni in a Fleet VM; the desktop app stays on 1.0.22, and nothing changes for it.
 
 - **Every VM-credential exchange holds the `vm-credential` busy lease** from sending the exchange until the new credential and its directory are on disk, and lets go when it ends, a failed exchange included. Fleet 0.1.17's node agent refuses a suspend or pause while igni's status `busy` list names such a holder. Only the first exchange held it: the timed renewal and the renewal after a restore did not, so a pause between the exchange and the write lost the rotated credential, and the VM needed a new sign-in or a re-issued credential.
 
 For integrators: the activity status's `busy` list names `vm-credential` during every renewal and sign-in exchange, not only the first one. The wire, the RPC, the host schema and storage are unchanged, and nothing the model is shown changes.
 
 **Upgrading.** Nothing to migrate. In a Fleet VM, pair it with Fleet 0.1.17, whose node agent honours the flag, and igni server 0.15.0.
+
+## igni-core 1.0.24: an app's approvals policy on a fresh VM, and the organisation's limits without a restart
+
+The release notes are [docs/releases/v1.0.24.md](https://github.com/ignite-ember/igni-core/blob/v1.0.24/docs/releases/v1.0.24.md). A patch release for igni in a Fleet VM; the desktop app stays on 1.0.22, and nothing changes for it.
+
+- **The policy and the limits in effect are those of the latest pack that verifies**, read when a session starts, when a workflow run asks for its own policy, and after every pack check (a 304 included). igni in a fresh app VM loaded its settings before the VM's token existed, so the pack was ignored and every session asked until igni was restarted, which was every cold boot. Now the next session after the token comes starts in the pack's mode, without a restart.
+- **A settings load that never read the pack no longer clears the VM's policy.** Every load overwrote it, so a call the app's policy decided was audited without its `approvals: sandbox, app <id>`, a guard stop under the app's policy could wait for ever instead of five minutes, and a run's `approvals="sandbox"` was refused as looser than `ask` while sessions ran in Auto.
+- **A refreshed pack reaches a running igni**: a changed policy reaches new sessions and runs, and the organisation's limits (`allow_bypass: false`, the mode floor) clamp new sessions, a run's own policy, mode switches and every tool call of the sessions already running. A pack that does not verify, or cannot be read, is no policy: the VM asks.
+
+For integrators: a call decided by the app's policy carries `approvals: "sandbox, app <id>"` in the audit log, as 1.0.22 designed; a run's `approvals` is checked against the policy and limits of the latest verified pack, not as igni started. The wire, the RPC, the host schema and storage are unchanged, and nothing the model is shown changes.
+
+**Upgrading.** Nothing to migrate. In a Fleet VM, pair it with Fleet 0.1.17 and igni server 0.15.0.
 
 ## Coming from Claude Code
 
