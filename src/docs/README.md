@@ -133,8 +133,10 @@ and no new sitemap or bucket-object entries — the address stayed the same.
 checkout you sync from is the release tag, or a branch made from it that only
 corrects the shipped text. The `0.12` folder came from igni-server's
 `docs/0.12-snapshot-fixes` (made from `v0.12.3`), the `0.13` folder from
-`docs/0.13-snapshot-fixes` (made from `v0.13.0`), and the `0.14` folder from the
-`v0.14.2` tag itself (each patch re-synced it in place). The same holds for Fleet.
+`docs/0.13-snapshot-fixes` (made from `v0.13.0`), the `0.14` folder from the
+`v0.14.2` tag itself (each patch re-synced it in place), and the `0.15` folder
+from the `release/0.15.0` branch the `v0.15.0` tag is cut from. The same holds
+for Fleet.
 
 **A new minor (e.g. 0.9.0).** Same first two steps, but `make docs-site` writes a
 new `docs/site/server/0.9/` folder; the sync lands it as `content/server/0.9/`
