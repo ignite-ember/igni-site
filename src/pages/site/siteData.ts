@@ -6,7 +6,7 @@
 export const GITHUB_REPO = 'ignite-ember/igni-app'
 
 // Every "Schedule a call" on the page points here.
-export const CALENDLY_URL = 'https://calendly.com/dmytro-zezyk-ignite-ember/30min'
+export const CALENDLY_URL = 'https://calendly.com/igni-sh'
 
 // The one contact address, for buyers whose network blocks the booking
 // page, and for security questionnaires and the security pack. A mailto
