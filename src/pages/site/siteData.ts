@@ -6,12 +6,12 @@
 export const GITHUB_REPO = 'ignite-ember/igni-app'
 
 // Every "Schedule a call" on the page points here.
-export const CALENDLY_URL = 'https://calendly.com/dmytro-zezyk-ignite-ember/30min'
+export const CALENDLY_URL = 'https://calendly.com/igni-sh'
 
 // The one contact address, for buyers whose network blocks the booking
 // page, and for security questionnaires and the security pack. A mailto
 // link: no form, so the site collects no personal data.
-export const CONTACT_EMAIL = 'dmytro@igni.sh'
+export const CONTACT_EMAIL = 'hello@igni.sh'
 
 /** A mailto link to the contact address, with a subject line filled in. */
 export function mailto(subject: string): string {
