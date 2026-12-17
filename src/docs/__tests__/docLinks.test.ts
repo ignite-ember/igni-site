@@ -11,7 +11,7 @@
  *
  * Since the per-package split, an in-site doc link is one of:
  *   - `](/docs/<package>)` — a package landing (core, app, server) or a
- *     single-page package (fleet, artifacts, codeindex);
+ *     single-page package (fleet, docchain, codeindex);
  *   - `](/docs/<package>/<slug>)` — an article inside a multi-page package.
  * Either must point at something the manifest serves. SDK links
  * (`/docs/sdk/...`) are generated and checked elsewhere, so they are
@@ -34,14 +34,16 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { DOCS, PACKAGES, docHref } from '../docsManifest'
+import { DOCS, PACKAGES, RETIRED_DOC_SLUGS, docHref } from '../docsManifest'
 import { DIAGRAM_NAMES } from '../docDiagramNames'
 
 /** Every `/docs/...` path the site serves, without the `/docs/` prefix:
- *  each package landing, and each article's canonical path. */
+ *  each package landing, each article's canonical path, and each retired
+ *  slug, which redirects. */
 const DOC_PATHS = new Set<string>([
   ...PACKAGES.map((p) => p.slug),
   ...DOCS.map((d) => docHref(d).replace(/^\/docs\//, '')),
+  ...Object.keys(RETIRED_DOC_SLUGS),
 ])
 
 /** `](/docs/foo)` and `](/docs/foo/bar#heading)` — one or two segments.

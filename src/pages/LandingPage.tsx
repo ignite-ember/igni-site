@@ -30,7 +30,7 @@ import {
   WorkflowIcon,
 } from '@primer/octicons-react'
 import { IgniLogo, IgniLogoImage } from '../components/IgniLogo'
-import { CALENDLY_URL, CONTACT_EMAIL, mailto, CODEINDEX_PRICES, ARTIFACTS_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, MODULE_FROM_PER_SEAT, SEAT_MINIMUM, SEAT_CEILINGS, graduatedPrice, marginalRates, UNLIMITED, eur, eurK, eurSeat, seatRange } from './site/siteData'
+import { CALENDLY_URL, CONTACT_EMAIL, mailto, CODEINDEX_PRICES, DOCCHAIN_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, MODULE_FROM_PER_SEAT, SEAT_MINIMUM, SEAT_CEILINGS, graduatedPrice, marginalRates, UNLIMITED, eur, eurK, eurSeat, seatRange } from './site/siteData'
 
 /**
  * The estimator shows one priced tile per band — ≤50 … ≤1,000 — and a
@@ -141,7 +141,7 @@ import extensionZones from '../assets/extension-zones.json'
 /** A deal is a headcount per module (null = not taken) plus the flat Factory. */
 type Deal = {
   codeindex: number | null
-  artifacts: number | null
+  documents: number | null
   fleet: number | null
   factory: boolean
   autopilot: number | null
@@ -152,42 +152,42 @@ const PRESETS: { id: string; label: string; who: string; deal: Deal }[] = [
     id: 'team',
     label: 'One team',
     who: '50 developers on CodeIndex',
-    deal: { codeindex: 50, artifacts: null, fleet: null, factory: false, autopilot: null },
+    deal: { codeindex: 50, documents: null, fleet: null, factory: false, autopilot: null },
   },
   {
     id: 'department',
     label: 'One department',
-    who: '100 developers on CodeIndex, 200 people on Artifacts',
-    deal: { codeindex: 100, artifacts: 200, fleet: null, factory: false, autopilot: null },
+    who: '100 developers on CodeIndex, 200 people on DocChain',
+    deal: { codeindex: 100, documents: 200, fleet: null, factory: false, autopilot: null },
   },
   {
     id: 'several',
     label: 'Several departments',
-    who: '500 developers on CodeIndex, 1,000 people on Artifacts, and the Factory',
-    deal: { codeindex: 500, artifacts: 1000, fleet: null, factory: true, autopilot: null },
+    who: '500 developers on CodeIndex, 1,000 people on DocChain, and the Factory',
+    deal: { codeindex: 500, documents: 1000, fleet: null, factory: true, autopilot: null },
   },
 ]
 
 function annualFor(deal: Deal): {
   codeindex: number
-  artifacts: number
+  documents: number
   fleet: number
   factory: number
   autopilot: number
   total: number
 } {
   const codeindex = deal.codeindex === null ? 0 : graduatedPrice(CODEINDEX_PRICES, deal.codeindex)
-  const artifacts = deal.artifacts === null ? 0 : graduatedPrice(ARTIFACTS_PRICES, deal.artifacts)
+  const documents = deal.documents === null ? 0 : graduatedPrice(DOCCHAIN_PRICES, deal.documents)
   const fleet = deal.fleet === null ? 0 : graduatedPrice(FLEET_PRICES, deal.fleet)
   const factory = deal.factory ? FACTORY_PER_YEAR : 0
   const autopilot = deal.autopilot === null ? 0 : graduatedPrice(AUTOPILOT_PRICES, deal.autopilot)
   return {
     codeindex,
-    artifacts,
+    documents,
     fleet,
     factory,
     autopilot,
-    total: codeindex + artifacts + fleet + factory + autopilot,
+    total: codeindex + documents + fleet + factory + autopilot,
   }
 }
 
@@ -313,7 +313,7 @@ function DealEstimator() {
   const activePreset = PRESETS.find(
     (p) =>
       p.deal.codeindex === deal.codeindex &&
-      p.deal.artifacts === deal.artifacts &&
+      p.deal.documents === deal.documents &&
       p.deal.fleet === deal.fleet &&
       p.deal.factory === deal.factory &&
       p.deal.autopilot === deal.autopilot,
@@ -346,12 +346,12 @@ function DealEstimator() {
           onChange={(v) => setDeal((d) => ({ ...d, codeindex: v }))}
         />
         <HeadcountField
-          id="lp-est-artifacts"
-          label="Artifacts: people who use it"
+          id="lp-est-documents"
+          label="DocChain: people who use it"
           unit="people"
-          value={deal.artifacts}
-          prices={ARTIFACTS_PRICES}
-          onChange={(v) => setDeal((d) => ({ ...d, artifacts: v }))}
+          value={deal.documents}
+          prices={DOCCHAIN_PRICES}
+          onChange={(v) => setDeal((d) => ({ ...d, documents: v }))}
         />
         <HeadcountField
           id="lp-est-fleet"
@@ -422,16 +422,16 @@ function DealEstimator() {
               <strong>{eur.format(annual.codeindex)}</strong>
             </li>
           )}
-          {deal.artifacts !== null && (
-            <li className="lp-est-line-artifacts">
+          {deal.documents !== null && (
+            <li className="lp-est-line-documents">
               <span>
-                Artifacts
+                DocChain
                 <em>
-                  {deal.artifacts.toLocaleString('en-US')} people ·{' '}
-                  {eurSeat(annual.artifacts / deal.artifacts)} each
+                  {deal.documents.toLocaleString('en-US')} people ·{' '}
+                  {eurSeat(annual.documents / deal.documents)} each
                 </em>
               </span>
-              <strong>{eur.format(annual.artifacts)}</strong>
+              <strong>{eur.format(annual.documents)}</strong>
             </li>
           )}
           {deal.fleet !== null && (
@@ -513,12 +513,12 @@ const MODULES: {
     price: `${eurSeat(marginalRates(CODEINDEX_PRICES)[0])} a developer a year, less at scale`,
   },
   {
-    id: 'artifacts',
+    id: 'docchain',
     icon: <BookIcon size={22} />,
-    name: 'Artifacts',
+    name: 'DocChain',
     line: 'A document graph that rebuilds when a source changes',
     licensed: 'Licensed on the people who use it. Readers are free.',
-    price: `${eurSeat(marginalRates(ARTIFACTS_PRICES)[0])} a person a year, less at scale`,
+    price: `${eurSeat(marginalRates(DOCCHAIN_PRICES)[0])} a person a year, less at scale`,
   },
   {
     id: 'fleet',
@@ -727,7 +727,7 @@ function AppZones() {
  * Extensions, from the igni extensibility docs and the extension-starter
  * walkthrough: a service the organisation runs,
  * plus an extension that every igni installs once an administrator has
- * approved exactly what it adds. CodeIndex and Artifacts attach through
+ * approved exactly what it adds. CodeIndex and DocChain attach through
  * the same contract. "Remote" means inside the customer's network; igni
  * hosts nothing.
  */
@@ -1097,7 +1097,7 @@ const OBJECTIONS: { q: string; a: string }[] = [
   },
   {
     q: 'Is it production-ready? You are an early-stage company.',
-    a: 'Ignite Ember is an early-stage Dutch company. The platform, CodeIndex, Artifacts, Fleet and the factory pipeline are built, and SAML sign-in is coming next. igni is software you run, not a service we host, so like PostgreSQL there is no service to certify: it runs inside your own certified estate, and it is assessed as a product under the EU Cyber Resilience Act. The annual order lapses if the pilot fails its criteria, production accreditation is refused, or a serious security finding in igni is not fixed.',
+    a: 'Ignite Ember is an early-stage Dutch company. The platform, CodeIndex, DocChain, Fleet and the factory pipeline are built, and SAML sign-in is coming next. igni is software you run, not a service we host, so like PostgreSQL there is no service to certify: it runs inside your own certified estate, and it is assessed as a product under the EU Cyber Resilience Act. The annual order lapses if the pilot fails its criteria, production accreditation is refused, or a serious security finding in igni is not fixed.',
   },
   {
     q: 'igni\u2019s models are built on a Chinese base model. Can we use them?',
@@ -1175,7 +1175,7 @@ export function LandingPage() {
             licensed, what is built by the customer, and what sits
             outside the boundary, which is only Ignite Ember and the
             signed updates the customer chooses to import. */}
-        <div className="lp-arch" role="img" aria-label="Diagram of igni inside your network, which needs no route out. Your people and apps use a free Apache-2.0 base of agents, models and MCP plugins. CodeIndex, Artifacts and Fleet are separate annual licences. The Factory builds domain models from your data with your experts, and Autopilot improves them from your users' conversations; both are annual licences. Your extensions are built by your developers or your integrator and approved by your admin. Everything runs on GPUs you own or dedicated GPUs you rent, and igni starts on one GPU. Ignite Ember sits outside with no route in and publishes signed updates with an SBOM, which you import on your own schedule.">
+        <div className="lp-arch" role="img" aria-label="Diagram of igni inside your network, which needs no route out. Your people and apps use a free Apache-2.0 base of agents, models and MCP plugins. CodeIndex, DocChain and Fleet are separate annual licences. The Factory builds domain models from your data with your experts, and Autopilot improves them from your users' conversations; both are annual licences. Your extensions are built by your developers or your integrator and approved by your admin. Everything runs on GPUs you own or dedicated GPUs you rent, and igni starts on one GPU. Ignite Ember sits outside with no route in and publishes signed updates with an SBOM, which you import on your own schedule.">
           <div className="lp-arch-net">
             <span className="lp-arch-net-label">
               <ShieldLockIcon size={14} /> Your network · no route out needed
@@ -1192,7 +1192,7 @@ export function LandingPage() {
               </span>
             </div>
 
-            {/* Extensions (CodeIndex, Artifacts, your own) run in the igni
+            {/* Extensions (CodeIndex, DocChain, your own) run in the igni
                 app; Fleet and the Factory run as services on your servers.
                 One grid, so each bar sits under the two it describes. */}
             <div className="lp-arch-row lp-arch-modules">
@@ -1203,7 +1203,7 @@ export function LandingPage() {
               </div>
               <div className="lp-arch-box lp-arch-box--paid lp-arch-at-ar">
                 <BookIcon size={16} />
-                <strong>Artifacts</strong>
+                <strong>DocChain</strong>
                 <span>A document graph that rebuilds when a source changes</span>
               </div>
               <div className="lp-arch-box lp-arch-box--fleet lp-arch-at-fl">
@@ -1690,7 +1690,7 @@ export function LandingPage() {
               <tr>
                 <th>Team size</th>
                 <th>CodeIndex<small>a developer</small></th>
-                <th>Artifacts<small>a person</small></th>
+                <th>DocChain<small>a person</small></th>
                 <th>Fleet<small>a person</small></th>
                 <th>Autopilot<small>a person</small></th>
               </tr>
@@ -1700,7 +1700,7 @@ export function LandingPage() {
                 <tr key={i}>
                   <td>{seatRange(i)}</td>
                   <td>{eurSeat(marginalRates(CODEINDEX_PRICES)[i])}</td>
-                  <td>{eurSeat(marginalRates(ARTIFACTS_PRICES)[i])}</td>
+                  <td>{eurSeat(marginalRates(DOCCHAIN_PRICES)[i])}</td>
                   <td>{eurSeat(marginalRates(FLEET_PRICES)[i])}</td>
                   <td>{eurSeat(marginalRates(AUTOPILOT_PRICES)[i])}</td>
                 </tr>
@@ -1716,10 +1716,10 @@ export function LandingPage() {
           smaller team is billed as {SEAT_MINIMUM}, so the smallest licence is{' '}
           {eur.format(graduatedPrice(FLEET_PRICES, SEAT_MINIMUM))} a year on Fleet,{' '}
           {eur.format(graduatedPrice(CODEINDEX_PRICES, SEAT_MINIMUM))} on CodeIndex and{' '}
-          {eur.format(graduatedPrice(ARTIFACTS_PRICES, SEAT_MINIMUM))} on Artifacts. The
+          {eur.format(graduatedPrice(DOCCHAIN_PRICES, SEAT_MINIMUM))} on DocChain. The
           per-seat rate keeps falling as a team grows, reaching each module&rsquo;s ceiling at
-          3,000 people (CodeIndex {eurK(CODEINDEX_PRICES[UNLIMITED])}, Artifacts{' '}
-          {eurK(ARTIFACTS_PRICES[UNLIMITED])}, Fleet and Autopilot{' '}
+          3,000 people (CodeIndex {eurK(CODEINDEX_PRICES[UNLIMITED])}, DocChain{' '}
+          {eurK(DOCCHAIN_PRICES[UNLIMITED])}, Fleet and Autopilot{' '}
           {eurK(FLEET_PRICES[UNLIMITED])} a year); above 3,000 the licence is a flat fee, with
           no further per-person charge. List prices in EUR, excluding VAT.
           Multi-year, multi-module and group-wide agreements are quoted; your integrator

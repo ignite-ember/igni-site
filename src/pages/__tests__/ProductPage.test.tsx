@@ -11,7 +11,7 @@ import { Route, Routes } from 'react-router-dom'
 import { renderWithProviders } from '../../test/render'
 import { ProductPage } from '../ProductPage'
 
-const SLUGS = ['codeindex', 'artifacts', 'fleet', 'factory'] as const
+const SLUGS = ['codeindex', 'docchain', 'fleet', 'factory'] as const
 
 beforeEach(() => {
   vi.stubGlobal(

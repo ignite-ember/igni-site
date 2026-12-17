@@ -13,7 +13,7 @@ import {
   ServerIcon,
   SyncIcon,
 } from '@primer/octicons-react'
-import { CODEINDEX_PRICES, ARTIFACTS_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, eurK, eurSeat, marginalRates } from './siteData'
+import { CODEINDEX_PRICES, DOCCHAIN_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, eurK, eurSeat, marginalRates } from './siteData'
 
 /* ── Fleet, drawn ─────────────────────────────────────────────────
  *
@@ -120,7 +120,7 @@ type Scenario = {
   outcome: string
   price: string
   // The tab's headline number. `source` says where a measured one was
-  // measured; the Artifacts one states behaviour and has no source.
+  // measured; the DocChain one states behaviour and has no source.
   stat?: { value: string; label: string; source?: string }
   mock: ReactNode
 }
@@ -177,9 +177,9 @@ const SCENARIOS: Scenario[] = [
     id: 'risk',
     dept: 'Risk & compliance',
     icon: <BookIcon size={16} />,
-    module: 'Artifacts',
+    module: 'DocChain',
     title: 'When a source changes, every document built on it is flagged',
-    body: 'Artifacts keeps your documents on a graph. Each version carries a hash of its content and links to the sources and documents it was built from. When one changes, every document built on the old version joins its owner\u2019s queue, and the agent can redraft it for a person to approve.',
+    body: 'DocChain keeps your documents on a graph. Each version carries a hash of its content and links to the sources and documents it was built from. When one changes, every document built on the old version joins its owner\u2019s queue, and the agent can redraft it for a person to approve.',
     outcome: 'For every version of a document, you can show an auditor what it was based on.',
     // A statement of what the graph does, not a measurement, so it carries
     // no source line. Replace with a measured figure when there is one.
@@ -187,7 +187,7 @@ const SCENARIOS: Scenario[] = [
       value: '1 change',
       label: 'flags every document built on it, furthest behind first.',
     },
-    price: `${eurSeat(marginalRates(ARTIFACTS_PRICES)[0])} a person a year, less at scale. Readers are free.`,
+    price: `${eurSeat(marginalRates(DOCCHAIN_PRICES)[0])} a person a year, less at scale. Readers are free.`,
     mock: (
       <div className="lp-mock lp-mock-doc">
         <div className="lp-mock-bar">

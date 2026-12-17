@@ -35,7 +35,7 @@ describe('the generator reads something', () => {
     // Guards the regex: a parser that matched nothing would make the
     // comparison below pass against an empty sitemap.
     expect(docCanonicalPaths().length).toBeGreaterThanOrEqual(20)
-    expect(docCanonicalPaths()).toContain('docs/artifacts')
+    expect(docCanonicalPaths()).toContain('docs/docchain')
     expect(docCanonicalPaths()).toContain('docs/server/inference-backends')
     expect(docCanonicalPaths()).toContain('docs/app/installing-igni')
   })
@@ -50,7 +50,7 @@ describe('the committed sitemap', () => {
     const locs = [...COMMITTED.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) =>
       m[1].slice(ORIGIN.length),
     )
-    const products = ['codeindex', 'artifacts', 'fleet', 'factory'].map((s) => `/${s}`)
+    const products = ['codeindex', 'docchain', 'fleet', 'factory'].map((s) => `/${s}`)
     const allowed = new Set([
       '/',
       '/docs',

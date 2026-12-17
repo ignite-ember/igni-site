@@ -63,7 +63,7 @@ function ArticleCard({ article, version }: { article: DocArticle; version: strin
  * `/docs/<package>[/<version>]` — a product's own documentation at a
  * version (the newest when the version segment is omitted or `latest`).
  *
- * A single-page package (Fleet, Artifacts, CodeIndex) renders its one
+ * A single-page package (Fleet, DocChain, CodeIndex) renders its one
  * article inline here, so its original `/docs/<slug>` URL keeps showing
  * the content. A multi-page package (core, app, server) shows its index:
  * its articles, grouped by category, each a card. The header carries the

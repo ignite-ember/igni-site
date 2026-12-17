@@ -3,7 +3,7 @@
  *
  * Phase 1 of the docs-versioning plan turned `/docs` from one mixed index
  * into a product grid: a card per documentation package (core, app,
- * server, Fleet, Artifacts, CodeIndex), plus the SDKs. The rules worth
+ * server, Fleet, DocChain, CodeIndex), plus the SDKs. The rules worth
  * holding:
  *
  * - every package in the manifest has a card, and each links into that

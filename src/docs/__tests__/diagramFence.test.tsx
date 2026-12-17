@@ -79,10 +79,10 @@ describe('ordinary fences are left alone', () => {
 
 describe('in-site links route client-side', () => {
   it('a /docs link becomes a router link, not a reload', () => {
-    const { container } = renderMarkdown('see [Artifacts](/docs/artifacts)')
+    const { container } = renderMarkdown('see [DocChain](/docs/docchain)')
     const a = container.querySelector('a')!
 
-    expect(a.getAttribute('href')).toBe('/docs/artifacts')
+    expect(a.getAttribute('href')).toBe('/docs/docchain')
     // A react-router Link renders no target; an external one does.
     expect(a.getAttribute('target')).toBeNull()
   })

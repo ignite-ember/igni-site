@@ -38,7 +38,7 @@ export function mailto(subject: string): string {
  * Above 1,000 people the per-seat rate keeps falling — a gentle final band
  * from 1,000 to 3,000 — until the licence reaches its ceiling at 3,000
  * people; above 3,000 it is a flat fee (no further per-person charge). The
- * ceiling is the old "unlimited" figure (CodeIndex €140k, Artifacts €112k,
+ * ceiling is the old "unlimited" figure (CodeIndex €140k, DocChain €112k,
  * Fleet/Autopilot €128k). Every band's per-seat rate is at or below the one
  * before it, so a bigger team never pays more per head ("less at scale")
  * right up to the flat ceiling.
@@ -60,7 +60,7 @@ export const SEAT_CEILINGS = BANDS.slice(0, UNLIMITED) as readonly number[]
 // rate; the 3,000 ceiling (index 5) is the old unlimited price, reached by a
 // gentler 1,000→3,000 band. Above 3,000 the licence is flat (index 6 = 5).
 export const CODEINDEX_PRICES = [12_000, 18_000, 28_000, 45_000, 72_000, 140_000, 140_000]
-export const ARTIFACTS_PRICES = [8_000, 13_000, 22_000, 36_000, 58_000, 112_000, 112_000]
+export const DOCCHAIN_PRICES = [8_000, 13_000, 22_000, 36_000, 58_000, 112_000, 112_000]
 export const FLEET_PRICES = [10_000, 15_000, 24_000, 40_000, 66_000, 128_000, 128_000]
 
 // Decided 2026-10-29: the factory is two products. The Factory
@@ -86,7 +86,7 @@ export const AUTOPILOT_PRICES = [10_000, 15_000, 24_000, 40_000, 66_000, 128_000
 /**
  * The smallest licence that can be bought, in seats. A team below this is
  * billed as this many: it sets the entry price of every banded module
- * (10 × the first-band rate — Fleet €2,000, CodeIndex €2,400, Artifacts
+ * (10 × the first-band rate — Fleet €2,000, CodeIndex €2,400, DocChain
  * €1,600 a year). The Factory is flat and unaffected.
  */
 export const SEAT_MINIMUM = 10
@@ -130,7 +130,7 @@ export function graduatedPrice(prices: readonly number[], people: number): numbe
 /** The cheapest way onto the platform: the lowest first-band per-seat rate. */
 export const MODULE_FROM_PER_SEAT = Math.min(
   marginalRates(CODEINDEX_PRICES)[0],
-  marginalRates(ARTIFACTS_PRICES)[0],
+  marginalRates(DOCCHAIN_PRICES)[0],
 )
 
 export const eur = new Intl.NumberFormat('en-IE', {
@@ -189,7 +189,7 @@ export const EVAL_ROWS: { q: string; index: number; grep: number }[] = [
 /** The product pages, in nav order. */
 export const PRODUCTS: { slug: string; name: string; line: string }[] = [
   { slug: 'codeindex', name: 'CodeIndex', line: 'Answers and reviews from a map of your code' },
-  { slug: 'artifacts', name: 'Artifacts', line: 'Documents that know what they were built on' },
+  { slug: 'docchain', name: 'DocChain', line: 'Documents that know what they were built on' },
   { slug: 'fleet', name: 'Fleet', line: 'A cloud agent in an isolated VM for every person and app' },
   { slug: 'factory', name: 'Factory', line: 'Domain models trained on your data' },
 ]
@@ -199,7 +199,7 @@ export const COMPARE_AGENTCORE = '/compare/agentcore'
 
 /** The Products menu: the pages grouped by what kind of thing each is. */
 export const PRODUCT_GROUPS: { label: string; note: string; slugs: string[] }[] = [
-  { label: 'Extensions', note: 'Add to the igni app', slugs: ['codeindex', 'artifacts'] },
+  { label: 'Extensions', note: 'Add to the igni app', slugs: ['codeindex', 'docchain'] },
   { label: 'Cloud', note: 'Agents on your servers', slugs: ['fleet'] },
   { label: 'Models', note: 'Built from your data', slugs: ['factory'] },
 ]

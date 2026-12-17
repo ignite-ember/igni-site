@@ -9,7 +9,7 @@
  * index — a single set of articles at one version that blended every
  * product — into a documentation set per package. The packages are
  * `core`, `app`, `server` (the portal is documented inside it), `fleet`,
- * `artifacts` and `codeindex`; the generated SDK docs keep their own
+ * `docchain` and `codeindex`; the generated SDK docs keep their own
  * `sdk/<package>` section (see `sdkManifest.ts`). `/docs` is a product
  * grid, each package has its own index and left-nav, and the combined
  * changelog is split into one changelog per package.
@@ -55,7 +55,7 @@ export type DocPackageSlug =
   | 'app'
   | 'server'
   | 'fleet'
-  | 'artifacts'
+  | 'docchain'
   | 'codeindex'
 
 export interface DocPackage {
@@ -78,7 +78,7 @@ export interface DocPackage {
   /**
    * A single-page package: its one article is its landing, rendered at
    * `/docs/<slug>` (not `/docs/<slug>/<article>`). The two parked modules
-   * (Artifacts, CodeIndex) are these.
+   * (DocChain, CodeIndex) are these.
    */
   single?: boolean
 }
@@ -188,9 +188,9 @@ export const PACKAGES: DocPackage[] = [
     versions: ['0.1.17', '0.1.16', '0.1.15', '0.1.14', '0.1.13', '0.1.12', '0.1.2'],
   },
   {
-    slug: 'artifacts',
-    name: 'Artifacts',
-    title: 'Artifacts',
+    slug: 'docchain',
+    name: 'DocChain',
+    title: 'DocChain',
     tagline: 'Shared documents the agent writes, with versions, comments and lineage.',
     versions: ['current'],
     versionLabel: 'Paid module',
@@ -533,14 +533,14 @@ export const DOCS: DocArticle[] = [
     package: 'fleet',
     content: latestContent('fleet', 'docker'),
   },
-  // ── Artifacts (single page) ───────────────────────────────────────
+  // ── DocChain (single page) ───────────────────────────────────────
   {
-    slug: 'artifacts',
-    title: "Artifacts: shared documents and lineage",
-    description: "Artifacts are the documents the agent writes. Publishing one to a link your colleagues can open, versioning a set together, and tracking what each was built on.",
+    slug: 'docchain',
+    title: "DocChain: shared documents and lineage",
+    description: "DocChain are the documents the agent writes. Publishing one to a link your colleagues can open, versioning a set together, and tracking what each was built on.",
     category: 'modules',
-    package: 'artifacts',
-    content: latestContent('artifacts', 'artifacts'),
+    package: 'docchain',
+    content: latestContent('docchain', 'docchain'),
   },
   // ── CodeIndex (single page) ───────────────────────────────────────
   {
@@ -557,10 +557,12 @@ export const DOCS: DocArticle[] = [
  * Legacy single-segment `/docs/<slug>` URLs retired by the per-package
  * split that are not simply a moved article (moved articles' redirects are
  * derived from `DOCS`). Kept a plain literal so the sitemap/site-routes
- * scripts can read it as text.
+ * scripts can read it as text. `artifacts`: the module was Artifacts until
+ * 2026-12-17, and frozen pages still link there.
  */
 export const RETIRED_DOC_SLUGS: Record<string, string> = {
   'changes-and-upgrades': '/docs/core/changelog',
+  'artifacts': '/docs/docchain',
 }
 
 export function docPackage(slug: string | undefined): DocPackage | undefined {

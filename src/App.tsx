@@ -64,7 +64,9 @@ export default function App() {
             <Route index element={<LandingPage />} />
             {/* One page per paid module. */}
             <Route path="codeindex" element={<ProductPage slug="codeindex" />} />
-            <Route path="artifacts" element={<ProductPage slug="artifacts" />} />
+            <Route path="docchain" element={<ProductPage slug="docchain" />} />
+            {/* The module was Artifacts until 2026-12-17. */}
+            <Route path="artifacts" element={<Navigate to="/docchain" replace />} />
             <Route path="fleet" element={<ProductPage slug="fleet" />} />
             <Route path="factory" element={<ProductPage slug="factory" />} />
             {/* Comparisons with other platforms, one page each. */}
@@ -88,7 +90,7 @@ export default function App() {
             <Route path="docs/sdk/:version/:pkg/:page" element={<SdkArticlePage />} />
             {/* Retired single-segment /docs/<slug> URLs redirect to their
             new per-package path, so every old link keeps resolving. The
-            single-page packages (fleet, artifacts, codeindex) keep their
+            single-page packages (fleet, docchain, codeindex) keep their
             own /docs/<slug> URL and are served by docs/:package below. */}
             {Object.entries(LEGACY_REDIRECTS).map(([slug, to]) => (
               <Route

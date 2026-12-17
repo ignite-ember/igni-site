@@ -1,5 +1,5 @@
 /**
- * The two diagrams the artifacts article needs.
+ * The two diagrams the DocChain article needs.
  *
  * Lineage and versioning are both *shapes*: "this is pinned to v3 of
  * something now at v7" and "the chain is linear and append-only, and

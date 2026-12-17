@@ -29,7 +29,7 @@ import { Route, Routes } from 'react-router-dom'
 import { renderWithProviders } from '../../test/render'
 import { LandingPage } from '../LandingPage'
 import {
-  ARTIFACTS_PRICES,
+  DOCCHAIN_PRICES,
   AUTOPILOT_PRICES,
   CODEINDEX_PRICES,
   FLEET_PRICES,
@@ -335,7 +335,7 @@ describe('the quote adds up', () => {
   test('the graduated price floors at the seat minimum', () => {
     // A team of 1–9 is billed as the minimum, so every module has a floor
     // equal to its 10-seat price — and that is the entry price.
-    for (const prices of [FLEET_PRICES, CODEINDEX_PRICES, ARTIFACTS_PRICES, AUTOPILOT_PRICES]) {
+    for (const prices of [FLEET_PRICES, CODEINDEX_PRICES, DOCCHAIN_PRICES, AUTOPILOT_PRICES]) {
       const floor = graduatedPrice(prices, SEAT_MINIMUM)
       expect(graduatedPrice(prices, 1)).toBe(floor)
       expect(graduatedPrice(prices, SEAT_MINIMUM - 1)).toBe(floor)
@@ -380,10 +380,10 @@ describe('the quote adds up', () => {
     const user = userEvent.setup()
     renderLanding()
 
-    const artifacts = screen.getByRole('spinbutton', { name: /Artifacts: people who use it/ })
-    await user.clear(artifacts)
+    const documents = screen.getByRole('spinbutton', { name: /DocChain: people who use it/ })
+    await user.clear(documents)
 
-    expect(quote().querySelector('.lp-est-line-artifacts')).toBeNull()
+    expect(quote().querySelector('.lp-est-line-documents')).toBeNull()
     expect(annualTotal()).toBe(lineAmounts().reduce((a, b) => a + b, 0))
   })
 
@@ -414,7 +414,7 @@ describe('the presets are the catalog\u2019s worked examples', () => {
 })
 
 describe('every place a price appears agrees', () => {
-  /** The rate card's rows as per-seat euros: [CodeIndex, Artifacts, Fleet, Autopilot]. */
+  /** The rate card's rows as per-seat euros: [CodeIndex, DocChain, Fleet, Autopilot]. */
   function rateRows(): number[][] {
     return Array.from(document.querySelectorAll('.lp-ratecard tbody tr')).map((tr) =>
       Array.from(tr.querySelectorAll('td'))
@@ -428,7 +428,7 @@ describe('every place a price appears agrees', () => {
     const rows = rateRows()
     for (const [prices, col] of [
       [CODEINDEX_PRICES, 0],
-      [ARTIFACTS_PRICES, 1],
+      [DOCCHAIN_PRICES, 1],
       [FLEET_PRICES, 2],
       [AUTOPILOT_PRICES, 3],
     ] as const) {
@@ -483,7 +483,7 @@ describe('every place a price appears agrees', () => {
       )[0]
 
     expect(perSeatOf('CodeIndex')).toBe(first[0])
-    expect(perSeatOf('Artifacts')).toBe(first[1])
+    expect(perSeatOf('DocChain')).toBe(first[1])
     expect(perSeatOf('Fleet')).toBe(first[2])
   })
 
@@ -522,7 +522,7 @@ describe('nothing unbuilt is sold as built', () => {
 
   test('every module links to its own page', async () => {
     renderLanding()
-    for (const slug of ['codeindex', 'artifacts', 'fleet', 'factory']) {
+    for (const slug of ['codeindex', 'docchain', 'fleet', 'factory']) {
       expect(document.querySelector(`.lp-module-more[href="/${slug}"]`), slug).not.toBeNull()
     }
   })
