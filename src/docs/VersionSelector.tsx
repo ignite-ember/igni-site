@@ -10,7 +10,7 @@
  * version that is not the newest, and links back to the same page on
  * latest.
  *
- * A parked module (Artifacts, CodeIndex) has no release number — it shows
+ * A parked module (DocChain, CodeIndex) has no release number — it shows
  * its "Paid module" label instead of a selector, and never a banner.
  *
  * `VersionPicker` and `VersionNotice` are the controls themselves; the

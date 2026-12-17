@@ -1468,7 +1468,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* The module's colour, exactly as on its card: CodeIndex and Artifacts
+  /* The module's colour, exactly as on its card: CodeIndex and DocChain
      (the extensions) orange, Fleet blue, Factory and Autopilot violet. */
   --est-accent: var(--lp-orange);
 }

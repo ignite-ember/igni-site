@@ -16,7 +16,7 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://igni.sh/artifacts</loc>
+    <loc>https://igni.sh/docchain</loc>
     <priority>0.9</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -61,7 +61,7 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://igni.sh/docs/artifacts</loc>
+    <loc>https://igni.sh/docs/docchain</loc>
     <priority>0.85</priority>
     <changefreq>monthly</changefreq>
   </url>

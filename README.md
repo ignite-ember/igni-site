@@ -2,7 +2,7 @@
 
 The public website at [igni.sh](https://igni.sh) (also served, unchanged, at
 [ignite-ember.sh](https://ignite-ember.sh); see [Domains](#domains)): the landing
-page, one page per paid module (`/codeindex`, `/artifacts`, `/fleet`,
+page, one page per paid module (`/codeindex`, `/docchain`, `/fleet`,
 `/factory`), a comparison with AWS Bedrock AgentCore (`/compare/agentcore`)
 and the documentation (`/docs`, `/docs/:slug`). `/download` is served but
 unlisted.

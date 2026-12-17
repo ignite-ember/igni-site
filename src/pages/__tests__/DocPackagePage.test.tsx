@@ -2,7 +2,7 @@
  * DocPackagePage — a product's own documentation at `/docs/<package>`.
  *
  * A multi-page package (core, app, server, fleet) shows its articles as
- * cards, grouped by category. A single-page package (Artifacts, CodeIndex)
+ * cards, grouped by category. A single-page package (DocChain, CodeIndex)
  * renders its one article inline here, so its original `/docs/<slug>` URL
  * keeps showing the content rather than a one-card index.
  *
@@ -106,7 +106,7 @@ describe('a single-page package', () => {
   })
 
   test('a parked module shows its module label', () => {
-    renderPackage('artifacts')
+    renderPackage('docchain')
     // The body also says 'paid module', so scope to the version Label.
     expect(screen.getAllByText(/Paid module/i).length).toBeGreaterThan(0)
   })

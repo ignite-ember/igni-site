@@ -146,7 +146,7 @@ function SdkCard() {
 }
 
 export function DocsPage() {
-  useDocumentTitle('Documentation', 'Documentation for igni, per package: core, the app, the server, Fleet, Artifacts, CodeIndex and the SDKs.')
+  useDocumentTitle('Documentation', 'Documentation for igni, per package: core, the app, the server, Fleet, DocChain, CodeIndex and the SDKs.')
   const [query, setQuery] = useState('')
 
   const matches = useMemo(() => {

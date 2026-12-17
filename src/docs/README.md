@@ -4,7 +4,7 @@ This directory holds the site's documentation. It is all per-package and
 per-version; how a package's content gets here is one of three ways:
 
 - **Hand-written docs** (`content/`, indexed by `docsManifest.ts`) — the
-  packages `core`, `app`, `artifacts`, `codeindex`. Authored here and frozen per
+  packages `core`, `app`, `docchain`, `codeindex`. Authored here and frozen per
   release with `snapshot` (below).
 - **Generated-next-to-code docs** — authored in the package's own repository and
   copied in with `scripts/sync-docs.mjs`, so a release produces its own snapshot

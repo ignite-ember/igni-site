@@ -11,7 +11,7 @@ import {
 } from '@primer/octicons-react'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import {
-  ARTIFACTS_PRICES,
+  DOCCHAIN_PRICES,
   AUTOPILOT_PRICES,
   CALENDLY_URL,
   CONTACT_EMAIL,
@@ -122,13 +122,13 @@ const PRODUCT_LIST: Product[] = [
     docs: [{ slug: 'codeindex', title: 'CodeIndex: a queryable graph of your code' }],
   },
   {
-    slug: 'artifacts',
-    name: 'Artifacts',
+    slug: 'docchain',
+    name: 'DocChain',
     icon: <BookIcon size={20} />,
     tone: 'orange',
     title: 'Documents that know what they were built on',
-    lead: 'Artifacts keeps the documents igni’s agent writes — design notes, decision records, policies — with their versions, comments and drafts. It records which version of which source each one was built on, so when a source changes you can see every document that now stands on an old version.',
-    price: `${eurSeat(marginalRates(ARTIFACTS_PRICES)[0])} a person a year, less at scale`,
+    lead: 'DocChain keeps the documents igni’s agent writes — design notes, decision records, policies — with their versions, comments and drafts. It records which version of which source each one was built on, so when a source changes you can see every document that now stands on an old version.',
+    price: `${eurSeat(marginalRates(DOCCHAIN_PRICES)[0])} a person a year, less at scale`,
     licensed: 'Licensed on the people who change documents. Readers are free.',
     points: [
       { title: 'Shared, versioned documents', desc: 'Every version, comment and draft is kept. A document starts private, and its owner chooses who may open it.' },
@@ -146,7 +146,7 @@ const PRODUCT_LIST: Product[] = [
     proof: (
       <div className="lp-prod-proof-note">
         <p>
-          We have not published a measurement for Artifacts yet. What it guarantees is
+          We have not published a measurement for DocChain yet. What it guarantees is
           behaviour you can check in your evaluation:
         </p>
         <ul>
@@ -172,9 +172,9 @@ const PRODUCT_LIST: Product[] = [
       'Deleting a document is permanent; there is no trash.',
       'No measured figure is published yet.',
     ],
-    prices: { kind: 'bands', unit: 'people', values: ARTIFACTS_PRICES },
+    prices: { kind: 'bands', unit: 'people', values: DOCCHAIN_PRICES },
     docs: [
-      { slug: 'artifacts', title: 'Artifacts: shared documents and lineage' },
+      { slug: 'docchain', title: 'DocChain: shared documents and lineage' },
       { slug: 'running-the-documents-service', title: 'Running the documents service' },
     ],
   },

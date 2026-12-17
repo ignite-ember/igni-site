@@ -265,7 +265,7 @@ export function AgentCorePage() {
           band
           label="Features"
           title="Feature by feature"
-          sub="AgentCore’s services, and what igni has in their place. On the igni side this is the free harness and server plus paid modules (Fleet, CodeIndex, Artifacts, the Factory)."
+          sub="AgentCore’s services, and what igni has in their place. On the igni side this is the free harness and server plus paid modules (Fleet, CodeIndex, DocChain, the Factory)."
         >
           <Figure
             title="At a glance"
@@ -281,7 +281,7 @@ export function AgentCorePage() {
               rows={[
                 ['Agent runtime', 'Runtime: one microVM per session, up to 8 h, any framework. Runtime Instances: a dedicated EC2 instance per session for up to 14 days, with EBS, at the EC2 price + 12%. Managed harness (GA June 2026).', <Rated tone="good" pill="Has it">Fleet: one microVM per person or app, suspends when idle and resumes in ~30 ms, persistent encrypted volume; gateway, node agent, PostgreSQL job queue, audited erasure, egress rules.</Rated>],
                 ['Persistence', 'Session storage (preview): per session, up to 1 GB, kept 14 days idle, wiped on every agent redeploy. Or shared EFS / S3 Files mounts (not per user), or Instances with EBS kept until the session is deleted.', <Rated tone="good" pill="Bigger, longer, per person">Per person/app volume (10 GiB default, up to 50 GiB), dm-crypt encrypted, survives redeploys and idle time, offloaded to your own object store when cold; erased only by policy or command.</Rated>],
-                ['Memory', 'Memory: short-term events and long-term extracted records with semantic retrieval; billed per GB and per 1,000 records.', <Rated tone="good" pill="Has it">User memory and profiles, entity memory and session context carried across conversations (Agno&rsquo;s learning machine), conversation history in SQLite or PostgreSQL with automatic compaction — plus the agent&rsquo;s own persistent disk. Artifacts and CodeIndex (paid) add versioned documents and code retrieval.</Rated>],
+                ['Memory', 'Memory: short-term events and long-term extracted records with semantic retrieval; billed per GB and per 1,000 records.', <Rated tone="good" pill="Has it">User memory and profiles, entity memory and session context carried across conversations (Agno&rsquo;s learning machine), conversation history in SQLite or PostgreSQL with automatic compaction — plus the agent&rsquo;s own persistent disk. DocChain and CodeIndex (paid) add versioned documents and code retrieval.</Rated>],
                 ['MCP tools', 'Gateway: connects agents to MCP servers, with tool search across them; billed per call.', <Rated tone="good" pill="Has it">Any MCP server, over stdio or SSE/HTTP, with per-tool approvals and filters; extensions add tools of their own. No search across tools when a deployment has hundreds of them.</Rated>],
                 ['REST APIs as MCP tools', 'Gateway turns REST APIs (OpenAPI) and Lambda functions into MCP tools, as a managed service.', <Rated tone="warn" pill="Via open source">Not built into igni. Open-source converters do it inside your network — e.g. FastMCP&rsquo;s OpenAPI import (Apache-2.0) generates an MCP server from an OpenAPI spec — and igni connects to the result like any MCP server.</Rated>],
                 ['Identity', 'Identity: inbound auth (IAM, OIDC) and an outbound OAuth / API-key vault for agents.', <Rated tone="good" pill="Has it">Inbound OIDC sign-in (Entra ID, Okta, Keycloak…), SCIM provisioning, organisations and roles. Outbound credentials come from your own vault (Vault, CyberArk, 1Password via a command) rather than a vault igni runs. SAML not yet built.</Rated>],
@@ -296,7 +296,7 @@ export function AgentCorePage() {
                 ['Coding assistant', 'AgentCore harness: managed agent loop with shell, files and memory; no desktop or IDE client.', <Rated tone="good" pill="Included, on-prem">Desktop app and CLI (free); CodeIndex for code search, analysis and PR review (paid).</Rated>],
                 ['User interface', 'For builders only: a console playground to chat with and test an agent, and observability dashboards. No end-user app; the front end your people use is yours to build.', <Rated tone="good" pill="Included">Desktop app and web client people work in every day, the CLI, and the server&rsquo;s admin portal (organisations, roles, services, erasures). See <a href="#extensions">Extensions and the UI</a>.</Rated>],
                 ['Extensions', 'Add tools through Gateway (MCP). No way for an integration to add pages, commands or settings to a user-facing app.', <Rated tone="good" pill="Has it">A signed extension adds tools, prompts, pages, commands, settings and status to the igni app, and its service can talk to the agent. See below.</Rated>],
-                ['Source & lock-in', 'Closed managed service. Agent code is portable; code using Memory, Gateway and Identity APIs must be rewritten to leave.', <Rated tone="good" pill="Open core">Harness, server and models are Apache-2.0 and public. Fleet, CodeIndex and Artifacts are closed source, licensed with an offline key.</Rated>],
+                ['Source & lock-in', 'Closed managed service. Agent code is portable; code using Memory, Gateway and Identity APIs must be rewritten to leave.', <Rated tone="good" pill="Open core">Harness, server and models are Apache-2.0 and public. Fleet, CodeIndex and DocChain are closed source, licensed with an offline key.</Rated>],
               ]}
             />
           </Disclosure>
@@ -422,7 +422,7 @@ export function AgentCorePage() {
                 MCP; everything else is defined by igni&rsquo;s extension contract.
               </p>
               <p>
-                CodeIndex and Artifacts are themselves extensions.{' '}
+                CodeIndex and DocChain are themselves extensions.{' '}
                 <a href="/docs/building-extensions">Building extensions</a> walks through the
                 whole loop: a service, its extension and a page.
               </p>
@@ -840,7 +840,7 @@ export function AgentCorePage() {
               <ul>
                 <li>Self-hosted: runs on your own servers, in your own country, so data never leaves its jurisdiction. With <code>air_gapped = true</code> (one setting) nothing calls out; the licence is checked offline.</li>
                 <li>Disks (dm-crypt) and memory snapshots (fscrypt) are encrypted under per-person keys wrapped by your own Vault / OpenBao; igni never holds a key.</li>
-                <li>Harness, server and models are open source; Fleet, CodeIndex and Artifacts are closed.</li>
+                <li>Harness, server and models are open source; Fleet, CodeIndex and DocChain are closed.</li>
                 <li>EU-owned. <b>Software you run, not a service we host</b> — like PostgreSQL, it holds no service certificate; it sits inside your own certified estate. Assessed as a product under the EU Cyber Resilience Act: SBOMs and vulnerability scanning today, signed images and build provenance in build. ISO 27001 for the build and release process is planned. No independent penetration test yet.</li>
               </ul>
             </div>

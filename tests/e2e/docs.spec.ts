@@ -99,7 +99,7 @@ test.describe('docs versions', () => {
   })
 
   test('a parked module shows its label, not a version selector', async ({ page }) => {
-    await page.goto('/docs/artifacts')
+    await page.goto('/docs/docchain')
     await expect(page.getByLabel('Documentation version')).toHaveCount(0)
     await expect(page.getByText('Paid module').first()).toBeVisible()
   })

@@ -163,7 +163,7 @@ describe('retired per-package /docs/<slug> URLs redirect to their new path', () 
   }, IMPORT_TIMEOUT_MS)
 
   test('the single-page packages keep their original /docs/<slug> URL', async () => {
-    // Fleet, Artifacts and CodeIndex are now packages; their old
+    // Fleet, DocChain and CodeIndex are now packages; their old
     // /docs/<slug> URL is the package landing, so it does not redirect.
     window.history.pushState({}, '', '/docs/fleet')
     const App = await loadApp()

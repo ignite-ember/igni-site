@@ -5,7 +5,7 @@
  * index into a set per package, so the sitemap now walks
  * `package × article`: a landing for each package (`/docs/<package>`) and
  * a page for each article a multi-page package carries
- * (`/docs/<package>/<slug>`). Single-page packages (fleet, artifacts,
+ * (`/docs/<package>/<slug>`). Single-page packages (fleet, docchain,
  * codeindex) have only their landing. The SDK paths are the latest
  * snapshot's, version-less; a pinned SDK version is not listed.
  *
@@ -194,7 +194,7 @@ export function buildSitemap() {
     // Where the desktop app is downloaded (src/pages/DownloadPage.tsx).
     { loc: '/download', priority: '0.9', changefreq: 'weekly' },
     // The product pages, one per paid module (src/pages/ProductPage.tsx).
-    ...['codeindex', 'artifacts', 'fleet', 'factory'].map((slug) => ({
+    ...['codeindex', 'docchain', 'fleet', 'factory'].map((slug) => ({
       loc: `/${slug}`,
       priority: '0.9',
       changefreq: 'monthly',
