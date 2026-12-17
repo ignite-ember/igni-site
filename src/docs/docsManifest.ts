@@ -557,12 +557,12 @@ export const DOCS: DocArticle[] = [
  * Legacy single-segment `/docs/<slug>` URLs retired by the per-package
  * split that are not simply a moved article (moved articles' redirects are
  * derived from `DOCS`). Kept a plain literal so the sitemap/site-routes
- * scripts can read it as text.
+ * scripts can read it as text. `artifacts`: the module was Artifacts until
+ * 2026-12-17, and frozen pages still link there.
  */
 export const RETIRED_DOC_SLUGS: Record<string, string> = {
   'changes-and-upgrades': '/docs/core/changelog',
-  // The module was Artifacts until 2026-12-17; frozen pages still link here.
-  artifacts: '/docs/docchain',
+  'artifacts': '/docs/docchain',
 }
 
 export function docPackage(slug: string | undefined): DocPackage | undefined {
