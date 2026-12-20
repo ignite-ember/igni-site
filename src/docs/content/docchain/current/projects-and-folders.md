@@ -13,14 +13,12 @@ found = await dc.find_projects(q='risk')
 
 A project defines what its documents may carry:
 
-| | Set by | Page |
-|---|---|---|
-| Document types: fields, states, transitions, access rules | The project's creator or an organisation admin | [Document types](/docs/docchain/document-types) |
-| Groups | The project's creator or an organisation admin | [Groups](/docs/docchain/groups) |
-| Details fields: the metadata a note may carry, and their types | The project's creator or an organisation admin, with `dc.set_metadata_schema` | |
-| Relation types: the relations its documents may have, and which carry access | The project's creator or an organisation admin, with `dc.graph.set_relation_types` | [Relations](/docs/docchain/relations) |
+- **Document types**: fields, states, transitions and access rules ([Document types](/docs/docchain/document-types)).
+- **Groups**: the project's lists of people and apps ([Groups](/docs/docchain/groups)).
+- **Details fields**: the metadata a note may carry, and their types, set with `dc.set_metadata_schema`.
+- **Relation types**: the relations its documents may have, and which carry access, set with `dc.graph.set_relation_types` ([Relations](/docs/docchain/relations)).
 
-All of it can be set in code or on DocChain's site, under Projects. Everybody in the organisation sees what a project defines; only its creator and the organisation's admins change it.
+The project's creator and the organisation's admins set all four, in code or on DocChain's site, under Projects. Everybody in the organisation sees what a project defines; only its creator and the organisation's admins change it.
 
 ## Folders
 
