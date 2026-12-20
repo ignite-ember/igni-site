@@ -63,6 +63,38 @@ Every field has a `name`, a `type`, and optionally a `label`, a `description`, `
 
 A condition (in an access rule or a watch) compares a field with `eq`, `ne`, `in`, `lt`, `lte`, `gt`, `gte` or `is_null`; a `table` field is queried by its rows instead, in Cypher.
 
+### Choices: a key, a label, a number, retired
+
+A choice's key never changes: it is what `choices` lists and what documents store. `choice_details` adds to any of them, by key, a `label` people see, a `value` (a number queries read), and `retired`:
+
+```python
+from igni_artifacts_client.models import ChoiceDetailInput, FieldDefinitionInput
+
+FieldDefinitionInput(
+    name='classification', type='choice',
+    choices=['public', 'internal', 'confidential', 'legacy'],
+    choice_details=[
+        ChoiceDetailInput(key='internal', label='Internal use', value=2),
+        ChoiceDetailInput(key='confidential', label='Confidential', value=5),
+        ChoiceDetailInput(key='legacy', retired=True),
+    ],
+)
+```
+
+- **Relabelling changes no document.** Documents keep the key; the label is what people see.
+- **A retired choice stays where it is.** A document that has it keeps it, through any later version; a new value may not take it (`classification: legacy is retired`). At least one choice stays offered, and a default is never retired.
+- Table columns take labels and numbers, not retirement.
+
+### A field only some may write
+
+`writers` names who may set a field: people, apps (`app:<id>`) or project groups (`group:<id>`), or the things themselves in the SDK. Anybody else who may write the document writes its other fields; that field keeps its value as it was, whether they leave it out or give it unchanged, and giving it another value is refused.
+
+```python
+FieldDefinitionInput(name='security_rating', type='number', writers=[rating_feed_app])
+```
+
+An integration that owns a field, such as a security rating or a device's last-seen date, writes it beside what people keep by hand, and neither overwrites the other. Such a field cannot be required, since people could not fill it in.
+
 **Relations, not fields, link documents.** "This risk's control" is a typed relation, pinned to the control's version. `person` and `reference` are fields because what they point at is not a document.
 
 **DocChain keeps no files:** a `link` points at where the file is — an S3 key, a URL, anything. When the link carries the file's `sha256`, that hash is in the version's hash, so the chain proves which file a decision rested on even though DocChain never held it. `expires` is a date like any other, for "what expires this month" queries, and a watch can tell you a set number of days before it comes ([Moments in time](/docs/docchain/moments-in-time)).
@@ -79,6 +111,8 @@ Each type defines its own states and the transitions between them. A document of
 - **In the graph:** the state is a property on the document (`state`), indexed, so "every assessment awaiting review" is a filter.
 
 The service checks each transition against the type's definition at the moment it is made: an undefined transition is refused with the allowed ones listed.
+
+**A state can be closed to new relations** (`closed=True` on the state). A document in it keeps everything that relates to it, and a document already relating to it may keep doing so in its later versions, but a new relation to it is refused (`… is closed to new relations`). Use it for what is retired or superseded: a withdrawn control, an old edition. Moving the document out of the state opens it again.
 
 ```python
 from igni_artifacts_client.models import Move
@@ -133,3 +167,18 @@ TypeDefinitionInput(
     ],
 )
 ```
+
+## A deleted document is still known as deleted
+
+Deleting a document removes it, its versions and its text. A tombstone remains: its id, its last version's number and hash, and when it was deleted, never its title or anything it said. So a reference to it (a relation another version pinned, an id kept in another system) reads "removed", not nothing:
+
+```python
+from igni_artifacts_client.models import ResolveDocuments
+
+found = await dc.resolve_documents(ResolveDocuments(ids=[control_id, other_id]))
+for d in found.documents:
+    print(d.id, d.status)   # live (with its slug and title), removed (when, and its last hash), or unknown
+```
+
+A document you may not open is `unknown`, exactly as one that never existed.
+

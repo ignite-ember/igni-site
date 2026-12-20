@@ -28,11 +28,33 @@ A watch has:
 - `owner`: the person or app that made it. Only they read, change, pause or remove it through the API. The organisation's admins see every watch, read-only, on DocChain's site (Watches).
 - `project_id`, `type_id`, `document_ids` (optional): its scope. With none of them, its scope is everything its owner may read.
 - `condition`: the access-rule condition language: `field` comparisons, `state`, `within`, combined with `all` / `any` / `not`. With no condition, every document in scope meets it.
-- `fires`: `entering` (default: when a document starts meeting the condition), `leaving`, or `both`.
+- `fires`: `entering` (default: when a document starts meeting the condition), `leaving`, `both`, or `changed` (each new version of a document that meets it, below).
+- `fields` (with `changed`): only a change to one of these fields counts.
+- `skip_actor`: leaves out whoever wrote the version an event is of. They know already.
 - `due` (optional): a moment to tell of instead of a document change (see [Moments in time](/docs/docchain/moments-in-time)).
 - `notify`: who is told, named with the subjects an access rule uses (below), at most 50. Empty means the owner.
 - `state`: `active` or `paused`.
 - `version`: for optimistic locking; a change carries `if_version`.
+
+## Changes
+
+`fires='changed'` tells of each new version of a document that met the watch before it and meets it still: "a risk was updated", "a deployment changed". With `fields`, only a change to one of those fields counts.
+
+```python
+await dc.watches.create(NewWatch(
+    name='Risk updated',
+    type_id=risk_type,
+    fires='changed',
+    fields=['impact', 'likelihood', 'owner'],
+    notify=['field:owner'],
+    skip_actor=True,          # whoever made the change is not told of it
+))
+```
+
+- **Once per version.** DocChain remembers the version it last saw each document at; a retry tells of nothing twice.
+- **Entering and leaving are not changes.** A document that starts or stops meeting the condition is what an `entering` or `leaving` watch is for.
+- **Renames are followed.** Values are compared under the type's current field names.
+- A watch tells of changes or of a moment, not both.
 
 ## Who is told
 

@@ -36,6 +36,16 @@ await dc.bulk_delete(BulkDelete(slugs=[done.documents[1]]))
 
 **Bulk all the way down.** The caller's right to each document is decided once for the whole request, the graph is written in one transaction whatever the number of documents, the access log once, and search indexes the new versions in one pass after the commit. Five items and fifty cost the graph the same number of round trips.
 
+**Sent again, it changes nothing.** `bulk_documents` names each document by your own `doc_id`, so the same item sent again is the same document, and each answer says what the item did:
+
+| `outcome` | When |
+|---|---|
+| `created` | The document is new |
+| `updated` | A new version, or a new title, visibility or audience |
+| `unchanged` | It said exactly what the document already does: no version is written, and `n` is the head's |
+
+So an import or a sync can send everything, every time, and only what changed is written.
+
 In `bulk_access`, `readers` are added to each document's audience; `writers`, when given, replace its writers. Both are the owner's to change, as one by one.
 
 ## Consistency
