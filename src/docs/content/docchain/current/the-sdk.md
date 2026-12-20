@@ -3,10 +3,10 @@
 ## Installing
 
 ```bash
-pip install igni-artifacts-client            # the calls
-pip install "igni-artifacts-client[room]"    # and a document's live room
+pip install igni-doc-chain            # the calls
+pip install "igni-doc-chain[room]"    # and a document's live room
 
-npm install @ignite-ember/artifacts-client
+npm install @ignite-ember/doc-chain
 ```
 
 A client's version is the DocChain version it was generated from: client `0.3.0` speaks to DocChain `0.3.0` and later. Both clients are generated from the same description of the service (`openapi.json` in the client repository), so they have the same calls; TypeScript names the methods in camelCase (`doc_chain.watches.setWebhook`) and keeps the fields as the service names them (`project_id`).
@@ -27,7 +27,7 @@ DocChain takes the token igni server gives an identity for DocChain's own addres
 
 ```python
 from igni_client import App
-from igni_artifacts_client import DocChain
+from doc_chain import DocChain
 
 app = App.from_environment()
 async with DocChain.as_app(app, 'https://docchain.example.com') as doc_chain:
@@ -45,14 +45,14 @@ An organisation admin switches DocChain on for the app in igni's portal. An app 
 | `doc_chain.watches` | Watches: `create`, `list`, `get`, `update`, `pause`, `resume`, `delete`, `events`, `set_webhook`, `remove_webhook`, `recipients`, `settings`, `set_settings` |
 | `doc_chain` | Everything else: documents and folders, projects, sharing, access requests, comments and the room, types (`create_type`, `read_type`, `change_type`, `list_types`, `type_history`, `delete_type`), groups (`create_group`, `add_group_member`, `remove_group_member`, `rename_group`, `list_groups`, `group_history`, `delete_group`), bulk (`bulk_documents`, `bulk_versions`, `bulk_access`, `bulk_delete`) and `follow_watches` |
 
-Every request is built from its model in `igni_artifacts_client.models`; every answer is a model too.
+Every request is built from its model in `doc_chain.models`; every answer is a model too.
 
 **Pass the thing, not its id.** Wherever a request takes an id, it also takes the thing the service answered: `type_id=risk`, `doc_chain.add_group_member(committee, …)`, `doc_chain.watches.pause(watch)`, `notify=[committee, ana]`, `slug=document`. The client sends the id (or a project's `project_id`), a group as `group:<id>`, a person by their user id, an app as `app:<id>`, and a document by its slug. A string is still sent as it is, and the same holds in TypeScript (`notify: [committee]`).
 
 ## A first session
 
 ```python
-from igni_artifacts_client.models import AppendVersion, PostComment
+from doc_chain.models import AppendVersion, PostComment
 
 found = await doc_chain.graph.search(q='rollback plan', project_id=project)
 slug = found.hits[0].slug
@@ -62,7 +62,7 @@ assert (await doc_chain.chain.verify(slug)).ok
 ```
 
 ```typescript
-import { DocChain } from "@ignite-ember/artifacts-client";
+import { DocChain } from "@ignite-ember/doc-chain";
 
 const docChain = DocChain.withToken("https://docchain.example.com", () => myToken());
 const found = await docChain.graph.search({ q: "rollback plan", project_id: project });
@@ -71,7 +71,7 @@ const found = await docChain.graph.search({ q: "rollback plan", project_id: proj
 ## Types, groups and access rules
 
 ```python
-from igni_artifacts_client.models import (
+from doc_chain.models import (
     AccessRuleInput, AddMember, ConditionInput, FieldDefinitionInput, FieldType, GroupName, StateDefinition, TransitionDefinition, TypeDefinitionInput,
 )
 
@@ -104,7 +104,7 @@ risk = await doc_chain.create_type(register, TypeDefinitionInput(
 `doc_chain.graph.cypher` runs your own read-only Cypher, with your own parameters, over only the documents the caller may open: the service rewrites the query to that before it runs. Name a project to read one, or leave it out to read every project the caller may see.
 
 ```python
-from igni_artifacts_client.models import GraphCypherQuery
+from doc_chain.models import GraphCypherQuery
 
 answer = await doc_chain.graph.cypher(GraphCypherQuery(
     cypher=(
@@ -124,7 +124,7 @@ Up to 10,000 rows with whole values, 30 seconds at most. [Search and Cypher](/do
 ## Watches
 
 ```python
-from igni_artifacts_client.models import ConditionInput, NewWatch
+from doc_chain.models import ConditionInput, NewWatch
 
 watch = await doc_chain.watches.create(NewWatch(
     name='High risks opened',
@@ -170,7 +170,7 @@ Each refusal is a `DocChainError` with the service's `status` and `detail`:
 Any other status, such as `410` for a watch cursor older than the replay window, is a plain `DocChainError`.
 
 ```python
-from igni_artifacts_client import Conflict, NotAllowed
+from doc_chain import Conflict, NotAllowed
 
 try:
     await doc_chain.chain.append(slug, AppendVersion(content=text, base_n=n))

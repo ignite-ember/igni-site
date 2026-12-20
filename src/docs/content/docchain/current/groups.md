@@ -5,7 +5,7 @@ A **group** is a project's list of people and apps: a risk committee, the legal 
 The project's creator or an organisation admin makes and changes groups, in code or on DocChain's site (a project's page, then the group). Everybody in the organisation can read them.
 
 ```python
-from igni_artifacts_client.models import AddMember, GroupName
+from doc_chain.models import AddMember, GroupName
 
 committee = await doc_chain.create_group(project_id, GroupName(name='risk-committee', label='Risk committee'))
 await doc_chain.add_group_member(committee, AddMember(member='ana@acme.example'))   # a person, by address or user id

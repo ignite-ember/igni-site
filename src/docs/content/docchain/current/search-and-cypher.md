@@ -21,7 +21,7 @@ Search needs the organisation's graph and an embedder. Without them, documents s
 ## Cypher
 
 ```python
-from igni_artifacts_client.models import GraphCypherQuery
+from doc_chain.models import GraphCypherQuery
 
 answer = await doc_chain.graph.cypher(GraphCypherQuery(
     cypher=(
@@ -50,7 +50,7 @@ for row in answer.rows:
 `doc_chain.graph.cypher_many` runs up to 20 queries as one: what the caller may see is worked out once and every query is answered from it, so ten widgets cost one pass over everything, not ten. Each answer is what `cypher` gives for that query alone; one refused says why in its own `error`, and the others still run.
 
 ```python
-from igni_artifacts_client.models import BatchedQuery, GraphCypherBatch
+from doc_chain.models import BatchedQuery, GraphCypherBatch
 
 answers = await doc_chain.graph.cypher_many(GraphCypherBatch(project_id=register, queries=[
     BatchedQuery(cypher='MATCH (r:Risk) RETURN r.state AS state, count(*) AS n'),
@@ -107,7 +107,7 @@ People, groups, types, projects and the facts access is decided from are not par
 A project keeps named queries, so a metric is defined once and every report, script and dashboard runs the same one. Its creator or an organisation admin saves read-only Cypher by name, every `$parameter` declared with its default; anybody runs it, over what they may open in the project, with parameters of their own over the defaults.
 
 ```python
-from igni_artifacts_client.models import RunSavedQuery, SavedQuery
+from doc_chain.models import RunSavedQuery, SavedQuery
 
 await doc_chain.graph.save_query(register, 'high_risks', SavedQuery(
     description='Risks at or above an impact, highest first',

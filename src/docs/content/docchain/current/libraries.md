@@ -7,7 +7,7 @@ Nothing is read across organisations when anybody queries. The only crossing is 
 An organisation admin makes a project a library, offers it, and releases it:
 
 ```python
-from igni_artifacts_client.models import NewLibrary, NewRelease
+from doc_chain.models import NewLibrary, NewRelease
 
 library = await doc_chain.publish_library(controls_project, NewLibrary(name='Acme control library'))
 await doc_chain.offer_library(library, customer_org_id)          # and to each other organisation

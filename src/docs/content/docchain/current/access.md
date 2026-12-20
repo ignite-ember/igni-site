@@ -29,7 +29,7 @@ A person may write a document when any of these hold:
 A type can define **access rules** that grant access to all documents of that type, filtered by conditions. Each rule names who it grants, what it grants, and when.
 
 ```python
-from igni_artifacts_client.models import AccessRuleInput, ConditionInput, TypeDefinitionInput
+from doc_chain.models import AccessRuleInput, ConditionInput, TypeDefinitionInput
 
 TypeDefinitionInput(
     name='contract',
@@ -63,7 +63,7 @@ Who may set them: whoever defines the type (the project's creator, an organisati
 A person field may grant access with `'grants': 'read'` or `'grants': 'write'`. Whoever the field names on the document's current version reads it, or writes it too.
 
 ```python
-from igni_artifacts_client.models import FieldType
+from doc_chain.models import FieldType
 
 FieldDefinitionInput(
     name='owner',
@@ -79,7 +79,7 @@ A new value takes the access from whoever it named before. This is set on the fi
 A project marks a relation type as carrying access with `'carries_access': 'read'` or `'carries_access': 'write'`. A document related by that type to another gets that one's readers (or its readers and writers) too, however far the chain of such relations goes, cycles included.
 
 ```python
-from igni_artifacts_client.models import RelationType, RelationVocabulary
+from doc_chain.models import RelationType, RelationVocabulary
 
 await doc_chain.graph.set_relation_types(project_id, RelationVocabulary(types={
     'part_of': RelationType(description='A unit inside another', carries_access='read'),

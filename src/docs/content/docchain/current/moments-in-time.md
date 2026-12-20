@@ -3,7 +3,7 @@ A watch can tell of a **moment in time** instead of a document starting or stopp
 ## A moment
 
 ```python
-from igni_artifacts_client.models import ConditionInput, DueMoment, NewWatch
+from doc_chain.models import ConditionInput, DueMoment, NewWatch
 
 await doc_chain.watches.create(NewWatch(
     name='Reviews due in 30 days',
