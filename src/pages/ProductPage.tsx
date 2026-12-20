@@ -127,13 +127,16 @@ const PRODUCT_LIST: Product[] = [
     icon: <BookIcon size={20} />,
     tone: 'orange',
     title: 'Documents that know what they were built on',
-    lead: 'DocChain keeps the documents igni’s agent writes — design notes, decision records, policies — with their versions, comments and drafts. It records which version of which source each one was built on, so when a source changes you can see every document that now stands on an old version.',
+    lead: 'DocChain keeps the documents igni’s agent and your own systems write — design notes, decision records, policies, risks, contracts — with every version in a hash chain, the sources each was built on, and who may open it decided by rules your organisation writes. When a document meets a condition you care about, it tells whoever should know.',
     price: `${eurSeat(marginalRates(DOCCHAIN_PRICES)[0])} a person a year, less at scale`,
     licensed: 'Licensed on the people who change documents. Readers are free.',
     points: [
-      { title: 'Shared, versioned documents', desc: 'Every version, comment and draft is kept. A document starts private, and its owner chooses who may open it.' },
+      { title: 'Shared, versioned documents', desc: 'Every version, comment and draft is kept in a hash chain an auditor can check. A document starts private, and its owner chooses who may open it.' },
+      { title: 'Your own document types', desc: 'Fields, states and transitions as data: a risk register, a contract system or a survey, defined by you and changed while it runs.' },
+      { title: 'Access as rules', desc: 'Groups, roles, person fields and relations that carry access, with conditions on fields and states. A rule changed takes effect at once, at a million documents too.' },
       { title: 'Lineage pinned to a version', desc: 'Not “built on the auth design” but “built on version 3 of it, which is now at version 7”. That is what makes it actionable.' },
-      { title: 'A queue of what has gone stale', desc: 'When a source moves on, every document built on it joins its owner’s queue, furthest behind first.' },
+      { title: 'Approvals that stop agents', desc: 'Who must approve, in a hash-chained ledger. When an approval is withdrawn, agents working on anything built on it stop.' },
+      { title: 'Watches and webhooks', desc: 'Name a condition, or a moment such as thirty days before a review, and who to tell. DocChain tells them, as people may see it; what happens next is yours.' },
     ],
     how: [
       { title: 'The agent writes a draft', desc: 'A specialist agent, the archivist, writes it. Publishing is a separate act, and it publishes only when someone asks.' },
@@ -146,14 +149,33 @@ const PRODUCT_LIST: Product[] = [
     proof: (
       <div className="lp-prod-proof-note">
         <p>
-          We have not published a measurement for DocChain yet. What it guarantees is
-          behaviour you can check in your evaluation:
+          Access decided at read time, through the service&rsquo;s own API, on one Mac:
+          a tree of 1,111 units, documents of three types placed in it, a reader with a
+          group, a rule and named documents. Medians.
         </p>
-        <ul>
-          <li>Access is decided before anything is ranked, so search never shows a document you may not open.</li>
-          <li>A link whose far end you cannot open is counted, not hidden: &ldquo;built on 3 documents, 1 you cannot see&rdquo;.</li>
-          <li>The agent&rsquo;s queries run read-only in the service, for at most 10 seconds and 200 rows.</li>
-        </ul>
+        <div className="lp-table-wrap">
+          <table className="lp-table">
+            <thead>
+              <tr>
+                <th>Request</th>
+                <th>100,000 documents</th>
+                <th>1,000,000 documents</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Open one document</td><td>8.2 ms</td><td>9.5 ms</td></tr>
+              <tr><td>A list page of 100</td><td>35 ms</td><td>54 ms</td></tr>
+              <tr><td>Who has access to a document, and why</td><td>18 ms</td><td>18 ms</td></tr>
+              <tr><td>Change an access rule</td><td>17 ms</td><td>14 ms</td></tr>
+              <tr><td>Add or remove a group member</td><td>20 ms</td><td>18 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Every change to access costs the same at any size. And behaviour you can check
+          in your evaluation: search never shows a document you may not open, and a link
+          whose far end you cannot open is counted, not hidden.
+        </p>
       </div>
     ),
     needs: [
@@ -165,16 +187,19 @@ const PRODUCT_LIST: Product[] = [
       { title: 'It holds no passwords', desc: 'It checks the tokens igni server signs and never issues its own. No secret is shared between the two services.' },
       { title: 'One database per organisation', desc: 'Organisations’ documents are kept apart in separate databases, not only separate rows.' },
       { title: 'Readers see only what they may', desc: 'Every route checks access, and a document you may not open looks the same as one that does not exist.' },
+      { title: 'Admins see the whole picture', desc: 'An organisation’s admins see every document, rule and watch on DocChain’s own site, and each document they open there is logged.' },
     ],
     notYet: [
       'There is no Helm chart for the documents service yet. Your integrator deploys it.',
       'Its databases are not covered by the server’s built-in backup yet.',
       'Deleting a document is permanent; there is no trash.',
-      'No measured figure is published yet.',
     ],
     prices: { kind: 'bands', unit: 'people', values: DOCCHAIN_PRICES },
     docs: [
-      { slug: 'docchain', title: 'DocChain: shared documents and lineage' },
+      { slug: 'docchain', title: 'DocChain overview' },
+      { slug: 'docchain/access', title: 'Access' },
+      { slug: 'docchain/watches', title: 'Watches' },
+      { slug: 'docchain/the-sdk', title: 'The SDK' },
       { slug: 'running-the-documents-service', title: 'Running the documents service' },
     ],
   },
