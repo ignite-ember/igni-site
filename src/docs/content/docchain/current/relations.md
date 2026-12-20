@@ -7,7 +7,7 @@ A version declares its relations in the same append as its content:
 ```python
 from igni_artifacts_client.models import AppendVersion, RelationDeclaration
 
-await dc.chain.append(gateway_slug, AppendVersion(
+await doc_chain.chain.append(gateway_slug, AppendVersion(
     content=text,
     base_n=3,
     relations=[
@@ -29,7 +29,7 @@ A project may declare the types its documents may use, each with a description, 
 ```python
 from igni_artifacts_client.models import RelationType, RelationVocabulary
 
-await dc.graph.set_relation_types(project_id, RelationVocabulary(types={
+await doc_chain.graph.set_relation_types(project_id, RelationVocabulary(types={
     'depends_on': RelationType(description='Needs the other to work'),
     'part_of': RelationType(description='A unit inside another', carries_access='read'),
 }))
@@ -46,17 +46,17 @@ A relation declared with `proposed=True`, by a model say, waits as a candidate. 
 ```python
 from igni_artifacts_client.models import RelationDecision
 
-await dc.graph.decide_relation(relation_id, RelationDecision(state='confirmed', reason='Checked the call graph'))
+await doc_chain.graph.decide_relation(relation_id, RelationDecision(state='confirmed', reason='Checked the call graph'))
 ```
 
 ## Reading relations
 
 | Call | Answers |
 |---|---|
-| `dc.graph.relations(slug, direction='out', depth=1, type=[…], include_candidates=False)` | A document's relations, `out`, `in` or `both`, up to 6 deep |
-| `dc.graph.path(from_=slug_a, to=slug_b)` | The chain with the fewest relations between two documents |
-| `dc.graph.project_relations(project_id)`, `dc.graph.project_links(project_id)` | A project's relations, for drawing them |
-| `dc.graph.cypher` | Anything else, such as a route weighed by `weight` |
+| `doc_chain.graph.relations(slug, direction='out', depth=1, type=[…], include_candidates=False)` | A document's relations, `out`, `in` or `both`, up to 6 deep |
+| `doc_chain.graph.path(from_=slug_a, to=slug_b)` | The chain with the fewest relations between two documents |
+| `doc_chain.graph.project_relations(project_id)`, `doc_chain.graph.project_links(project_id)` | A project's relations, for drawing them |
+| `doc_chain.graph.cypher` | Anything else, such as a route weighed by `weight` |
 
 Both ends of every relation stay within what the reader may open: a relation into a document they can't open isn't shown to them.
 
@@ -76,4 +76,4 @@ Every node on a variable-length path is filtered to what the caller may open, so
 
 ## Metadata
 
-Beside relations, a version carries **metadata**: a note's details, such as a team or a due date. A project may declare its keys and each key's type (text, number, date as `YYYY-MM-DD`, boolean, or a list of text) with `dc.set_metadata_schema`; with none declared, any key is allowed. A version that leaves metadata out keeps the document's current metadata. Listings and search filter with `meta=key:value`; in the graph each value is `(:Document)-[:HAS_META]->(:Meta {key, value})`. A typed document carries its [type's fields](/docs/docchain/document-types) instead.
+Beside relations, a version carries **metadata**: a note's details, such as a team or a due date. A project may declare its keys and each key's type (text, number, date as `YYYY-MM-DD`, boolean, or a list of text) with `doc_chain.set_metadata_schema`; with none declared, any key is allowed. A version that leaves metadata out keeps the document's current metadata. Listings and search filter with `meta=key:value`; in the graph each value is `(:Document)-[:HAS_META]->(:Meta {key, value})`. A typed document carries its [type's fields](/docs/docchain/document-types) instead.

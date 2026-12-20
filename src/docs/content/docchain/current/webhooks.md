@@ -7,13 +7,13 @@ A watch has at most one webhook. Its owner sets it:
 ```python
 from igni_artifacts_client.models import WebhookSet
 
-hook = await dc.watches.set_webhook(watch, WebhookSet(url='https://backend.acme.example/docchain'))
+hook = await doc_chain.watches.set_webhook(watch, WebhookSet(url='https://backend.acme.example/docchain'))
 store_secret(hook.secret)      # shown this once
 print(hook.webhook.state)      # 'ok'
 ```
 
 ```typescript
-const hook = await dc.watches.setWebhook(watch, { url: "https://backend.acme.example/docchain" });
+const hook = await docChain.watches.setWebhook(watch, { url: "https://backend.acme.example/docchain" });
 storeSecret(hook.secret);
 ```
 
@@ -21,7 +21,7 @@ The answer carries the signing secret, and only this answer does: DocChain keeps
 
 A new webhook starts from now: it sends the events written after it was set, not the watch's earlier ones.
 
-`dc.watches.remove_webhook(watch)` takes it away; the watch's events stay readable with a pull.
+`doc_chain.watches.remove_webhook(watch)` takes it away; the watch's events stay readable with a pull.
 
 ## What your endpoint receives
 
@@ -56,7 +56,7 @@ A `POST` with a JSON body of up to 100 events, oldest first:
 | `slug`, `document_id` | The document. The event holds ids only: read the document with your own access |
 | `n` | The version that made the change, when a version did |
 | `recipients` | The people the event tells, worked out when the batch is sent: the watch's `notify` subjects turned into people, each one checked against the document's access at that moment (read access, or write access when only `access:write` reached them). At most 1,000 |
-| `recipients_more` | There are more than 1,000: page on with `dc.watches.recipients(watch_id, seq, after=<last user_id>)` |
+| `recipients_more` | There are more than 1,000: page on with `doc_chain.watches.recipients(watch_id, seq, after=<last user_id>)` |
 | `gap` | Some events were dropped with the organisation's [replay window](/docs/docchain/watches#the-organisations-window) before they could be sent, for example after the endpoint was down for longer than the window. Read the documents you care about afresh |
 
 The headers:
@@ -100,7 +100,7 @@ To check it by hand: split the header into `t` and `v1`, compute `hex(HMAC-SHA25
 **Giving up.** A webhook refused for 24 hours (the install's `watch_webhook_give_up_hours`) is marked `failing` and nothing more is sent. Setting it again, with the same address or a new one, gives it a new secret and starts it from the first event its endpoint has not taken; events dropped with the replay window meanwhile are flagged with `gap`.
 
 ```python
-webhook = (await dc.watches.get(watch)).webhook
+webhook = (await doc_chain.watches.get(watch)).webhook
 print(webhook.state, webhook.delivered_seq, webhook.delivered_at, webhook.last_error)
 ```
 

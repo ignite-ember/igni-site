@@ -5,7 +5,7 @@ A watch can tell of a **moment in time** instead of a document starting or stopp
 ```python
 from igni_artifacts_client.models import ConditionInput, DueMoment, NewWatch
 
-await dc.watches.create(NewWatch(
+await doc_chain.watches.create(NewWatch(
     name='Reviews due in 30 days',
     type_id=risk,
     condition=ConditionInput(state=['open']),
@@ -38,7 +38,7 @@ DueMoment(of='field:due_date', days=1, every_days=7)   # a day after it was due,
 The event is `due`, said when the moment comes **and** the document meets the watch's condition then, and again at each repeat while it still does. A watch with no condition tells of every document in its scope. A risk closed before its review date gives no `due` event, because it no longer meets `state is open`.
 
 ```python
-async for batch in dc.follow_watches(after=cursor):
+async for batch in doc_chain.follow_watches(after=cursor):
     for event in batch.events:
         if event.event == 'due':
             await remind(event.slug)

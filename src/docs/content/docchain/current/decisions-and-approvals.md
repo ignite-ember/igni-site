@@ -12,13 +12,13 @@ flowchart LR
 Approval belongs to the document. Whoever creates it says how it must be approved: in the igni app ("It needs approval") or in code. Its writers can change that later. Most documents never need one: a document with no policy is `not required`, and counts as approved wherever something requires it.
 
 ```python
-from igni_artifacts_client.models import ApprovalPolicy, Approver, AtLeast
+from igni_artifacts_client.models import ApprovalPolicyInput, Approver, ApproverKind, AtLeast
 
-await dc.chain.set_approval_policy(slug, ApprovalPolicy(
+await doc_chain.chain.set_approval_policy(slug, ApprovalPolicyInput(
     approvers=[
-        Approver(kind='person', id=cfo_user_id),
-        Approver(kind='app', id='compliance-bot'),
-        Approver(kind='group', id=board),
+        Approver(kind=ApproverKind.PERSON, id=cfo_user_id),
+        Approver(kind=ApproverKind.APP, id='compliance-bot'),
+        Approver(kind=ApproverKind.GROUP, id=board),
     ],
     rule=AtLeast(at_least=2),          # or 'any' (the default), or 'all'
     valid_for_days=365,
@@ -34,16 +34,36 @@ await dc.chain.set_approval_policy(slug, ApprovalPolicy(
 
 - **The writer never approves their own version.** A person cannot approve a version they wrote, and an app cannot approve one written under its own identity. There is no setting for this.
 - **Absence is not consent.** A listed approver who never decides counts for nothing.
-- **A policy change is a decision too,** kept in the ledger with who made it. Adding a policy makes the head `pending`; removing one makes the document `not required`. `dc.chain.clear_approval_policy(slug)` removes it.
+- **A policy change is a decision too,** kept in the ledger with who made it. Adding a policy makes the head `pending`; removing one makes the document `not required`. `doc_chain.chain.clear_approval_policy(slug)` removes it.
+
+### Stages in order
+
+An approval can go through stages: a review, then a sign-off. Each stage has its own approvers and rule; an approver of a later stage decides only once every stage before it is met, and is told which comes first otherwise.
+
+```python
+from igni_artifacts_client.models import (
+    ApprovalPolicyInput, ApprovalStageInput, Approver, ApproverKind, AtLeast,
+)
+
+await doc_chain.chain.set_approval_policy(slug, ApprovalPolicyInput(stages=[
+    ApprovalStageInput(name='Review', approvers=[Approver(kind=ApproverKind.GROUP, id=risk_committee)], rule=AtLeast(at_least=2)),
+    ApprovalStageInput(name='Sign-off', approvers=[Approver(kind=ApproverKind.PERSON, id=ciso)]),
+]))
+```
+
+- **Approved when every stage is.** A decision counts for every stage its approver, or one of their groups, is in.
+- **A withdrawal** by enough of any stage's approvers to have given it takes the approval back.
+- **A rejection is final,** at any stage, as before.
+- The policy's `approvers` list every stage's, so whatever lists a document's approvers shows them all.
 
 ## Deciding
 
 ```python
 from igni_artifacts_client.models import DecisionReason
 
-await dc.chain.approve(slug, n, DecisionReason(reason='Numbers checked against the ledger'))
-await dc.chain.reject(slug, n, DecisionReason(reason='Q3 is missing'))
-await dc.chain.withdraw(slug, n, DecisionReason(reason='The vendor changed terms'))
+await doc_chain.chain.approve(slug, n, DecisionReason(reason='Numbers checked against the ledger'))
+await doc_chain.chain.reject(slug, n, DecisionReason(reason='Q3 is missing'))
+await doc_chain.chain.withdraw(slug, n, DecisionReason(reason='The vendor changed terms'))
 ```
 
 A version's state follows from its decisions:
@@ -70,12 +90,12 @@ stateDiagram-v2
 
 Each decision is an entry in the document's own decision ledger, a second hash chain beside its versions. An entry records its kind (`policy`, `approve`, `reject`, `withdraw`), the exact version and its chain hash, who decided, the reason, and its **basis**: the documents it rested on (every `requires` target and declared source), each with its version, chain hash and state as the decider saw them. So "what did the CFO see when approving" is a read, not a reconstruction.
 
-- **Tamper-evident.** Deleting, altering or moving a decision breaks verification; `dc.chain.verify` checks the ledger with the versions.
+- **Tamper-evident.** Deleting, altering or moving a decision breaks verification; `doc_chain.chain.verify` checks the ledger with the versions.
 - **Never rewritten.** A withdrawal is a new entry; the approval it withdraws stays. The database refuses updates and deletes to the ledger.
 - **A decision is not in the version's hash.** The version was fixed before anyone decided on it.
 
 ```python
-history = await dc.chain.decisions(slug)     # the policy, each version's state, and every entry with its basis
+history = await doc_chain.chain.decisions(slug)     # the policy, each version's state, and every entry with its basis
 ```
 
 ## Requires: a gate
@@ -103,11 +123,11 @@ A halted document is released when the whole chain above it is fixed: each red v
 
 | Call | Answers |
 |---|---|
-| `dc.chain.decisions(slug)` | The policy, each version's state, and the ledger |
-| `dc.chain.readiness(slug)` | Its readiness, and for `blocked`, `halted` or `stale` the path to each cause |
-| `dc.chain.impact(slug)` | Everything, at any depth, that requires or was built on it, with each one's state and readiness |
-| `dc.chain.blocked_by(slug)` | Every pending, rejected, withdrawn or expired version upstream, with the path to it |
-| `dc.decisions_due(…)` | Across what the caller may open: approvals by when they expire, filtered by project or approver |
+| `doc_chain.chain.decisions(slug)` | The policy, each version's state, and the ledger |
+| `doc_chain.chain.readiness(slug)` | Its readiness, and for `blocked`, `halted` or `stale` the path to each cause |
+| `doc_chain.chain.impact(slug)` | Everything, at any depth, that requires or was built on it, with each one's state and readiness |
+| `doc_chain.chain.blocked_by(slug)` | Every pending, rejected, withdrawn or expired version upstream, with the path to it |
+| `doc_chain.decisions_due(…)` | Across what the caller may open: approvals by when they expire, filtered by project or approver |
 
 In the graph, each `:Version` carries its `decision_state`, and each ledger entry is a `(:Decision)-[:ON]->(:Version)`, filtered to what the reader may open like everything else.
 

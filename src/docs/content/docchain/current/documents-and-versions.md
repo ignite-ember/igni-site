@@ -9,7 +9,7 @@ Publishing the draft is a separate, deliberate act. That is why writing the draf
 Editing does not create new versions silently. The archivist and the SDK each make an explicit choice to publish:
 
 - **The agent** (`docchain_edit_draft` and `docchain_publish_draft`): write the draft first, then ask permission to publish it.
-- **The SDK**: `dc.chain.save_draft` writes the draft and `dc.chain.publish_draft` publishes it; `dc.chain.start` publishes a new document's first version and `dc.chain.append` its next one directly.
+- **The SDK**: `doc_chain.chain.save_draft` writes the draft and `doc_chain.chain.publish_draft` publishes it; `doc_chain.chain.start` publishes a new document's first version and `doc_chain.chain.append` its next one directly.
 - **A person** in igni app's DocChain page: edit the draft, then publish when ready.
 
 ## Versions as a hash chain

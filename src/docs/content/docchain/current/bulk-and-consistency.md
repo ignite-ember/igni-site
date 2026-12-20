@@ -4,30 +4,30 @@ Loading thousands of documents, or changing who may open hundreds, is a handful 
 
 | Call | What it does |
 |---|---|
-| `dc.bulk_documents(project_id, BulkDocuments(…))` | Up to 1,000 documents published into a project; each may carry its first content, typed values and relations, and its writers |
-| `dc.bulk_versions(BulkVersions(…))` | The next version of up to 1,000 documents, each against its own `base_n` |
-| `dc.bulk_access(BulkAccess(…))` | Readers added, and writers set, on up to 1,000 of the caller's documents |
-| `dc.bulk_delete(BulkDelete(…))` | Up to 1,000 of the caller's documents deleted |
+| `doc_chain.bulk_documents(project_id, BulkDocuments(…))` | Up to 1,000 documents published into a project; each may carry its first content, typed values and relations, and its writers |
+| `doc_chain.bulk_versions(BulkVersions(…))` | The next version of up to 1,000 documents, each against its own `base_n` |
+| `doc_chain.bulk_access(BulkAccess(…))` | Readers added, and writers set, on up to 1,000 of the caller's documents |
+| `doc_chain.bulk_delete(BulkDelete(…))` | Up to 1,000 of the caller's documents deleted |
 
 ```python
 from igni_artifacts_client.models import (
     BulkAccess, BulkDelete, BulkDocument, BulkDocumentAccess, BulkDocuments, BulkVersion, BulkVersions,
 )
 
-done = await dc.bulk_documents(project_id, BulkDocuments(documents=[
+done = await doc_chain.bulk_documents(project_id, BulkDocuments(documents=[
     BulkDocument(doc_id='pricing', title='Pricing', content='# Pricing\n…', writers=['cy@acme.example']),
     BulkDocument(doc_id='roadmap', title='Roadmap', type='plan', content='…', metadata={'quarter': 'Q1'}),
 ]))
 
-await dc.bulk_versions(BulkVersions(versions=[
+await doc_chain.bulk_versions(BulkVersions(versions=[
     BulkVersion(slug=d, base_n=d.n, content='Next.') for d in done.documents
 ]))
 
-await dc.bulk_access(BulkAccess(documents=[
+await doc_chain.bulk_access(BulkAccess(documents=[
     BulkDocumentAccess(slug=done.documents[0], readers=[committee], writers=['cy@acme.example']),
 ]))
 
-await dc.bulk_delete(BulkDelete(slugs=[done.documents[1]]))
+await doc_chain.bulk_delete(BulkDelete(slugs=[done.documents[1]]))
 ```
 
 **The same rules as one by one.** Each item runs exactly what a single request runs: the same checks, the same records, the same chain. A bulk request can do nothing its caller could not do one document at a time, and it says no in the same words.
@@ -55,14 +55,14 @@ A write is **strong** unless asked otherwise: it is in DocChain's graph, and so 
 A load can be **eventual**: the data is committed at once, and the graph follows a moment later. The answer comes back sooner, and the writes reach the graph together.
 
 ```python
-bulk = dc.with_consistency('eventual')          # the same client, its writes eventual
+bulk = doc_chain.with_consistency('eventual')          # the same client, its writes eventual
 for page in pages:
     await bulk.chain.start(page)
 
-found = await dc.project_documents(project)     # waits until the load is in the graph
+found = await doc_chain.project_documents(project)     # waits until the load is in the graph
 ```
 
-An eventual write's answer names its change, and the client keeps the newest it was given (`dc.last_change`). The client's reads wait for it, so it always reads its own writes; they come back a few times while the graph catches up. Another client sees the load once the graph has it.
+An eventual write's answer names its change, and the client keeps the newest it was given (`doc_chain.last_change`). The client's reads wait for it, so it always reads its own writes; they come back a few times while the graph catches up. Another client sees the load once the graph has it.
 
 `DocChain(..., consistency='eventual')` makes every write of a client eventual; `reads_wait=False` lets its reads go without waiting.
 

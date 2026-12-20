@@ -3,11 +3,11 @@
 ## Search by meaning
 
 ```python
-found = await dc.graph.search(q='rollback plan', project_id=project)
+found = await doc_chain.graph.search(q='rollback plan', project_id=project)
 for hit in found.hits:
     print(hit.title, hit.slug)
 
-near = await dc.graph.similar(slug)     # the documents closest in meaning to one
+near = await doc_chain.graph.similar(slug)     # the documents closest in meaning to one
 ```
 
 Search needs the organisation's graph and an embedder. Without them, documents still publish, open and sync, and search answers `available: false`, so a client can say "search is not set up here" rather than "nothing found".
@@ -23,7 +23,7 @@ Search needs the organisation's graph and an embedder. Without them, documents s
 ```python
 from igni_artifacts_client.models import GraphCypherQuery
 
-answer = await dc.graph.cypher(GraphCypherQuery(
+answer = await doc_chain.graph.cypher(GraphCypherQuery(
     cypher=(
         "MATCH (r:Risk) WHERE r.f_impact >= $least AND r.state = 'open' "
         'RETURN r.slug AS slug, r.name AS name, r.f_impact AS impact ORDER BY impact DESC'
@@ -47,12 +47,12 @@ for row in answer.rows:
 
 ### A dashboard's queries, together
 
-`dc.graph.cypher_many` runs up to 20 queries as one: what the caller may see is worked out once and every query is answered from it, so ten widgets cost one pass over everything, not ten. Each answer is what `cypher` gives for that query alone; one refused says why in its own `error`, and the others still run.
+`doc_chain.graph.cypher_many` runs up to 20 queries as one: what the caller may see is worked out once and every query is answered from it, so ten widgets cost one pass over everything, not ten. Each answer is what `cypher` gives for that query alone; one refused says why in its own `error`, and the others still run.
 
 ```python
 from igni_artifacts_client.models import BatchedQuery, GraphCypherBatch
 
-answers = await dc.graph.cypher_many(GraphCypherBatch(project_id=register, queries=[
+answers = await doc_chain.graph.cypher_many(GraphCypherBatch(project_id=register, queries=[
     BatchedQuery(cypher='MATCH (r:Risk) RETURN r.state AS state, count(*) AS n'),
     BatchedQuery(cypher='MATCH (r:Risk) WHERE r.f_impact >= $least RETURN r.name AS name', parameters={'least': 4}),
 ]))
@@ -101,6 +101,27 @@ People, groups, types, projects and the facts access is decided from are not par
 - Pass values as parameters (`$risk`), never by building the text: the query is then one plan the database reuses.
 - Name every column.
 - A query with no document to start from costs everything its caller may see. Ask a dashboard's queries together.
+
+## Saved queries
+
+A project keeps named queries, so a metric is defined once and every report, script and dashboard runs the same one. Its creator or an organisation admin saves read-only Cypher by name, every `$parameter` declared with its default; anybody runs it, over what they may open in the project, with parameters of their own over the defaults.
+
+```python
+from igni_artifacts_client.models import RunSavedQuery, SavedQuery
+
+await doc_chain.graph.save_query(register, 'high_risks', SavedQuery(
+    description='Risks at or above an impact, highest first',
+    cypher='MATCH (r:Risk) WHERE r.f_impact >= $at_least RETURN r.name AS name, r.f_impact AS impact ORDER BY impact DESC',
+    parameters={'at_least': 4},
+))
+
+answer = await doc_chain.graph.run_query(register, 'high_risks', RunSavedQuery(parameters={'at_least': 5}))
+saved = await doc_chain.graph.queries(register)
+```
+
+- **Checked when saved, as it will run:** a write, a procedure or an undeclared parameter is refused then, with the sentence a run would give.
+- **A run passes only the declared parameters;** another name is refused.
+- **Changed against the version read** (`if_version`), and removed with `doc_chain.graph.remove_query`.
 
 ## The archivist's Cypher
 

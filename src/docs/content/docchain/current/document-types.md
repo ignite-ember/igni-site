@@ -10,7 +10,7 @@ A type is defined with:
 from uuid import uuid4
 
 from igni_artifacts_client.models import (
-    FieldDefinitionInput, StateDefinition, TransitionDefinition, TypeDefinitionInput,
+    FieldDefinitionInput, FieldType, StateDefinition, TransitionDefinition, TypeDefinitionInput,
 )
 
 DRAFT, ASSESSED, TREATED, CLOSED = (uuid4().hex for _ in range(4))   # ids: 32 hex digits, permanent
@@ -19,12 +19,12 @@ type_def = TypeDefinitionInput(
     name='risk',
     label='Risk',
     fields=[
-        FieldDefinitionInput(name='likelihood', type='number', required=True, filterable=True),
-        FieldDefinitionInput(name='impact', type='number', required=True, filterable=True),
-        FieldDefinitionInput(name='weight', type='number', default=1),
-        FieldDefinitionInput(name='treatment', type='choice', choices=['accept', 'mitigate', 'transfer', 'avoid'], filterable=True),
-        FieldDefinitionInput(name='owner', type='person', filterable=True),
-        FieldDefinitionInput(name='ticket', type='reference', system='jira'),
+        FieldDefinitionInput(name='likelihood', type=FieldType.NUMBER, required=True, filterable=True),
+        FieldDefinitionInput(name='impact', type=FieldType.NUMBER, required=True, filterable=True),
+        FieldDefinitionInput(name='weight', type=FieldType.NUMBER, default=1),
+        FieldDefinitionInput(name='treatment', type=FieldType.CHOICE, choices=['accept', 'mitigate', 'transfer', 'avoid'], filterable=True),
+        FieldDefinitionInput(name='owner', type=FieldType.PERSON, filterable=True),
+        FieldDefinitionInput(name='ticket', type=FieldType.REFERENCE, system='jira'),
     ],
     states=[
         StateDefinition(id=DRAFT, name='draft', initial=True),
@@ -68,10 +68,10 @@ A condition (in an access rule or a watch) compares a field with `eq`, `ne`, `in
 A choice's key never changes: it is what `choices` lists and what documents store. `choice_details` adds to any of them, by key, a `label` people see, a `value` (a number queries read), and `retired`:
 
 ```python
-from igni_artifacts_client.models import ChoiceDetailInput, FieldDefinitionInput
+from igni_artifacts_client.models import ChoiceDetailInput, FieldDefinitionInput, FieldType
 
 FieldDefinitionInput(
-    name='classification', type='choice',
+    name='classification', type=FieldType.CHOICE,
     choices=['public', 'internal', 'confidential', 'legacy'],
     choice_details=[
         ChoiceDetailInput(key='internal', label='Internal use', value=2),
@@ -90,7 +90,9 @@ FieldDefinitionInput(
 `writers` names who may set a field: people, apps (`app:<id>`) or project groups (`group:<id>`), or the things themselves in the SDK. Anybody else who may write the document writes its other fields; that field keeps its value as it was, whether they leave it out or give it unchanged, and giving it another value is refused.
 
 ```python
-FieldDefinitionInput(name='security_rating', type='number', writers=[rating_feed_app])
+from igni_artifacts_client.models import FieldType
+
+FieldDefinitionInput(name='security_rating', type=FieldType.NUMBER, writers=[rating_feed_app])
 ```
 
 An integration that owns a field, such as a security rating or a device's last-seen date, writes it beside what people keep by hand, and neither overwrites the other. Such a field cannot be required, since people could not fill it in.
@@ -117,21 +119,43 @@ The service checks each transition against the type's definition at the moment i
 ```python
 from igni_artifacts_client.models import Move
 
-typed = await dc.chain.fields(slug)          # the type, each field's value, the state, and the moves you may make
-await dc.chain.move(slug, Move(to='treated', reason='Control in place'))
+typed = await doc_chain.chain.fields(slug)          # the type, each field's value, the state, and the moves you may make
+await doc_chain.chain.move(slug, Move(to='treated', reason='Control in place'))
 ```
 
 ## Computed values
 
-Nothing is computed and stored. Weights, likelihoods and impacts are fields; a risk score or a weighted survey score is computed where it is read:
+A **computed** field is worked out from the document's own fields whenever a version is written, and kept in that version under its hash. It is then read like any field of the type it gives: filtered, compared in access rules and watches, exported to BI.
+
+```python
+from igni_artifacts_client.models import ComputedResult, FieldType
+
+FieldDefinitionInput(name='score', type=FieldType.COMPUTED, expression='impact * likelihood', result=ComputedResult.NUMBER, filterable=True)
+FieldDefinitionInput(name='priority', type=FieldType.COMPUTED, expression="when(value(tier) * impact >= 20, 'high', 'normal')", result=ComputedResult.TEXT)
+FieldDefinitionInput(name='average_answer', type=FieldType.COMPUTED, expression='round(avg(answers.score), 1)', result=ComputedResult.NUMBER)
+FieldDefinitionInput(name='days_open', type=FieldType.COMPUTED, expression='days_between(opened, closed)', result=ComputedResult.NUMBER)
+```
+
+| In an expression | |
+|---|---|
+| Fields | Any field of the type by name, but tables, links, lists and other computed fields |
+| Arithmetic and logic | `+ - * /`, `< <= > >= == !=`, `and`, `or`, `not` |
+| Functions | `when(condition, then, otherwise)`, `min`, `max`, `abs`, `round(x, digits)`, `coalesce(a, b, …)`, `days_between(from, to)` |
+| Choices | `value(field)`: the number the chosen choice stands for (its `value`), summed when several are chosen |
+| Tables | `sum`, `avg`, `min`, `max`, `count` of a number column: `sum(answers.score)` |
+
+- **A missing input makes it missing,** never zero; so does dividing by zero.
+- **Nobody writes it.** Nothing but those, and the document's own fields, ever runs.
+- **What it reads stays:** a field it reads cannot be removed while it does.
+- **As written.** Each version keeps the value it was written with: what was shown is what is signed. A changed expression applies from each document's next version; `bulk_versions` writes them all at once when every document should follow it now.
+
+A one-off calculation still belongs in the query:
 
 ```cypher
 MATCH (r:Risk)
 RETURN r.name AS name, r.f_likelihood * r.f_impact * coalesce(r.f_weight, 1) AS score
 ORDER BY score DESC
 ```
-
-So a change of formula is a change of query, never a migration, and the record never holds a number that disagrees with its inputs.
 
 ## Changing a type while it is in use
 
@@ -175,7 +199,7 @@ Deleting a document removes it, its versions and its text. A tombstone remains: 
 ```python
 from igni_artifacts_client.models import ResolveDocuments
 
-found = await dc.resolve_documents(ResolveDocuments(ids=[control_id, other_id]))
+found = await doc_chain.resolve_documents(ResolveDocuments(ids=[control_id, other_id]))
 for d in found.documents:
     print(d.id, d.status)   # live (with its slug and title), removed (when, and its last hash), or unknown
 ```
