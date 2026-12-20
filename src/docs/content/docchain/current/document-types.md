@@ -192,6 +192,29 @@ TypeDefinitionInput(
 )
 ```
 
+## Administering fields
+
+```python
+from igni_artifacts_client.models import FieldDefinitionInput, FieldType, LibraryFieldChange
+
+# A field defined once for the project, used by several types: the same id, type and choices on each.
+await doc_chain.save_library_field(register, 'data_classification', LibraryFieldChange(
+    definition=FieldDefinitionInput(name='data_classification', type=FieldType.CHOICE,
+                                    choices=['public', 'internal', 'confidential']),
+))
+
+FieldDefinitionInput(name='data_classification', type=FieldType.CHOICE, library=True, required=True, group='security')
+```
+
+| Setting | What it does |
+|---|---|
+| `field_groups` on the type, `group` on a field | Named sections the fields are shown in, in order |
+| `protected` | Never removed, never given another type; only an organisation admin takes the protection off |
+| `retired` | No longer written: every document keeps its value, carried into each new version. Un-retire it to bring it back as it was; remove it from the type to remove it |
+| `library` | The field is the project's library field of that name: its type, choices and expression are the library's, the same on every type using it. The type keeps only `required`, `group`, `protected` and `retired` |
+
+**Changing a library field changes every type using it,** in one change, each through the usual checks: when the documents of one type would not keep their values, nothing changes and the answer names them. A library field some type uses is not removed; `doc_chain.field_library(register)` lists each field with the types using it.
+
 ## A deleted document is still known as deleted
 
 Deleting a document removes it, its versions and its text. A tombstone remains: its id, its last version's number and hash, and when it was deleted, never its title or anything it said. So a reference to it (a relation another version pinned, an id kept in another system) reads "removed", not nothing:

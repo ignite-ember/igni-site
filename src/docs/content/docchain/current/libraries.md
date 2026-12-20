@@ -1,0 +1,46 @@
+A **library** is one organisation's documents released to others: a standards body's controls, a vendor's policy templates, a franchise's procedures, a GRC vendor's framework content for every customer. Each organisation that takes it holds a read-only copy of every release, and relates its own documents to the copies, pinned to exact versions, like any document.
+
+Nothing is read across organisations when anybody queries. The only crossing is the copy, made by DocChain, of exactly what was released, to an organisation it was offered to, after that organisation's admin accepted it.
+
+## Publishing one
+
+An organisation admin makes a project a library, offers it, and releases it:
+
+```python
+from igni_artifacts_client.models import NewLibrary, NewRelease
+
+library = await doc_chain.publish_library(controls_project, NewLibrary(name='Acme control library'))
+await doc_chain.offer_library(library, customer_org_id)          # and to each other organisation
+release = await doc_chain.release_library(library, NewRelease(notes='2027.1: ISO 27001:2022 mappings'))
+print(release.n, release.documents)
+```
+
+- **A release is every document of the project at its current version,** with the project's types and relation types. Releases are numbered and never change. Nothing unreleased ever leaves the organisation.
+- **Types are released without their access rules, the people and groups who may move documents, and fields' writers:** those name the publisher's own people.
+- **Stop offering it** with `doc_chain.withdraw_library(library, org_id)`: that organisation gets no further releases, and keeps what it has.
+
+## Taking one
+
+An admin of an organisation it was offered to accepts it:
+
+```python
+offered = (await doc_chain.libraries()).offered
+taken = await doc_chain.accept_library(offered[0])
+print(taken.copy_project_id)        # a read-only project of your organisation, holding the copies
+```
+
+- **A project of your own,** named after the library, readable by everyone in your organisation, written by nobody in it. Its types change only with the library's releases.
+- **Every release is copied in as soon as it is published:** a document per released document, each version's text and typed values, its relations among the library's documents. Each copy is checked against the published version's hash as it is written; a copy that does not match is not kept, and the reason is shown on the library.
+- **A later release** arrives as new versions of the copies, and new documents as new copies. A document left out of a release stays, marked withdrawn, so what you related to it stays too.
+- **Relate your own documents to the copies** as to any document: `RelationDeclaration(type='implements', target=copy)`, pinned to the copy's version.
+
+## Seeing where things stand
+
+`doc_chain.libraries()` answers an organisation admin with both sides:
+
+| | |
+|---|---|
+| `published` | The libraries your organisation publishes: whom each is offered to, its releases, and which release each subscriber holds (and why a copy failed, if it did) |
+| `offered` | The libraries offered to your organisation: whether you took each, the project holding it, and the release you hold |
+
+Copies that failed are tried again every 30 seconds until they succeed.

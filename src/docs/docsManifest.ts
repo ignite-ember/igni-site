@@ -680,10 +680,18 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'bi-export',
     title: 'The BI export',
-    description: "An organisation's documents in its BI tool: a view per type, a column per field, read with a login of its own.",
+    description: "An organisation's documents in its BI tool: a table per type, a column per field, kept a second or two behind, read with a login of its own.",
     category: 'features',
     package: 'docchain',
     content: latestContent('docchain', 'bi-export'),
+  },
+  {
+    slug: 'libraries',
+    title: 'Libraries for other organisations',
+    description: "One organisation's documents released to others: offered, accepted, copied in read-only, related to like any document.",
+    category: 'features',
+    package: 'docchain',
+    content: latestContent('docchain', 'libraries'),
   },
   // ── CodeIndex (single page) ───────────────────────────────────────
   {
