@@ -52,19 +52,19 @@ By default every type has its table, with every field. An organisation admin cha
 
 ```python
 from igni_artifacts_client.models import (
-    BiColumnName, BiConfigChange, BiConfigInput, BiRelationColumn, BiTypeConfig,
+    BiColumnName, BiConfigChange, BiConfigInput, BiRelationColumn, BiTypeConfigInput, RelationDirection,
 )
 
-current = await dc.bi.config()
+current = await doc_chain.bi.config()
 impact = next(f for f in risk_type.definition.fields if f.name == 'impact')
 
-await dc.bi.set_config(BiConfigChange(
+await doc_chain.bi.set_config(BiConfigChange(
     config=BiConfigInput(types=[
-        BiTypeConfig(
+        BiTypeConfigInput(
             type_id=risk_type,
             exclude_fields=['internal_notes'],
             relation_columns=[
-                BiRelationColumn(type='mitigates', column='mitigated_by', direction='in'),
+                BiRelationColumn(type='mitigates', column='mitigated_by', direction=RelationDirection.IN),
                 BiRelationColumn(type='depends_on', column='depends_on'),
             ],
             column_names=[BiColumnName(field_id=impact, column='impact')],
@@ -75,14 +75,16 @@ await dc.bi.set_config(BiConfigChange(
 ```
 
 ```ts
-const current = await dc.bi.config();
+import { RelationDirection } from "@ignite-ember/artifacts-client";
 
-await dc.bi.setConfig({
+const current = await docChain.bi.config();
+
+await docChain.bi.setConfig({
   config: {
     types: [{
       type_id: riskType,
       exclude_fields: ["internal_notes"],
-      relation_columns: [{ type: "mitigates", column: "mitigated_by", direction: "in" }],
+      relation_columns: [{ type: "mitigates", column: "mitigated_by", direction: RelationDirection.IN }],
       column_names: [{ field_id: impact, column: "impact" }],
     }],
   },
@@ -98,7 +100,7 @@ The type and the field may be passed as the things themselves or as their ids. P
 | `relation_columns` | A column holding the ids of the documents each document relates to by a relation type (`out`, the default), or of those relating to it (`in`). From each document's newest version; dismissed relations are left out. Kept current like any other column |
 | `column_names` | A field's column, by the field's id, keeps this name through renames, so a dashboard built on it does not break |
 
-A change is made against the version it was read at: if somebody changed the configuration meanwhile, it is refused (409) and you read it again. One naming a type, field or field id that is not there, or a column the table already has, is refused too (422), with a sentence saying which. The tables are built again within moments. `dc.bi.status()` tells whether they are being built and how many changed documents are waiting.
+A change is made against the version it was read at: if somebody changed the configuration meanwhile, it is refused (409) and you read it again. One naming a type, field or field id that is not there, or a column the table already has, is refused too (422), with a sentence saying which. The tables are built again within moments. `doc_chain.bi.status()` tells whether they are being built and how many changed documents are waiting.
 
 ## What to know
 

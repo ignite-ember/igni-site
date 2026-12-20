@@ -5,9 +5,9 @@ A **watch** names a condition over documents and who is told. When a document st
 A watch is defined with:
 
 ```python
-from igni_artifacts_client.models import NewWatch, ConditionInput
+from igni_artifacts_client.models import ConditionInput, NewWatch, WatchFires
 
-watch = await dc.watches.create(NewWatch(
+watch = await doc_chain.watches.create(NewWatch(
     name='High risks opened',
     project_id=register,
     type_id=risk_type,
@@ -17,7 +17,7 @@ watch = await dc.watches.create(NewWatch(
             ConditionInput(state=['open']),
         ]
     ),
-    fires='entering',
+    fires=WatchFires.ENTERING,
     notify=['group:<committee>', 'field:owner'],
 ))
 ```
@@ -41,10 +41,12 @@ A watch has:
 `fires='changed'` tells of each new version of a document that met the watch before it and meets it still: "a risk was updated", "a deployment changed". With `fields`, only a change to one of those fields counts.
 
 ```python
-await dc.watches.create(NewWatch(
+from igni_artifacts_client.models import WatchFires
+
+await doc_chain.watches.create(NewWatch(
     name='Risk updated',
     type_id=risk_type,
-    fires='changed',
+    fires=WatchFires.CHANGED,
     fields=['impact', 'likelihood', 'owner'],
     notify=['field:owner'],
     skip_actor=True,          # whoever made the change is not told of it
@@ -94,8 +96,8 @@ Events are kept for a replay window: 7 days unless the organisation's admin chan
 ```python
 from igni_artifacts_client.models import WatchSettingsChange
 
-print((await dc.watches.settings()).retention_days)
-await dc.watches.set_settings(WatchSettingsChange(retention_days=30))   # an organisation admin's to set
+print((await doc_chain.watches.settings()).retention_days)
+await doc_chain.watches.set_settings(WatchSettingsChange(retention_days=30))   # an organisation admin's to set
 ```
 
 The admins can also set it on DocChain's site, on the Watches page. A shorter window drops the older days at the next pass; a client whose cursor is older than the window gets `410` and starts again from `0`, reading the documents it cares about afresh.
@@ -106,20 +108,20 @@ Python and TypeScript clients have the same calls:
 
 ```python
 # Create and manage
-watch = await dc.watches.create(NewWatch(...))
-watch = await dc.watches.update(watch, WatchChange(if_version=watch.version, notify=[...]))
-await dc.watches.pause(watch)
-await dc.watches.resume(watch)   # what meets it now is recorded, not announced
-await dc.watches.delete(watch)
+watch = await doc_chain.watches.create(NewWatch(...))
+watch = await doc_chain.watches.update(watch, WatchChange(if_version=watch.version, notify=[...]))
+await doc_chain.watches.pause(watch)
+await doc_chain.watches.resume(watch)   # what meets it now is recorded, not announced
+await doc_chain.watches.delete(watch)
 
 # Follow events
-async for batch in dc.follow_watches(after=saved_cursor):
+async for batch in doc_chain.follow_watches(after=saved_cursor):
     for event in batch.events:
-        versions = await dc.chain.read(event.slug)   # read as you may
+        versions = await doc_chain.chain.read(event.slug)   # read as you may
     saved_cursor = batch.next
 
 # Pull on your own schedule
-batch = await dc.watches.events(after=cursor)
+batch = await doc_chain.watches.events(after=cursor)
 ```
 
 A watch's condition is changed without crossing someone else's edit using `if_version` (409 if it conflicts).
@@ -131,7 +133,7 @@ Pausing a watch stops telling of new changes. Resuming records what meets it the
 A backend that would rather be called gives the watch a webhook:
 
 ```python
-hook = await dc.watches.set_webhook(watch, WebhookSet(url='https://backend.acme.example/docchain'))
+hook = await doc_chain.watches.set_webhook(watch, WebhookSet(url='https://backend.acme.example/docchain'))
 # hook.secret is shown once; store it
 ```
 
@@ -141,4 +143,4 @@ The watch fires when documents enter or leave the condition, as usual. Delivery 
 
 ## Reaching limits
 
-A watch that lists `access:read` or `access:write` as notify subjects may reach many people. A webhook event lists at most 1,000 of them, with `recipients_more` set when there are more; the rest are paged with `dc.watches.recipients(watch_id, seq, after=…)`. Every person listed has been checked against access when the batch was sent, so it names only those who may read the document.
+A watch that lists `access:read` or `access:write` as notify subjects may reach many people. A webhook event lists at most 1,000 of them, with `recipients_more` set when there are more; the rest are paged with `doc_chain.watches.recipients(watch_id, seq, after=…)`. Every person listed has been checked against access when the batch was sent, so it names only those who may read the document.

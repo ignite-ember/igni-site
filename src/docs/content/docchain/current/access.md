@@ -63,9 +63,11 @@ Who may set them: whoever defines the type (the project's creator, an organisati
 A person field may grant access with `'grants': 'read'` or `'grants': 'write'`. Whoever the field names on the document's current version reads it, or writes it too.
 
 ```python
+from igni_artifacts_client.models import FieldType
+
 FieldDefinitionInput(
     name='owner',
-    type='person',
+    type=FieldType.PERSON,
     grants='write',
 )
 ```
@@ -79,7 +81,7 @@ A project marks a relation type as carrying access with `'carries_access': 'read
 ```python
 from igni_artifacts_client.models import RelationType, RelationVocabulary
 
-await dc.graph.set_relation_types(project_id, RelationVocabulary(types={
+await doc_chain.graph.set_relation_types(project_id, RelationVocabulary(types={
     'part_of': RelationType(description='A unit inside another', carries_access='read'),
     'mitigates': RelationType(description='A control that mitigates a risk'),
 }))
@@ -114,7 +116,7 @@ One of an app's spaces is `space:<app id>/<their id>`, from the token igni signs
 Everyone with access to a document, and why:
 
 ```python
-for holder in (await dc.chain.who_has_access(slug)).people:
+for holder in (await doc_chain.chain.who_has_access(slug)).people:
     print(holder.name, holder.can, holder.why)     # can is 'read' or 'write'; why lists every reason
 ```
 
@@ -125,7 +127,7 @@ Anybody who may read the document may ask. It names people, apps, groups, roles 
 When access to a document changes through a rule, a field or a relation, the service records who gained or lost what, and the change that caused it, newest first:
 
 ```python
-for entry in (await dc.chain.access_log(slug)).entries:
+for entry in (await doc_chain.chain.access_log(slug)).entries:
     print(entry.at, entry.name, entry.change, entry.can, entry.cause, entry.by)   # change: 'gained' or 'lost'
 ```
 

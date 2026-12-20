@@ -7,16 +7,16 @@ A project is made by name, unique in the organisation. Nothing makes one silentl
 ```python
 from igni_artifacts_client.models import CreateProject
 
-project = await dc.create_project(CreateProject(name='Risk register'))
-found = await dc.find_projects(q='risk')
+project = await doc_chain.create_project(CreateProject(name='Risk register'))
+found = await doc_chain.find_projects(q='risk')
 ```
 
 A project defines what its documents may carry:
 
 - **Document types**: fields, states, transitions and access rules ([Document types](/docs/docchain/document-types)).
 - **Groups**: the project's lists of people and apps ([Groups](/docs/docchain/groups)).
-- **Details fields**: the metadata a note may carry, and their types, set with `dc.set_metadata_schema`.
-- **Relation types**: the relations its documents may have, and which carry access, set with `dc.graph.set_relation_types` ([Relations](/docs/docchain/relations)).
+- **Details fields**: the metadata a note may carry, and their types, set with `doc_chain.set_metadata_schema`.
+- **Relation types**: the relations its documents may have, and which carry access, set with `doc_chain.graph.set_relation_types` ([Relations](/docs/docchain/relations)).
 
 The project's creator and the organisation's admins set all four, in code or on DocChain's site, under Projects. Everybody in the organisation sees what a project defines; only its creator and the organisation's admins change it.
 
@@ -28,9 +28,9 @@ Each folder on a person's machine is bound to one project; a project can have ma
 - **Otherwise the first document action asks**: join an existing project, or make one.
 - **`/docchain project use <name>`** in igni switches a folder's project. New documents are written to the new one.
 
-`dc.bind_folder`, `dc.unbind_folder` and `dc.resolve_folder` do the same from code.
+`doc_chain.bind_folder`, `doc_chain.unbind_folder` and `doc_chain.resolve_folder` do the same from code.
 
-Inside a project, documents sit in folders of their own for people to browse (`dc.tree`, `dc.create_folder`, `dc.place_document`). Those are for finding things; access never comes from where a document sits.
+Inside a project, documents sit in folders of their own for people to browse (`doc_chain.tree`, `doc_chain.create_folder`, `doc_chain.place_document`). Those are for finding things; access never comes from where a document sits.
 
 ## Across projects
 

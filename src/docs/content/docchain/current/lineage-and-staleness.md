@@ -32,14 +32,14 @@ LIMIT 100
 
 Candidates and dismissals never go stale.
 
-`dc.chain.stale()` is your own queue, furthest behind first, scoped to documents you own. **Re-pinning is the only thing that clears it, and it is never automatic** — moving a pin forward because somebody edited the source would assert that a person had read the change when nobody had.
+`doc_chain.chain.stale()` is your own queue, furthest behind first, scoped to documents you own. **Re-pinning is the only thing that clears it, and it is never automatic** — moving a pin forward because somebody edited the source would assert that a person had read the change when nobody had.
 
 ## Retrieving lineage
 
-`dc.chain.lineage(slug)` answers both directions, plus outside citations:
+`doc_chain.chain.lineage(slug)` answers both directions, plus outside citations:
 
 ```python
-lineage = await dc.chain.lineage(slug)            # n=… for an earlier version
+lineage = await doc_chain.chain.lineage(slug)            # n=… for an earlier version
 for edge in lineage.sources:
     print(edge.source_title, edge.pinned_n, edge.source_head_n, edge.state, edge.is_stale)
 for edge in lineage.dependents:
@@ -51,17 +51,17 @@ Dependents are not scoped to the version you asked about: the question before ch
 
 ## Bringing a document up to date
 
-Because the edge keeps `pinned_n` and the source has a newer head, the change between them is exactly what the dependent has not taken in. The archivist is handed that change to redraft the dependent, rather than starting from scratch. Only a person confirms it is current: re-pinning the edge to the source's new version (`dc.chain.repin_source(edge, …)`) is what clears it from the queue, and nothing does it automatically.
+Because the edge keeps `pinned_n` and the source has a newer head, the change between them is exactly what the dependent has not taken in. The archivist is handed that change to redraft the dependent, rather than starting from scratch. Only a person confirms it is current: re-pinning the edge to the source's new version (`doc_chain.chain.repin_source(edge, …)`) is what clears it from the queue, and nothing does it automatically.
 
 ```python
-for row in (await dc.chain.stale()).rows:            # your documents standing on something that moved, furthest behind first
+for row in (await doc_chain.chain.stale()).rows:            # your documents standing on something that moved, furthest behind first
     ...
-tree = await dc.chain.staleness(slug)             # the out-of-date tree a document is in
+tree = await doc_chain.chain.staleness(slug)             # the out-of-date tree a document is in
 ```
 
 ## Passage citations
 
-Where a write quoted passages of a source, the quote is kept beside the passage's id, so the citation stays checkable after the source is rewritten. An edge's `cited_passages` counts them; `0` means nobody evidenced it. `dc.chain.passages` reads a version's passages, and `dc.chain.source_evidence` what an edge rests on.
+Where a write quoted passages of a source, the quote is kept beside the passage's id, so the citation stays checkable after the source is rewritten. An edge's `cited_passages` counts them; `0` means nobody evidenced it. `doc_chain.chain.passages` reads a version's passages, and `doc_chain.chain.source_evidence` what an edge rests on.
 
 ## External citations
 
