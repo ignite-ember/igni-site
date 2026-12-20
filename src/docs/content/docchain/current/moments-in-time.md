@@ -29,7 +29,13 @@ DueMoment(of='field:expires', days=0)     # the day it expires
 DueMoment(of='state', days=7)             # a week in its state
 ```
 
-The event is `due`, said once, when the moment comes **and** the document meets the watch's condition then. A watch with no condition tells of every document in its scope. A risk closed before its review date gives no `due` event, because it no longer meets `state is open`.
+`every_days` (1 to 365) brings the moment back that many days later, for as long as the document still meets the watch:
+
+```python
+DueMoment(of='field:due_date', days=1, every_days=7)   # a day after it was due, then every week until it is closed
+```
+
+The event is `due`, said when the moment comes **and** the document meets the watch's condition then, and again at each repeat while it still does. A watch with no condition tells of every document in its scope. A risk closed before its review date gives no `due` event, because it no longer meets `state is open`.
 
 ```python
 async for batch in dc.follow_watches(after=cursor):
@@ -42,7 +48,8 @@ async for batch in dc.follow_watches(after=cursor):
 
 - **On time, give or take half a minute.** DocChain keeps each document's next moment and looks for the ones that have come every 30 seconds. It does not wait for a daily run.
 - **A moved date moves the moment.** Changing the date, or moving the document to another state, sets its moment again.
-- **Not for the past.** A moment already past when the watch is made, or when the date is written, is not announced, as a document that already meets a watch when it is made is recorded, not announced.
+- **Not for the past.** A moment already past when the watch is made, or when the date is written, is not announced, as a document that already meets a watch when it is made is recorded, not announced. With `every_days`, it comes at its next repeat instead.
+- **No bursts.** A repeating moment that stops and starts again (the document stops meeting the watch, then meets it again) comes at its next repeat after now, never as the ones it missed.
 - **Only while it still meets the condition.** When a moment comes, DocChain asks once more whether the document meets the watch; one that no longer does gives no event.
 
 ## What it costs
