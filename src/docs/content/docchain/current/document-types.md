@@ -144,7 +144,7 @@ FieldDefinitionInput(name='days_open', type=FieldType.COMPUTED, expression='days
 | Choices | `value(field)`: the number the chosen choice stands for (its `value`), summed when several are chosen |
 | Tables | `sum`, `avg`, `min`, `max`, `count` of a number column: `sum(answers.score)` |
 
-- **A missing input makes it missing,** never zero; so does dividing by zero.
+- **A missing input makes it missing,** never zero; so does dividing by zero. An expression that can't be worked out for the values given (a date added to a number, say) refuses the version and says so, so a wrong expression is never mistaken for missing data.
 - **Nobody writes it.** Nothing but those, and the document's own fields, ever runs.
 - **What it reads stays:** a field it reads cannot be removed while it does.
 - **As written.** Each version keeps the value it was written with: what was shown is what is signed. A changed expression applies from each document's next version; `bulk_versions` writes them all at once when every document should follow it now.
@@ -250,4 +250,10 @@ for d in found.documents:
 ```
 
 A document you may not open is `unknown`, exactly as one that never existed.
+
+**For a request to be forgotten,** an organisation admin erases what is left of deleted documents; their ids then resolve as `unknown`:
+
+```python
+await doc_chain.erase_removed_documents(ResolveDocuments(ids=[deleted_id]))
+```
 
