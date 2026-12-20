@@ -32,72 +32,36 @@ LIMIT 100
 
 Candidates and dismissals never go stale.
 
-`GET /v1/docchain/stale` is your own queue, furthest behind first, scoped to documents you own. **Re-pinning is the only thing that clears it, and it is never automatic** — moving a pin forward because somebody edited the source would assert that a person had read the change when nobody had.
+`dc.chain.stale()` is your own queue, furthest behind first, scoped to documents you own. **Re-pinning is the only thing that clears it, and it is never automatic** — moving a pin forward because somebody edited the source would assert that a person had read the change when nobody had.
 
 ## Retrieving lineage
 
-`GET /v1/docchain/shared/{slug}/lineage` returns both directions plus external citations:
+`dc.chain.lineage(slug)` answers both directions, plus outside citations:
 
-```json
-{
-  "dependents": [
-    {
-      "doc_id": "d-234",
-      "slug": "9abc123def456789...",
-      "title": "Deployment plan",
-      "n": 5,
-      "state": "confirmed",
-      "pinned_n": 3,
-      "stale": true,
-      "visible": true
-    }
-  ],
-  "sources": [
-    {
-      "doc_id": "d-567",
-      "slug": "7xyz890uvw123...",
-      "title": "Network design",
-      "n": 7,
-      "state": "confirmed",
-      "pinned_n": 7,
-      "stale": false,
-      "visible": true,
-      "cited_passages": 2
-    }
-  ],
-  "citations": [
-    {
-      "url": "https://example.com/rfc/8080",
-      "kind": "external"
-    }
-  ],
-  "hidden": 1
-}
+```python
+lineage = await dc.chain.lineage(slug)            # n=… for an earlier version
+for edge in lineage.sources:
+    print(edge.source_title, edge.pinned_n, edge.source_head_n, edge.state, edge.is_stale)
+for edge in lineage.dependents:
+    print(edge.dependent_title, 'built on version', edge.pinned_n)
+print(lineage.hidden, 'more you cannot see')
 ```
 
 Dependents are not scoped to the version you asked about: the question before changing a document is "who do I break", and most dependents are pinned to an earlier version. Edges whose far end you cannot open are removed and counted in `hidden`, so the answer reads "built on 3 documents, 1 you cannot see" rather than quietly being shorter.
 
-## Reconciliation
+## Bringing a document up to date
 
-Because the edge kept `pinned_n` *and* the document has `head_n`, the service can diff the source from the pinned version to head and hand **that diff** to the person or agent to patch each stale dependent — rather than asking it to re-derive from scratch.
+Because the edge keeps `pinned_n` and the source has a newer head, the change between them is exactly what the dependent has not taken in. The archivist is handed that change to redraft the dependent, rather than starting from scratch. Only a person confirms it is current: re-pinning the edge to the source's new version (`dc.chain.repin_source(edge.id, …)`) is what clears it from the queue, and nothing does it automatically.
 
-The archivist's `docchain_revise` tool proposes the reconciliation: `'base_n': 2, 'sources': {'d-567': {'pinned_n': 7, 'replacement': '<diff from v5 to v7>'}}`
-
-Accepting it appends a new version and re-pins the edge to the new source head.
+```python
+for row in (await dc.chain.stale()).rows:            # your documents standing on something that moved, furthest behind first
+    ...
+tree = await dc.chain.staleness(slug)             # the out-of-date tree a document is in
+```
 
 ## Passage citations
 
-Where a write cited passages from a source, the quote is stored beside the chunk id:
-
-```json
-{
-  "cited_passages": [
-    {"passage": "… text of the passage …", "chunk_id": "c-123"}
-  ]
-}
-```
-
-The citation stays checkable after the source has been rewritten. `cited_passages: 0` on an edge means nobody evidenced it.
+Where a write quoted passages of a source, the quote is kept beside the passage's id, so the citation stays checkable after the source is rewritten. An edge's `cited_passages` counts them; `0` means nobody evidenced it. `dc.chain.passages` reads a version's passages, and `dc.chain.source_evidence` what an edge rests on.
 
 ## External citations
 

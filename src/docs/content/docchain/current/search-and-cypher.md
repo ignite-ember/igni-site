@@ -1,107 +1,107 @@
-**Search** finds documents by meaning. **Cypher** is a read-only query language for the graph. Both respect access: a person sees only the documents they may open.
+**Search** finds documents by meaning. **Cypher** asks the documents graph anything else: your own read-only queries, with your own parameters. Both only ever reach documents the caller may open.
 
 ## Search by meaning
 
-`dc.graph.search(q='rollback plan', project_id=project)` returns documents ranked by semantic similarity:
-
 ```python
 found = await dc.graph.search(q='rollback plan', project_id=project)
-# [SearchHit(doc_id='d-123', slug='9abc...', title='Rollback plan', n=5, ...)]
+for hit in found.hits:
+    print(hit.title, hit.slug)
+
+near = await dc.graph.similar(slug)     # the documents closest in meaning to one
 ```
 
-Search is optional. With no embedder or Neo4j configured, the endpoint answers `available: false`.
+Search needs the organisation's graph and an embedder. Without them, documents still publish, open and sync, and search answers `available: false`, so a client can say "search is not set up here" rather than "nothing found".
 
-**Search respects access.** It works out which documents you may open *before* ranking anything. A vector index cannot answer an access question, so it is never asked to. The result is always a subset of what you may read.
+**Access first, then ranking.** Search works out which documents the caller may open before it ranks anything. A vector index cannot answer an access question, so it is never asked one: a result is always a document you may read.
 
-**Search hits the head version only.** Old versions stay addressable by `(doc_id, n)` but never surface in search — otherwise the agent retrieves superseded text.
+**Head versions only.** Old versions stay readable by number, but never surface in search, so nobody is handed superseded text.
 
-The archivist uses search to find sources for a new document. The retrieval captures the exact versions returned, recording them as candidate edges.
+`meta=key:value` filters search and project listings by a document's metadata.
 
-## Cypher: the graph query language
-
-`dc.graph.cypher(GraphCypherQuery(...))` runs read-only Cypher on the project's graph:
+## Cypher
 
 ```python
 from igni_artifacts_client.models import GraphCypherQuery
 
-query = GraphCypherQuery(
-    cypher="""
-    MATCH (d:Document {kind: $kind})
-    WHERE d.state IN ['open', 'in_progress']
-    RETURN d.doc_id AS id, d.name AS name, d.state
-    ORDER BY d.created_at DESC
-    LIMIT 100
-    """,
-    parameters={'kind': 'task'},
-)
-result = await dc.graph.cypher(query)
-# CypherAnswer(columns=['id', 'name', 'state'], rows=[['d-123', 'Fix bug', 'open'], ...])
+answer = await dc.graph.cypher(GraphCypherQuery(
+    cypher=(
+        "MATCH (r:Risk) WHERE r.f_impact >= $least AND r.state = 'open' "
+        'RETURN r.slug AS slug, r.name AS name, r.f_impact AS impact ORDER BY impact DESC'
+    ),
+    parameters={'least': 4},
+    project_id=register,          # leave it out to read every project you may see
+))
+for row in answer.rows:
+    print(row['slug'], row['name'], row['impact'])
 ```
 
-Name a project to read one, or leave it out to read every project you may see.
+| | |
+|---|---|
+| **Parameters** | JSON values: strings, numbers, booleans, null, lists and objects. Names are letters, digits and `_`; names beginning `__igni` are the service's own and refused. At most 1 MB in all |
+| **Rows** | Up to `max_rows`: 1,000 by default, 10,000 at most, with whole values. `truncated` says more matched |
+| **Time** | 30 seconds at most |
+| **By meaning** | `semantic_query` binds its text as `$semantic_query` and its embedding as `$query_vector`, for `vector.similarity.cosine(c.embedding, $query_vector)` |
+| **Refused** | Writes, procedure calls (`CALL`), `LOAD CSV`, more than one statement, and a parameter the query uses but you did not pass. Each is `Invalid`, with the reason |
 
-### Graph schema
+**Filtered to what you may open.** The service rewrites the query before it runs, so every node it can reach is a document the caller may open. A lineage path through a document you cannot open stops there. Your query reads as you wrote it; only its reach is narrowed.
 
-The graph has:
+### A dashboard's queries, together
 
-- **`:Document`** nodes with properties: `doc_id`, `name`, `title`, `kind`, `state`, `created_at`, `created_by`, `head`, `type_id` (if typed).
-- **`:<TypeName>`** labels for each document type (e.g., `:Risk`, `:Contract`).
-- **`f_<field>`** properties for each filterable field (e.g., `f_impact`, `f_value`).
-- **`:Version`** nodes with properties: `doc_id`, `n`, `content_hash`, `created_at`.
-- **`:HAS_VERSION`** edges from documents to versions.
-- **`:Row`** nodes for table rows, with typed properties from the table's columns.
-- **Relation edges** for each relation type (e.g., `:REQUIRES`, `:PART_OF`).
-- **`:MEMBER_OF`** edges from people to groups.
-- **`:Group`** nodes for project groups.
+`dc.graph.cypher_many` runs up to 20 queries as one: what the caller may see is worked out once and every query is answered from it, so ten widgets cost one pass over everything, not ten. Each answer is what `cypher` gives for that query alone; one refused says why in its own `error`, and the others still run.
 
-A `:Document` node with `type_id` has the `:Document` label plus a label for its type.
+```python
+from igni_artifacts_client.models import BatchedQuery, GraphCypherBatch
 
-### Rewritten queries
-
-The service rewrites your query so that every node it can touch is a document you may open:
-
-```cypher
-// You write this
-MATCH (d:Document) RETURN d.name
-
-// The service runs this (conceptually)
-MATCH (d:Document)
-WHERE d IN $your_readable_documents
-RETURN d.name
+answers = await dc.graph.cypher_many(GraphCypherBatch(project_id=register, queries=[
+    BatchedQuery(cypher='MATCH (r:Risk) RETURN r.state AS state, count(*) AS n'),
+    BatchedQuery(cypher='MATCH (r:Risk) WHERE r.f_impact >= $least RETURN r.name AS name', parameters={'least': 4}),
+]))
 ```
 
-A lineage path through a document you cannot open stops there. The rewrite is transparent — your Cypher looks the same, but its reach is scoped.
+In a batch, name every column (`RETURN a.name AS name`), and drop repeats with `DISTINCT` rather than a `UNION` (`UNION ALL` is fine).
 
-### Limits and what is refused
+### Busy
 
-- **Rows:** returns at most 200 rows.
-- **Time:** runs for at most 10 seconds.
-- **Statements:** a single statement only; `UNION`, `WITH`, multi-statement queries are refused.
-- **Procedure calls:** refused (no `CALL`).
-- **Writes:** refused (no `CREATE`, `SET`, `DELETE`, `MERGE`).
-- **`LOAD CSV`:** refused.
-- **`__igni` parameters:** `__igni.*` parameters are refused (they are reserved).
+Queries over everything a caller may see are bounded per graph server. A busy one is answered `429` with `Retry-After`; the client waits as told and asks again a few times, then raises `Busy`, whose `retry_after` says how long to wait.
 
-An over-limit query returns `Busy` (HTTP 429) for time and `Invalid` (HTTP 400) for syntax or feature refusals.
+## The graph a query may name
 
-### For the archivist
+These names are a contract: they stay, and renaming or removing one is a breaking change announced in the release notes. Anything not listed is DocChain's own and may change; don't depend on it.
 
-The archivist's Cypher runs in the same session. `docchain_cypher` and `docchain_ask` tools send a query to `POST /v1/docchain/cypher`. The model's limits are stricter:
+### Nodes
 
-- **Time:** at most 10 seconds.
-- **Rows:** at most 200 rows.
+| Label | What it is | Properties |
+|---|---|---|
+| `:Document` | One document | `doc_id`, `slug`, `name`, `kind`, `author`, `head_n` (its newest version), `created_at`, `updated_at`, `state` (a typed document's state, by name), `visibility` |
+| `:<Type>` | Also on a document of that type: the type's name in CamelCase (`risk_score` → `:RiskScore`) | `f_<field>`: each field's value |
+| `:Version` | One version of a document | `version_id` (`<doc_id>::<n>`), `doc_id`, `n`, `head` (true on the newest), `content`, `content_hash`, `author`, `created_at` |
+| `:Chunk` | A passage of a head version | `chunk_id`, `doc_id`, `version_n`, `ordinal`, `text`, `line_from`, `line_to` |
+| `:Source` | An outside page or file a version cites | `url`, `title`, `kind` |
+| `:Meta` | A metadata pair | `key`, `value` |
+| `:Row` | A row of a typed document's table field | `doc_id`, `field`, `i` (its place), `c_<column>`: each cell |
 
-These are the same limits as the SDK; the model never exceeds them.
+**Field values** (`f_<field>`, `c_<column>`): a number is a float, with its exact decimal also as `f_<field>_exact` (text); a date is a date, or a datetime when the field has a time; a choice is its value, or a list when the field allows several; a person is the person's id; a reference is `<system>:<id>`; a link is its URL, with `f_<field>_sha256` and `f_<field>_expires` when given. A field left empty has no property.
 
-### Eventual consistency in Cypher
+### Relationships
 
-If you created a document with `X-DocChain-Consistency: eventual`, the graph write happens later. A Cypher query in that session waits for its own writes before running, so a read always sees its own inserts. Other sessions see the results only after the graph write completes.
+| Type | From → to | Properties |
+|---|---|---|
+| `HAS_VERSION` | `:Document` → `:Version` | |
+| `HAS_CHUNK` | `:Version` → `:Chunk` | |
+| `CITES` | `:Version` → `:Source` | |
+| `DERIVED_FROM` | `:Version` → `:Version` (built on, pinned), and `:Chunk` → `:Chunk` (drew on) | `state`, `pinned_n` (versions) |
+| `RELATES` | `:Document` → `:Document` | `type` (the relation type's name), `state` (`confirmed` counts), `weight`, `target_n` |
+| `HAS_META` | `:Document` → `:Meta` | |
+| `HAS_ROW` | `:Document` → `:Row` | |
 
-## The service contract
+People, groups, types, projects and the facts access is decided from are not part of it: a query never reaches them, and they may change without notice. Neither are properties beginning `__igni`, nor embeddings.
 
-Every `GET` and `POST` on the graph is read-only:
+## Queries that last
 
-- `GET /docchain/cypher` and `POST /docchain/cypher`: run a query.
-- `GET /docchain/search`: search by meaning.
+- Pass values as parameters (`$risk`), never by building the text: the query is then one plan the database reuses.
+- Name every column.
+- A query with no document to start from costs everything its caller may see. Ask a dashboard's queries together.
 
-Writes happen through the documents API, never directly on the graph.
+## The archivist's Cypher
+
+The agent in igni has its own Cypher tool, through the same rewrite, with tighter limits made for a model: 200 rows, cells cut to 600 characters, 10 seconds. See [The archivist](/docs/docchain/the-archivist).

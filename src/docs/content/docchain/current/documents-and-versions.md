@@ -9,7 +9,7 @@ Publishing the draft is a separate, deliberate act. That is why writing the draf
 Editing does not create new versions silently. The archivist and the SDK each make an explicit choice to publish:
 
 - **The agent** (`docchain_edit_draft` and `docchain_publish_draft`): write the draft first, then ask permission to publish it.
-- **The SDK** (`chain.start` and `chain.append`): two distinct methods, each awaited separately.
+- **The SDK**: `dc.chain.save_draft` writes the draft and `dc.chain.publish_draft` publishes it; `dc.chain.start` publishes a new document's first version and `dc.chain.append` its next one directly.
 - **A person** in igni app's DocChain page: edit the draft, then publish when ready.
 
 ## Versions as a hash chain
@@ -78,13 +78,14 @@ A **public** document's link is the service's own reader, `https://docchain.exam
 
 ## Visibility and who may read
 
-Visibility is one of four values, fixed server-side:
+Visibility is one of five values, fixed server-side:
 
 | Visibility | Who may open it | Needs a session |
 |---|---|---|
 | `private` (default) | the owner, plus anyone named in `audience` | yes |
 | `users` | the owner and the named `audience` — a non-empty audience is required, else 400 | yes |
 | `domain` | anyone whose account email shares the author's domain | yes |
+| `organisation` | everyone in the organisation, people and apps (not an app's end users) | yes |
 | `public` | anyone with the link | no |
 
 Three things about this are easy to get wrong:

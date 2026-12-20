@@ -1,93 +1,33 @@
-The **archivist** is an agent that ships with the DocChain extension. It has exclusive access to 19 tools that let it write, read, search and manage documents. It is told to publish a draft only when someone asked it to: writing the draft and publishing it are two acts on purpose.
+The **archivist** is the agent the DocChain extension adds to igni. It alone holds DocChain's tools: when the main agent has something to look up in the project's documents or to write down, it hands the work to the archivist. Reading and writing sit with one agent because a write declares what it was built on, and the archivist cites what the archivist read.
 
-## The archivist's tools
+## Its tools
 
-| Tool | Does |
+| Reads | Writes |
 |---|---|
-| `docchain_search` | Search for documents by meaning: `q='rollback plan'`. Returns the top 10 hits. |
-| `docchain_read` | Read a document or a specific version: `slug, version=5`. Returns the content, metadata, and lineage. |
-| `docchain_create` | Create a new document: `title, kind, content`. Returns the document id. |
-| `docchain_edit_draft` | Edit the draft of a document: `slug, content, metadata, relations, citations`. Replaces the draft. |
-| `docchain_publish_draft` | Publish the draft as a version: `slug, base_n`. Returns version number. |
-| `docchain_revise` | Reconcile a stale document: `slug, sources={...}`. Suggests the diff to bring it up to date. |
-| `docchain_lineage` | Get the lineage of a document: `slug`. Returns sources and dependents, with staleness. |
-| `docchain_cypher` | Query the graph: `cypher='MATCH (d:Document) RETURN d.name'`. Returns rows. Time limit 10s, 200 rows. |
-| `docchain_comment` | Comment on a document: `slug, version, text, quoted`. Returns comment id. |
-| `docchain_comment_reply` | Reply to a comment: `comment_id, text`. |
-| `docchain_approve` | Approve a version: `slug, reason, basis={...}`. |
-| `docchain_reject` | Reject: `comment_id, reason`. Marks a comment as rejected. |
-| `docchain_transition` | Move a document between states: `slug, to, reason`. |
-| `docchain_halt` | Halt a document: `slug, reason, tag`. Blocks transitions and approvals. |
-| `docchain_release` | Release a halted document. |
-| `docchain_relate` | Create a relation: `from_slug, to_slug, type, pinned_versions`. |
-| `docchain_access` | Share a document: `slug, visibility, audience, writers`. Returns the shared URL. |
-| `docchain_export` | Export to HTML: `slug, version`. Returns the self-contained page. |
-| `docchain_ask` | Ask a question using the graph: `q='how many risks are open'`. Builds a Cypher query and runs it. |
+| `docchain_search`: find passages by meaning | `docchain_create`: a new document, with the sources it was built on |
+| `docchain_read`: a document, or one version | `docchain_revise`: the next version of a document |
+| `docchain_list`, `docchain_versions` | `docchain_edit_draft`: write the document's draft |
+| `docchain_lineage`: what a document was built on, confirmed and not | `docchain_publish_draft`: publish the draft as the next version |
+| `docchain_ask`: a question in plain English, answered with a query written for it | `docchain_move`: move a typed document to another state |
+| `docchain_cypher`: a read-only query it wrote itself | `docchain_confirm_source`, `docchain_dismiss_source`: judge a captured source |
+| `docchain_pending_sources`: what it read that a write could cite | `docchain_reconcile`, `docchain_repin`: bring a stale document up to date, or say the change does not affect it |
+| `docchain_stale`, `docchain_status` | `docchain_delete`: after showing what would go, and only once the person confirms |
 
-## How it works
+## How it behaves
 
-The extension replaces four sections of igni's main prompt:
+- **A write cites its sources.** `docchain_create` and `docchain_revise` require `sources`: the archivist first asks `docchain_pending_sources` what it read, and declares what the new text rests on. Those become the document's lineage.
+- **Drafting and publishing are two acts.** It answers a comment, or works on a change, in the draft. It publishes only when the person asks: the second act is a decision about what everybody reads.
+- **A stale document is reconciled, not rewritten.** For a document whose source moved on, `docchain_reconcile` shows it what changed between the pinned version and the source's head. If the change matters, it reconciles with new text; if not, `docchain_repin` moves the pin forward. Neither happens unless it has looked.
+- **Revise rather than re-create.** A new version keeps the document's history, links and readers.
 
-1. **Project knowledge:** what documents are in this project.
-2. **Durable knowledge:** documents the person or team has written and filed.
-3. **Reading:** when you need to understand something, the archivist may search and read documents.
-4. **This project's documents:** the archivist has the tools to find and write them.
+## Its Cypher
 
-The main agent sees that work is handed to the archivist. When the main agent needs to understand project context, it calls `docchain_search` and `docchain_read`. When it has a decision to record, it calls `docchain_create` and `docchain_publish_draft`.
+`docchain_cypher` and `docchain_ask` run in the service, not on the person's machine, through the same rewrite as the SDK's Cypher: every node a query can touch is a document the person may open, in the folder's project, and writes, procedure calls and several statements are refused. The limits are made for a model's context: at most 200 rows, each cell cut to 600 characters, and 10 seconds. Code that needs more uses the [SDK's Cypher](/docs/docchain/search-and-cypher), with up to 10,000 whole rows.
 
-## Cypher limits for the model
+## In igni's prompt
 
-The archivist's Cypher runs in a read-only session:
-
-- **Time:** at most 10 seconds.
-- **Rows:** at most 200 rows returned.
-- **Statements:** a single statement only.
-- **Procedure calls:** refused (no `CALL`).
-- **Writes:** refused (no `CREATE`, `SET`, `DELETE`).
-
-These limits prevent runaway queries and protect the service. If a query exceeds them, it returns `Busy` (HTTP 429) and the tool handles the error.
-
-## Writing and publishing
-
-The archivist has two separate tools for writing: `docchain_edit_draft` and `docchain_publish_draft`. This separation is intentional:
-
-- `docchain_edit_draft`: write or update the draft.
-- `docchain_publish_draft`: publish the draft as a version, with an explicit intent and basis.
-
-The archivist is instructed to draft first, then ask the person for permission to publish. This keeps the person in control of what gets recorded as shared work.
-
-## Citing sources
-
-When the archivist writes a new document, it may cite passages from documents it read:
-
-```python
-citations=[
-    CitedSource(
-        doc_id='d-567',
-        passages=[
-            CitedPassage(passage='The key insight is...', chunk_id='c-123'),
-        ],
-    ),
-]
-```
-
-These citations create `confirmed` lineage edges automatically.
+The extension replaces four sections of igni's main prompt (what the main agent is told about project knowledge, durable knowledge, reading, and the project's documents) so the main agent knows to hand that work to the archivist.
 
 ## Switching it off
 
-DocChain reaches a group only when an org admin switches its extension on for that group. Switched off, the archivist and its tools are gone, and igni's own prompt tells the agent there is nowhere to file project knowledge this session: it says so plainly rather than promising to record something.
-
-See [Administering your organisation](/docs/server/administering-your-organisation).
-
-## Errors
-
-The archivist's tools follow the same error handling as the SDK:
-
-- **`NotSignedIn`:** token is missing or invalid.
-- **`NotAllowed`:** you do not have permission for this.
-- **`Conflict`:** the document changed; check missing versions.
-- **`Invalid`:** input validation failed.
-- **`ServiceUnavailable`:** the service is temporarily down.
-- **`Busy`:** a query hit the time or row limit.
-
-The tools answer with an error message the main agent can read and potentially retry or explain to the person.
+DocChain reaches a group only when an organisation admin switches its extension on for that group. Switched off, the archivist and its tools are gone, and igni's own prompt tells the agent there is nowhere to file project knowledge this session: it says so plainly rather than promising to record something, and it does not file a codebase convention into the person's own memory instead. See [Administering your organisation](/docs/server/administering-your-organisation).

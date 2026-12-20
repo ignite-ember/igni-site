@@ -1,98 +1,79 @@
-**Relations** are typed, named connections between documents within a project. A relation links two documents and can be pinned to specific versions. Relations are defined per project and can carry access or other semantics.
+A **relation** links one document to another with a type and an optional weight: a gateway `depends_on` the auth service, a control `mitigates` a risk, a team is `part_of` a department. Relations are declared with a version, are part of its hash, and follow the access rules every read follows.
 
-## Relation types
+## Declaring relations
 
-Each project defines its own relation types. A relation type has:
-
-- `name`: the identifier (e.g., `requires`, `mitigates`, `part_of`).
-- `label`: human-readable name (e.g., "Requires").
-- `carries_access`: optionally `read` or `write`, making the relation carry access from one document to another (see [Access](/docs/docchain/access)).
-- `reverse_name`: (optional) the name of the reverse direction (e.g., `required_by`).
+A version declares its relations in the same append as its content:
 
 ```python
-{
-    'name': 'part_of',
-    'label': 'Part of',
-    'carries_access': 'read',
-    'reverse_name': 'contains',
-}
+from igni_artifacts_client.models import AppendVersion, RelationDeclaration
+
+await dc.chain.append(gateway_slug, AppendVersion(
+    content=text,
+    base_n=3,
+    relations=[
+        RelationDeclaration(type='depends_on', target=auth_slug, weight=5, rationale='Calls it on every request'),
+        RelationDeclaration(type='depends_on', target=billing_slug, weight=2),
+    ],
+))
 ```
 
-## Creating relations
+- **Pinned to a version.** Each relation points at one version of a document the writer may open: `target_n`, or the target's head when left out. The target version's hash goes into the declaring version's hash.
+- **Carried over.** A version that declares no relations keeps its predecessor's.
+- **Weight.** Optional, and whatever a traversal should sum: a cost, a distance. Zero or more, up to 1,000,000,000, kept to six decimals. Never negative, because a cheapest route assumes no step makes it cheaper; keep a strength as a cost (1 − strength, say), or in metadata.
+- **Out of date.** A relation is `stale` when its target has a version newer than the one it was declared against.
 
-A document can relate to another using an SDK call or through the app. The relation records:
+## A project's relation types
 
-```json
-{
-  "id": "r-123",
-  "from_doc_id": "d-234",
-  "to_doc_id": "d-567",
-  "type": "requires",
-  "pinned_from_n": 3,
-  "pinned_to_n": 5,
-  "state": "confirmed",
-  "created_by": "alice@acme.test",
-  "created_at": "2026-12-20T10:00:00Z"
-}
+A project may declare the types its documents may use, each with a description, and whether it carries access. With none declared, any type is allowed.
+
+```python
+from igni_artifacts_client.models import RelationType, RelationVocabulary
+
+await dc.graph.set_relation_types(project_id, RelationVocabulary(types={
+    'depends_on': RelationType(description='Needs the other to work'),
+    'part_of': RelationType(description='A unit inside another', carries_access='read'),
+}))
 ```
 
-- `pinned_from_n` and `pinned_to_n`: the versions each document was at when the relation was created.
-- `state`: `candidate` (inferred from reads), `confirmed` (explicitly created), or `dismissed`.
+Only the project's creator or an organisation admin sets them, in code or on DocChain's site.
 
-Relations are stored only within a project. Cross-project references are `reference` fields or external links, not relations.
+**Carrying access.** A type with `carries_access` gives a document related by it the readers (`read`), or the readers and writers (`write`), of the document it points to, however long the chain of such relations, cycles included. Only confirmed relations of current versions carry, and only the people, apps, end users and groups named, never how widely a document is shared. See [Access](/docs/docchain/access#relations-that-carry-access).
 
-## State and confirmation
+## Proposed relations
 
-Relations have states like lineage edges:
+A relation declared with `proposed=True`, by a model say, waits as a candidate. Whoever may write its document confirms or dismisses it with a reason; the judgement is recorded beside the version, outside its hash.
 
-- **Candidate:** inferred from the agent's read of a document.
-- **Confirmed:** explicitly created by a person or through the API.
-- **Dismissed:** a candidate that was reviewed and rejected.
+```python
+from igni_artifacts_client.models import RelationDecision
 
-Only confirmed relations carry access or are visible in queries.
+await dc.graph.decide_relation(relation_id, RelationDecision(state='confirmed', reason='Checked the call graph'))
+```
 
-## Querying relations
+## Reading relations
 
-Relations appear in the graph as edges:
+| Call | Answers |
+|---|---|
+| `dc.graph.relations(slug, direction='out', depth=1, type=[…], include_candidates=False)` | A document's relations, `out`, `in` or `both`, up to 6 deep |
+| `dc.graph.path(from_=slug_a, to=slug_b)` | The chain with the fewest relations between two documents |
+| `dc.graph.project_relations(project_id)`, `dc.graph.project_links(project_id)` | A project's relations, for drawing them |
+| `dc.graph.cypher` | Anything else, such as a route weighed by `weight` |
+
+Both ends of every relation stay within what the reader may open: a relation into a document they can't open isn't shown to them.
+
+## Routes in Cypher
+
+The graph holds each document's current relations as `(:Document)-[:RELATES {type, weight, state, target_n}]->(:Document)`. Dismissed relations are left out, and `state` tells confirmed from proposed. The cheapest route is a traversal:
 
 ```cypher
-MATCH (d1:Document {doc_id: '<id>'})-[r:REQUIRES]-(d2:Document)
-RETURN d2.name, d2.state
+MATCH p = (s:Document {slug: $from})-[:RELATES*1..6]->(t:Document {slug: $to})
+WHERE all(r IN relationships(p) WHERE r.state = 'confirmed')
+RETURN [n IN nodes(p) | n.name] AS route,
+       reduce(cost = 0.0, r IN relationships(p) | cost + r.weight) AS cost
+ORDER BY cost LIMIT 1
 ```
 
-The relation type becomes the edge label (`:REQUIRES`, `:PART_OF`, etc.). Relation names are restricted to safe identifiers so they can be used in Cypher.
+Every node on a variable-length path is filtered to what the caller may open, so a route never passes through a document they can't; when the cheapest route goes through one, they get the cheapest route they may see.
 
-## Bidirectional traversal
+## Metadata
 
-A relation can be traversed in both directions. If a type has a `reverse_name`, the reverse is explicitly named. Otherwise, Cypher traverses with `(doc1)-[r:TYPE]-(doc2)` for either direction, or `(doc1)-[r:TYPE]->(doc2)` for a specific direction.
-
-## Access through relations
-
-When a relation type carries access, a document related by that type to another gets the access of the target document. This propagates through chains:
-
-```
-Document A (readers: legal team)
-  ↓ [requires, carries_access: read]
-Document B (readers: none, but inherits from A)
-  ↓ [requires, carries_access: read]
-Document C (readers: none, but inherits from A and B)
-```
-
-Document B and C both gain the legal team as readers, through the chain of relations.
-
-Only confirmed relations carry access. Changes to the target document's access recompute the carrier's carried access at once.
-
-## In search and Cypher
-
-Relations are part of the graph and queryable through the SDK's `graph.cypher` and `graph.search`. The search text does not examine relation types, only document content; to find documents related to something, use Cypher:
-
-```python
-query = GraphCypherQuery(
-    cypher="""
-    MATCH (q:Question {slug: $slug})-[:ANSWERED_BY]-(r:Response)
-    RETURN r.doc_id, r.slug, r.title, r.state
-    """,
-    parameters={'slug': found.hits[0].slug},
-)
-responses = await dc.graph.cypher(query)
-```
+Beside relations, a version carries **metadata**: a note's details, such as a team or a due date. A project may declare its keys and each key's type (text, number, date as `YYYY-MM-DD`, boolean, or a list of text) with `dc.set_metadata_schema`; with none declared, any key is allowed. A version that leaves metadata out keeps the document's current metadata. Listings and search filter with `meta=key:value`; in the graph each value is `(:Document)-[:HAS_META]->(:Meta {key, value})`. A typed document carries its [type's fields](/docs/docchain/document-types) instead.

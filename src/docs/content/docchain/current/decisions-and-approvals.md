@@ -1,177 +1,114 @@
-**Decisions** are approvals, rejections, comments and state transitions, kept in a hash-chained ledger. A document or a state transition can require approval before it takes effect.
+A document can embody a decision: a budget, a pricing change, a regulated sign-off. DocChain records who decided that a version holds, on exactly that version, in a ledger nobody can quietly rewrite. A document can require others to be approved before it is ready, and when a decision is withdrawn, agents working on what was built on it stop.
 
-## The decision ledger
+```mermaid
+flowchart LR
+  B[budget 2027<br/>approved by CFO] -->|requires| H[hiring plan<br/>pending: CEO]
+  R[region choice<br/>approved by app: compliance-bot] -->|requires| H
+  H -->|requires| L[launch plan<br/>blocked: hiring plan]
+```
 
-Every document has a decision ledger recording:
+## Which documents need approval
 
-- **Approvals:** who approved the head version, with reasons and basis.
-- **Rejections:** a comment marked rejected, with the reason.
-- **Transitions:** state changes, with who, when and why.
-
-Each entry is hash-chained like versions, so an auditor can verify the whole record.
-
-An entry carries:
-
-- `kind`: `approval`, `rejection`, or `transition`.
-- `who`: the person or app that made it.
-- `when`: the timestamp.
-- `reason`: why (optional for transitions, required for rejections).
-- `basis`: what it was based on (see below).
-- `hash`: SHA256, chained from the previous entry.
-
-## Approval policies
-
-A document or a state transition can require approval. The policy names who must approve and how many:
+Approval belongs to the document. Whoever creates it says how it must be approved: in the igni app ("It needs approval") or in code. Its writers can change that later. Most documents never need one: a document with no policy is `not required`, and counts as approved wherever something requires it.
 
 ```python
 from igni_artifacts_client.models import ApprovalPolicy, Approver, AtLeast
 
-approval = ApprovalPolicy(
+await dc.chain.set_approval_policy(slug, ApprovalPolicy(
     approvers=[
-        Approver(kind='person', id='alice@acme.test'),
-        Approver(kind='person', id='bob@acme.test'),
-        Approver(kind='group', id='legal'),
+        Approver(kind='person', id=cfo_user_id),
+        Approver(kind='app', id='compliance-bot'),
+        Approver(kind='group', id=board.id),
     ],
-    rule='any',  # any one approver is enough
-)
+    rule=AtLeast(at_least=2),          # or 'any' (the default), or 'all'
+    valid_for_days=365,
+))
 ```
 
-**`approvers`** names people, apps (`app:<id>`), apps' end users (`space:<app id>/<their id>`), or groups (`group:<id>`).
+| | |
+|---|---|
+| `approvers` | People (by user id), apps (by app id), an app's end users (`<app id>/<their id>`) and project groups |
+| `rule` | `any`, `all`, or `AtLeast(at_least=n)`. The same rule governs approving a version and withdrawing that approval |
+| `reasons` | For approving, rejecting and withdrawing: `optional` or `required`. By default only a rejection and a withdrawal need one |
+| `valid_for_days` | An approval under this policy expires after that many days |
 
-**`rule`** is one of:
+- **The writer never approves their own version.** A person cannot approve a version they wrote, and an app cannot approve one written under its own identity. There is no setting for this.
+- **Absence is not consent.** A listed approver who never decides counts for nothing.
+- **A policy change is a decision too,** kept in the ledger with who made it. Adding a policy makes the head `pending`; removing one makes the document `not required`. `dc.chain.clear_approval_policy(slug)` removes it.
 
-- `'any'`: at least one approver must approve.
-- `'all'`: all named approvers must approve.
-- `AtLeast(at_least=2)`: at least 2 (or any number) must approve.
-
-**`valid_for_days`** (optional): approval expires after this many days of inactivity. The approvers are recorded in the ledger with the groups they belonged to at the time, so group membership changes later do not undo a past approval.
-
-## Approving a version
-
-A version can be published only after approval:
+## Deciding
 
 ```python
-await dc.chain.approve(
-    slug,
-    Decide(
-        approve=True,
-        reason='Reviewed and correct',
-        basis=Basis(
-            looked_at=['d-567'],  # I read these documents
-            talked_to=['charlie@acme.test'],  # I consulted these people
-            checked='We tested it in staging',
-        ),
-    ),
-)
+from igni_artifacts_client.models import DecisionReason
+
+await dc.chain.approve(slug, n, DecisionReason(reason='Numbers checked against the ledger'))
+await dc.chain.reject(slug, n, DecisionReason(reason='Q3 is missing'))
+await dc.chain.withdraw(slug, n, DecisionReason(reason='The vendor changed terms'))
 ```
 
-**`basis`** records what the approver considered:
+A version's state follows from its decisions:
 
-- `looked_at`: documents they read.
-- `talked_to`: people they consulted.
-- `checked`: what they verified (free text).
+```mermaid
+stateDiagram-v2
+  [*] --> pending: version written, policy applies
+  [*] --> not_required: no policy
+  pending --> approved: approvals meet the rule
+  pending --> rejected: any approver rejects
+  approved --> withdrawn: withdrawals meet the rule
+  approved --> expired: valid_until passes
+  withdrawn --> approved: approvals meet the rule again
+  expired --> approved: approvals meet the rule again
+  rejected --> [*]: final for this version
+```
 
-A rejection uses `approve=False` and a reason.
+- **A veto.** Before a version is approved, one rejection by any listed approver rejects it, whatever the rule. A rejection is final for that version; the way forward is a new version.
+- **Changing a decision follows the same rule.** Under `all` with two approvers, both must withdraw; under `any`, one is enough. One approver changing their mind does not undo what the rule decided.
+- **A new version starts again.** It is `pending` and needs its own approvals; the old version's approval stays on record and does not carry over.
+- **Expiry** blocks like `pending` but stops nobody, because nobody rejected anything. Approving the same version again renews it.
 
-Approval is **idempotent**: approving twice from the same person is a no-op. Changing an approval requires a new decision (a rejection, then a new approval).
+## The ledger
 
-## State transitions with approval
+Each decision is an entry in the document's own decision ledger, a second hash chain beside its versions. An entry records its kind (`policy`, `approve`, `reject`, `withdraw`), the exact version and its chain hash, who decided, the reason, and its **basis**: the documents it rested on (every `requires` target and declared source), each with its version, chain hash and state as the decider saw them. So "what did the CFO see when approving" is a read, not a reconstruction.
 
-A type can require approval before a state transition:
+- **Tamper-evident.** Deleting, altering or moving a decision breaks verification; `dc.chain.verify` checks the ledger with the versions.
+- **Never rewritten.** A withdrawal is a new entry; the approval it withdraws stays. The database refuses updates and deletes to the ledger.
+- **A decision is not in the version's hash.** The version was fixed before anyone decided on it.
 
 ```python
-{
-    'name': 'draft',
-    'transitions': [
-        {'from': 'draft', 'to': 'reviewed', 'by': ['writers']},
-        {'from': 'reviewed', 'to': 'approved', 'requires_approval': True},
-    ],
-}
+history = await dc.chain.decisions(slug)     # the policy, each version's state, and every entry with its basis
 ```
 
-The document must be approved (by its own approval policy) before the transition is allowed.
+## Requires: a gate
 
-## "Stop on red"
+`requires` is a built-in relation type, declared like any [relation](/docs/docchain/relations) and pinned to a version. A document's **readiness** follows from it:
 
-A document can be **halted** to block state transitions and approvals:
+| Readiness | When | Agents may write |
+|---|---|---|
+| `ready` | Its head is approved or not required, and everything it requires is ready, at the pinned versions | Yes |
+| `pending` | Its own decision is outstanding | Yes |
+| `blocked` | Something it requires is pending, expired or blocked, however far up | Yes |
+| `stale` | An input it pins has a newer version | Yes |
+| `halted` | A version it pins, anywhere upstream, is rejected or withdrawn | **No** |
+| `rejected` | Its head was rejected | **No**, except a new version written by a person |
 
-```python
-await dc.chain.halt(slug, 'Investigation in progress', 'investigation')
-```
+Only a confirmed `requires` gates; one proposed by a model waits as a candidate. A `requires` that would close a loop is refused.
 
-This records a reason and a tag. The document:
+## Stop on red
 
-- cannot be transitioned to a different state;
-- cannot receive new approvals;
-- can still be read and commented on.
+When a version is rejected or its approval withdrawn, everything built on it is `halted`, and agents working on that branch stop at their next write: the service refuses an agent's new versions, drafts, repins and relations on a halted document, naming the red decision and the path to it. Nothing depends on an agent noticing. A person may still write a new version by hand, for example to rebase it on something else.
 
-Clearing the halt:
+A halted document is released when the whole chain above it is fixed: each red version it pins has a newer, approved version, and nothing upstream is still rejected, withdrawn, pending or blocked. It is then `stale`, and a person brings it up to date as with any moved source.
 
-```python
-await dc.chain.release(slug)
-```
+## Following decisions
 
-Releases record who, when and why.
+| Call | Answers |
+|---|---|
+| `dc.chain.decisions(slug)` | The policy, each version's state, and the ledger |
+| `dc.chain.readiness(slug)` | Its readiness, and for `blocked`, `halted` or `stale` the path to each cause |
+| `dc.chain.impact(slug)` | Everything, at any depth, that requires or was built on it, with each one's state and readiness |
+| `dc.chain.blocked_by(slug)` | Every pending, rejected, withdrawn or expired version upstream, with the path to it |
+| `dc.decisions_due(…)` | Across what the caller may open: approvals by when they expire, filtered by project or approver |
 
-## In the graph
+In the graph, each `:Version` carries its `decision_state`, and each ledger entry is a `(:Decision)-[:ON]->(:Version)`, filtered to what the reader may open like everything else.
 
-A document's approval state is a property:
-
-- `approved`: boolean; true if the head version is approved.
-- `halted`: boolean; true if the document is halted.
-- `halted_reason`: text if halted.
-
-The approval state is indexed, so "every contract awaiting approval" is a Cypher query:
-
-```cypher
-MATCH (d:Contract)
-WHERE NOT d.approved
-RETURN d.name, d.state
-```
-
-## In the ledger
-
-The decision ledger is a list of entries:
-
-```json
-{
-  "decisions": [
-    {
-      "id": "decision-1",
-      "kind": "approval",
-      "who": "alice@acme.test",
-      "when": "2026-12-20T10:00:00Z",
-      "reason": "Reviewed and correct",
-      "basis": {
-        "looked_at": ["d-567"],
-        "talked_to": ["charlie@acme.test"],
-        "checked": "We tested it in staging"
-      },
-      "hash": "abc123..."
-    },
-    {
-      "id": "decision-2",
-      "kind": "transition",
-      "who": "alice@acme.test",
-      "when": "2026-12-20T10:05:00Z",
-      "from": "draft",
-      "to": "published",
-      "reason": "Release candidate approved",
-      "hash": "def456..."
-    }
-  ]
-}
-```
-
-Each entry includes the hash of the previous entry, forming a chain.
-
-## Verifying the ledger
-
-The service provides a verification method:
-
-```python
-verification = await dc.chain.verify(slug)
-# Returns all decisions and their hashes, verifiable as a chain
-```
-
-An auditor can check that no entry was modified or removed.
+DocChain sends no reminders of its own about decisions. A [watch](/docs/docchain/watches) on the documents you care about, or `decisions_due`, gives an app what it needs to remind people itself.

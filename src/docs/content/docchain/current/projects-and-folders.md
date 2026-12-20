@@ -1,75 +1,39 @@
-A **project** is a container for documents, their types, their groups, and their graph. A **folder** is a binding between a local directory and a project. Every document lives in exactly one project.
+Every document belongs to one **project**. A project is what a team's documents have in common: the types they are written as, the groups that read them, the details they carry and the relations between them. A **folder** on a person's machine is bound to a project, so the agent knows where a document it writes there belongs.
 
 ## Projects
 
-A project is created by name, unique in the organisation. Each folder on a person's machine is bound to one project. A project can have many folders bound to it; people on the same project see each other's documents and can relate them.
+A project is made by name, unique in the organisation. Nothing makes one silently: the first document action in a folder that has none asks whether to join an existing project or make one with a name you type.
 
-A fresh clone whose `.git/config` remote is bound to exactly one project joins it with no question. If the clone has no remote, or multiple remotes, or a remote bound to a different project, the first document action asks: join an existing project, or create one with a name you type. Nothing is created silently.
+```python
+from igni_artifacts_client.models import CreateProject
 
-`/docchain project use <name>` switches a folder's project. This changes where new documents are written, and which documents the extension can reach.
+project = await dc.create_project(CreateProject(name='Risk register'))
+found = await dc.find_projects(q='risk')
+```
 
-### Project metadata
+A project defines what its documents may carry:
 
-Each project records:
+| | Set by | Page |
+|---|---|---|
+| Document types: fields, states, transitions, access rules | The project's creator or an organisation admin | [Document types](/docs/docchain/document-types) |
+| Groups | The project's creator or an organisation admin | [Groups](/docs/docchain/groups) |
+| Details fields: the metadata a note may carry, and their types | The project's creator or an organisation admin, with `dc.set_metadata_schema` | |
+| Relation types: the relations its documents may have, and which carry access | The project's creator or an organisation admin, with `dc.graph.set_relation_types` | [Relations](/docs/docchain/relations) |
 
-- `name`: unique in the organisation; lowercase identifier with underscore.
-- `created_by`: the person who created it.
-- `created_at`: when it was created.
-- `type_definitions`: the types defined in this project, with their fields, states and transitions.
-- `relation_types`: the named relations (links) between documents; which ones carry access.
-- `groups`: the project's own groups, holding people and apps; not shared with other projects.
+All of it can be set in code or on DocChain's site, under Projects. Everybody in the organisation sees what a project defines; only its creator and the organisation's admins change it.
 
-### Folders
+## Folders
 
-A folder binding stores:
+Each folder on a person's machine is bound to one project; a project can have many folders, on many machines.
 
-- `folder_path`: the local directory bound to the project.
-- `project_id`: the project it is bound to.
-- `git_remote`: the git remote (optional) used to identify the project on clone.
-- `created_at`: when the binding was made.
+- **A clone finds its project.** A fresh clone whose git remote is bound to exactly one project joins it with no question.
+- **Otherwise the first document action asks**: join an existing project, or make one.
+- **`/docchain project use <name>`** in igni switches a folder's project. New documents are written to the new one.
 
-A person may bind many folders to the same project, and many folders to different projects on the same machine. The binding is per-folder, not per-clone.
+`dc.bind_folder`, `dc.unbind_folder` and `dc.resolve_folder` do the same from code.
 
-### Finding a project
+Inside a project, documents sit in folders of their own for people to browse (`dc.tree`, `dc.create_folder`, `dc.place_document`). Those are for finding things; access never comes from where a document sits.
 
-When `/docchain` runs in a folder for the first time, it looks for the project:
+## Across projects
 
-1. If the folder's `.git/config` has exactly one remote, ask the service which project it is bound to.
-2. If the folder has no `.git` or no remote (not a clone), or multiple remotes, ask the person: which project?
-3. The person may choose an existing project by name, or type a new one to create.
-
-Once bound, the folder keeps the project id locally. Future runs use it without asking.
-
-Rebinding a folder is explicit: `/docchain project use <name>`.
-
-## Groups
-
-A project has its own **groups**, holding people and apps. Groups are created by:
-
-- the project's creator (the person who made it);
-- an organisation admin;
-- the SDK.
-
-A group is never deleted while a document or a type names it. An approval by a group member counts for the group, and records in the hash-chained ledger which groups it counted for, so leaving the group later does not undo it.
-
-A group belonging to one project is not visible to another project. The same people in multiple groups (one per project) is a few SDK calls, not a shared group.
-
-Groups are used by:
-
-- **Document access:** named in a document's readers or writers.
-- **Type access rules:** named to grant read, write or create on the type's documents.
-- **Transitions:** `by: ["group:<id>"]` to control who may move a document between states.
-- **Approvals:** an approver of a decision.
-- **Watches:** `notify: [f"group:{committee}"]` to tell a group when something happens.
-
-### Member changes are live
-
-A person's groups are read on every access check, so whoever leaves a group loses what it gave them at once. Adding someone to a group gives them access to all documents and rules that name it immediately.
-
-## Sharing across projects
-
-Derivation edges (lineage) live inside one project's Neo4j DB. A document that arrives from elsewhere — a teammate's shared doc, an import — lands as a **copy** carrying `origin` (url + document id + version) as a property. It is not a live link and will never go stale against its source.
-
-That is the accepted cost of not introducing global identity. Cross-project derivation is deliberately out of scope and expensive to add later — it needs global identity, which is why it is called out here.
-
-A relation between documents in different projects is not stored. If a document links to another project's document, it is a reference link (a URL), not a relation.
+The organisation has one graph, holding every project's documents. A Cypher query names a project to read one, or leaves it out to read every project its caller may see ([Search and Cypher](/docs/docchain/search-and-cypher)). Types and groups belong to their project: a rule of one project's type names that project's groups.

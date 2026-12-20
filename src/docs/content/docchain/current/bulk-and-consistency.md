@@ -1,141 +1,59 @@
-**Bulk** operations load many documents or versions at once. **Consistency** controls when writes reach the graph: immediately (strong) or later (eventual).
+Loading thousands of documents, or changing who may open hundreds, is a handful of requests, not one per document. And a load that does not need each write in the graph before the next can say so.
 
-## Bulk operations
+## Bulk requests
 
-Bulk operations load documents, versions, or access rules in one request, respecting access:
-
-### Documents
-
-```python
-docs = await dc.bulk_documents(
-    BulkDocuments(
-        project_id=project_id,
-        documents=[
-            BulkDocument(doc_id='d-1', slug='...'),
-            BulkDocument(doc_id='d-2', slug='...'),
-        ],
-    )
-)
-# Returns: list of documents you may read
-```
-
-The request lists up to 1,000 documents. The response includes only those you may read.
-
-### Versions
-
-```python
-versions = await dc.bulk_versions(
-    BulkVersions(
-        project_id=project_id,
-        requests=[
-            {'doc_id': 'd-1', 'n': 5},
-            {'doc_id': 'd-2', 'n': 3},
-        ],
-    )
-)
-```
-
-Up to 1,000 version lookups in one request.
-
-### Access changes
-
-```python
-result = await dc.bulk_access(
-    BulkAccess(
-        documents=[
-            BulkDocumentAccess(doc_id='d-1', readers=['alice@acme.test']),
-            BulkDocumentAccess(doc_id='d-2', readers=['bob@acme.test'], writers=['alice@acme.test']),
-        ],
-    )
-)
-```
-
-Change read and write access on up to 1,000 documents in one transaction. The request specifies the final state (readers and writers list), not additions or removals.
-
-### Deletes
-
-```python
-result = await dc.bulk_delete(
-    BulkDelete(
-        documents=['d-1', 'd-2', 'd-3'],
-    )
-)
-```
-
-Delete up to 1,000 documents in one request. You must own them.
-
-## Limits per operation
-
-| Operation | Limit |
+| Call | What it does |
 |---|---|
-| `BulkDocuments` items | 1,000 |
-| `BulkVersions` lookups | 1,000 |
-| `BulkAccess` documents | 1,000 |
-| `BulkDelete` documents | 1,000 |
+| `dc.bulk_documents(project_id, BulkDocuments(…))` | Up to 1,000 documents published into a project; each may carry its first content, typed values and relations, and its writers |
+| `dc.bulk_versions(BulkVersions(…))` | The next version of up to 1,000 documents, each against its own `base_n` |
+| `dc.bulk_access(BulkAccess(…))` | Readers added, and writers set, on up to 1,000 of the caller's documents |
+| `dc.bulk_delete(BulkDelete(…))` | Up to 1,000 of the caller's documents deleted |
 
-Exceeding a limit returns `Invalid` (HTTP 400) naming the limit.
+```python
+from igni_artifacts_client.models import (
+    BulkAccess, BulkDelete, BulkDocument, BulkDocumentAccess, BulkDocuments, BulkVersion, BulkVersions,
+)
+
+done = await dc.bulk_documents(project_id, BulkDocuments(documents=[
+    BulkDocument(doc_id='pricing', title='Pricing', content='# Pricing\n…', writers=['cy@acme.example']),
+    BulkDocument(doc_id='roadmap', title='Roadmap', type='plan', content='…', metadata={'quarter': 'Q1'}),
+]))
+
+await dc.bulk_versions(BulkVersions(versions=[
+    BulkVersion(slug=d.slug, base_n=d.n, content='Next.') for d in done.documents
+]))
+
+await dc.bulk_access(BulkAccess(documents=[
+    BulkDocumentAccess(slug=done.documents[0].slug, readers=['group:' + committee.id], writers=['cy@acme.example']),
+]))
+
+await dc.bulk_delete(BulkDelete(slugs=[done.documents[1].slug]))
+```
+
+**The same rules as one by one.** Each item runs exactly what a single request runs: the same checks, the same records, the same chain. A bulk request can do nothing its caller could not do one document at a time, and it says no in the same words.
+
+**All or nothing.** The whole request is one transaction. An item refused refuses the request, named by its place (`Item 2 (pricing): …`, with the status the single request would have answered), and nothing of it is kept.
+
+**Bulk all the way down.** The caller's right to each document is decided once for the whole request, the graph is written in one transaction whatever the number of documents, the access log once, and search indexes the new versions in one pass after the commit. Five items and fifty cost the graph the same number of round trips.
+
+In `bulk_access`, `readers` are added to each document's audience; `writers`, when given, replace its writers. Both are the owner's to change, as one by one.
 
 ## Consistency
 
-By default, writes are **strong**: they reach Postgres and the graph before the request answers. A bulk load can be **eventual**:
+A write is **strong** unless asked otherwise: it is in DocChain's graph, and so decides every read, before its answer comes back.
+
+A load can be **eventual**: the data is committed at once, and the graph follows a moment later. The answer comes back sooner, and the writes reach the graph together.
 
 ```python
-bulk = dc.with_consistency('eventual')
-for doc in many_documents:
-    result = await bulk.chain.start(doc)
-```
-
-Eventual writes are accepted immediately and reach Postgres at once, but the graph write happens asynchronously. The service answers before the graph is updated.
-
-**Within a session, your reads wait for your own writes.** A bulk load with eventual consistency still sees its own inserts when you read later, even though other sessions do not yet:
-
-```python
-bulk = dc.with_consistency('eventual')
+bulk = dc.with_consistency('eventual')          # the same client, its writes eventual
 for page in pages:
     await bulk.chain.start(page)
 
-# This read waits for the bulk load to reach the graph
-found = await dc.project_documents(project)
+found = await dc.project_documents(project)     # waits until the load is in the graph
 ```
 
-## When to use eventual
+An eventual write's answer names its change, and the client keeps the newest it was given (`dc.last_change`). The client's reads wait for it, so it always reads its own writes; they come back a few times while the graph catches up. Another client sees the load once the graph has it.
 
-Eventual is useful for:
+`DocChain(..., consistency='eventual')` makes every write of a client eventual; `reads_wait=False` lets its reads go without waiting.
 
-- **Bulk imports:** loading hundreds of documents is slow in strong consistency. Eventual is much faster.
-- **Background indexing:** a service rebuilding the graph can load in eventual mode.
-- **Less critical writes:** a log or a draft version that does not need immediate visibility.
-
-Strong consistency is the default and appropriate for:
-
-- **Important writes:** approvals, decisions, state transitions.
-- **Interactive reads:** a person checking what they can see right now.
-- **Rules and types:** changing a type definition should be visible at once.
-
-## Waiting for the graph
-
-After a bulk load with eventual consistency, wait for the graph to catch up before relying on queries:
-
-```python
-bulk = dc.with_consistency('eventual')
-for doc in many_documents:
-    await bulk.chain.start(doc)
-
-# Wait for writes to reach the graph by calling bulk client for a read
-await bulk.project_documents(project)  # waits; uses `last_change`
-
-# Now queries see the new documents
-found = await dc.graph.search(q='something')
-```
-
-The `last_change` on the client tracks the newest change an eventual write was given. Reads on that client wait for it.
-
-## Atomicity
-
-Bulk requests are atomic: either all items succeed or none do. If one document in a `BulkAccess` request cannot be accessed, the entire request is refused.
-
-A bulk delete fails if you do not own any of the documents named.
-
-## Rate limits
-
-Bulk requests count as single requests. Creating 1,000 documents through `BulkDocuments` counts as 1 request, not 1,000. Some deployments may limit bulk requests separately from normal API calls; check your server configuration.
+Keep the default for what a person acts on next: an approval, a move to another state, a change of a type or a rule.

@@ -5,15 +5,14 @@
 A person may read a document when any of these hold:
 
 - they are the owner;
-- they are named in the document's `readers`;
-- they are named in the document's `writers` (which also implies read);
-- a person field on the document grants them read access;
-- a relation carrying access points to another document they may read;
-- a type access rule grants them read on this document;
-- the document's visibility is `domain` and they share the author's email domain;
-- the document's visibility is `public`.
-
-The document's `carried_readers` and `carried_writers` lists (computed) hold the people, apps and groups granted through person fields and relations.
+- they, or a group they are in, are named in the document's audience (visibility `users`);
+- they, or a group they are in, are named in the document's `writers` (writing implies reading);
+- a person field on the document names them and grants read or write;
+- a relation that carries access links the document to one they may read;
+- a type access rule grants them read or write on this document;
+- the document is shared with the organisation (visibility `organisation`) and they are in it (an app's end user is not);
+- the document is shared with the author's email domain (visibility `domain`) and their address is on it;
+- the document is `public`: anybody with the link, signed in or not, reads it.
 
 ## Who may write a document
 
@@ -22,7 +21,7 @@ A person may write a document when any of these hold:
 - they are the owner;
 - they are named in the document's `writers`;
 - a person field on the document grants them write access;
-- a relation carrying access (write) points to another document they may read;
+- a relation that carries write access links the document to one they may write;
 - a type access rule grants them write on this document.
 
 ## Access rules on a type
@@ -30,14 +29,19 @@ A person may write a document when any of these hold:
 A type can define **access rules** that grant access to all documents of that type, filtered by conditions. Each rule names who it grants, what it grants, and when.
 
 ```python
+from igni_artifacts_client.models import AccessRuleInput, ConditionInput, TypeDefinitionInput
+
 TypeDefinitionInput(
     name='contract',
     fields=[...],
+    states=[...],
     access=[
-        {'who': 'group:<legal>', 'grants': 'write'},
-        {'who': 'group:<finance>', 'grants': 'read', 'when': {'field': 'value', 'op': 'gte', 'value': 100000}},
-        {'who': 'group:<auditors>', 'grants': 'read', 'when': {'state': ['signed', 'expired']}},
-        {'who': 'role:admin', 'grants': 'read'},
+        AccessRuleInput(who=f'group:{legal.id}', grants='write'),
+        AccessRuleInput(
+            who=f'group:{finance.id}', grants='read', when=ConditionInput(field='value', op='gte', value=100000)
+        ),
+        AccessRuleInput(who=f'group:{auditors.id}', grants='read', when=ConditionInput(state=['signed', 'expired'])),
+        AccessRuleInput(who='role:admin', grants='read'),
     ],
 )
 ```
@@ -45,9 +49,10 @@ TypeDefinitionInput(
 - **`who`** is a project group (`group:<id>`), an organisation role (`role:<name>`), or an app's end user (`space:<app id>/<their id>`). Not "everyone in the project": a project has no members of its own, and the whole organisation is already a document's visibility.
 - **`grants`** is `read`, `write` (which also reads), or `create`. A type with no `create` rule may be created by anybody in the organisation; once it has one, only those its `create` rules name may create documents of it. `create` takes no `when`: there is no document yet to test.
 - **`when`** is optional; without it the rule covers every document of the type. It is a small, closed condition language:
-  - a **field** of the type: `{'field': 'status', 'in': ['active']}`; `eq`, `in`, `lt`, `lte`, `gt`, `gte` on numbers and dates, and `is_null`;
-  - the document's **state**: `{'state': ['open', 'in_review']}`;
-  - **reach** along a relation type, any distance: `{'within': {'relation': 'part_of', 'document': '<id>'}}` is true of a document that is `part_of` that document, directly or through others. This scopes a rule to a unit and the units beneath it.
+  - a **field** of the type: `ConditionInput(field='status', op='in', value=['active'])`, with `op` one of `eq`, `ne`, `in`, `lt`, `lte`, `gt`, `gte` (on numbers and dates) and `is_null`;
+  - the document's **state**: `ConditionInput(state=['open', 'in_review'])`, by the states' names;
+  - **reach** along a relation type, any distance: `ConditionInput(within=Within(relation='part_of', document=unit_id))` is true of a document that is `part_of` that document, directly or through others. This scopes a rule to a unit and the units beneath it;
+  - and these combined with `ConditionInput(all=[…])`, `any=[…]` or `not_=…` (`not` on the wire).
 
 **Rules only grant.** There is no deny: every source of access is joined with OR, and the widest grant wins.
 
@@ -72,11 +77,15 @@ A new value takes the access from whoever it named before. This is set on the fi
 A project marks a relation type as carrying access with `'carries_access': 'read'` or `'carries_access': 'write'`. A document related by that type to another gets that one's readers (or its readers and writers) too, however far the chain of such relations goes, cycles included.
 
 ```python
-{
-    'name': 'part_of',
-    'carries_access': 'read',
-}
+from igni_artifacts_client.models import RelationType, RelationVocabulary
+
+await dc.graph.set_relation_types(project_id, RelationVocabulary(types={
+    'part_of': RelationType(description='A unit inside another', carries_access='read'),
+    'mitigates': RelationType(description='A control that mitigates a risk'),
+}))
 ```
+
+The project's creator or an organisation admin sets these, in code or on DocChain's site.
 
 Only confirmed relations of current versions carry; only named people, apps, end users and groups are carried, never how widely a document is shared. Changes to the target document's access recompute the carrier's carried access at once.
 
@@ -100,38 +109,27 @@ Organisation roles (`role:<name>`) grant access through type rules and transitio
 
 One of an app's spaces is `space:<app id>/<their id>`, from the token igni signs for it. Somebody outside the organisation, never added to igni: they get nothing from igni and nothing shared with the whole organisation, only what names them or a group they are in. They read, write, approve and move documents like anybody named, under their own identity in the ledger.
 
-An app's space is immutable. If the app stops using a space (a user is deleted), the space and its access to documents remain.
-
 ## "Who has access and why"
 
-`GET /docchain/shared/{slug}/who-has-access` lists everyone with access to a document, each with its reason:
+Everyone with access to a document, and why:
 
-```json
-{
-  "access": [
-    {"identity": "alice@acme.test", "name": "Alice", "reason": "owner"},
-    {"identity": "legal", "name": "Legal team", "reason": "group: legal"},
-    {"identity": "bob@acme.test", "name": "Bob", "reason": "field: owner names them"},
-    {"identity": "eng", "name": "Engineering", "reason": "relation: part_of → Engineering org"},
-    {"identity": "finance", "name": "Finance", "reason": "type rule 2: value ≥ 100000"}
-  ]
-}
+```python
+for holder in (await dc.chain.who_has_access(slug)).people:
+    print(holder.name, holder.can, holder.why)     # can is 'read' or 'write'; why lists every reason
 ```
 
-This lists everyone named directly on the document, everyone in a named group (at the moment of the query), and everyone named by type rules (taking conditions into account).
+Anybody who may read the document may ask. It names people, apps, groups, roles and end users, each with what they may do and every reason they may: named on the document, its owner, a group rule, a field, a relation that carries access. In the igni app it is the document's "Who has access" panel. An organisation's admins see it for every document on DocChain's site.
 
 ## The access log
 
-When access to a document changes, the service records who gained or lost what, why, and what caused it. `GET /docchain/shared/{slug}/access-log` lists changes:
+When access to a document changes through a rule, a field or a relation, the service records who gained or lost what, and the change that caused it, newest first:
 
-```json
-{
-  "log": [
-    {"identity": "charlie@acme.test", "name": "Charlie", "change": "gained", "can": "read", "cause": "added to group: legal", "by": "alice@acme.test", "at": "2026-12-20T10:00:00Z"},
-    {"identity": "dave@acme.test", "name": "Dave", "change": "lost", "can": "write", "cause": "removed from document writers", "by": "alice@acme.test", "at": "2026-12-20T10:01:00Z"}
-  ]
-}
+```python
+for entry in (await dc.chain.access_log(slug)).entries:
+    print(entry.at, entry.name, entry.change, entry.can, entry.cause, entry.by)   # change: 'gained' or 'lost'
 ```
+
+Its writers and the organisation's admins may read it.
 
 The log tracks *access* that changed, not only the settings that changed it, which is what an auditor asks about.
 

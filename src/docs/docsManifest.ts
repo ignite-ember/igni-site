@@ -552,7 +552,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'projects-and-folders',
     title: 'Projects and folders',
-    description: 'How documents are organised, bound to local folders, and shared across a project.',
+    description: 'What a project defines, and how folders on people\'s machines find their project.',
     category: 'core-concepts',
     package: 'docchain',
     content: latestContent('docchain', 'projects-and-folders'),
@@ -576,7 +576,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'groups',
     title: 'Groups',
-    description: 'Project groups hold people and apps, used in access control and transitions.',
+    description: 'A project\'s lists of people and apps, named by rules, documents, transitions and watches.',
     category: 'features',
     package: 'docchain',
     content: latestContent('docchain', 'groups'),
@@ -616,7 +616,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'webhooks',
     title: 'Webhooks',
-    description: 'Deliver watch events to your own backend with signatures and retries.',
+    description: 'Have DocChain call your backend with a watch\'s events: the payload, the signature, retries, and where a webhook may point.',
     category: 'features',
     package: 'docchain',
     content: latestContent('docchain', 'webhooks'),
@@ -624,7 +624,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'moments-in-time',
     title: 'Moments in time',
-    description: 'Tell when a future date arrives, or when a document reaches a future date.',
+    description: 'Tell a set number of days before or after a date field, or after a document entered its state.',
     category: 'features',
     package: 'docchain',
     content: latestContent('docchain', 'moments-in-time'),
@@ -640,7 +640,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'the-sdk',
     title: 'The SDK',
-    description: 'Using DocChain from Python and TypeScript: installation, examples and error handling.',
+    description: 'Using DocChain from Python and TypeScript: who is calling, where each call is, and when the service says no.',
     category: 'extending',
     package: 'docchain',
     content: latestContent('docchain', 'the-sdk'),
@@ -648,7 +648,7 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'decisions-and-approvals',
     title: 'Decisions and approvals',
-    description: 'Hash-chained ledgers recording approvals, rejections and state transitions.',
+    description: 'Approval policies, a hash-chained decision ledger, the requires gate, and stopping agents when a decision goes red.',
     category: 'features',
     package: 'docchain',
     content: latestContent('docchain', 'decisions-and-approvals'),
@@ -664,10 +664,18 @@ export const DOCS: DocArticle[] = [
   {
     slug: 'running-the-service',
     title: 'Running the service',
-    description: 'Short guide to deploying the documents service (see the server docs for full details).',
+    description: 'What the service needs, turning it on for an organisation, and the settings that change its behaviour.',
     category: 'operations',
     package: 'docchain',
     content: latestContent('docchain', 'running-the-service'),
+  },
+  {
+    slug: 'the-site',
+    title: "DocChain's site",
+    description: "What a project defines, the admins' whole picture of every document, rule and watch, and the server's organisations.",
+    category: 'operations',
+    package: 'docchain',
+    content: latestContent('docchain', 'the-site'),
   },
   // ── CodeIndex (single page) ───────────────────────────────────────
   {

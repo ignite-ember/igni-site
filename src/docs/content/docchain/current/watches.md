@@ -25,7 +25,7 @@ watch = await dc.watches.create(NewWatch(
 A watch has:
 
 - `id`, `name`: identifier and display name.
-- `owner`: the person or app that made it. Only they read, change, pause or remove it; to anyone else it does not exist.
+- `owner`: the person or app that made it. Only they read, change, pause or remove it through the API. The organisation's admins see every watch, read-only, on DocChain's site (Watches).
 - `project_id`, `type_id`, `document_ids` (optional): its scope. With none of them, its scope is everything its owner may read.
 - `condition`: the access-rule condition language: `field` comparisons, `state`, `within`, combined with `all` / `any` / `not`. With no condition, every document in scope meets it.
 - `fires`: `entering` (default: when a document starts meeting the condition), `leaving`, or `both`.
@@ -57,13 +57,26 @@ So a new group member sees events still in the replay window, and someone who ha
 
 ## Delivery
 
-Events are written in an outbox in Postgres. `GET /docchain/watches/events?after=<cursor>&limit=100` returns the events after the cursor that are for the reader, oldest first, plus `next`: the cursor to pull from next.
+Events are written in an outbox in Postgres. `GET /docchain/watches/events?after=<cursor>` (`limit` 200 by default, at most 1,000) returns the events after the cursor that are for the reader, oldest first, plus `next`: the cursor to pull from next.
 
 **Order.** The cursor is the event's `seq`. Events are written under a per-organisation transaction lock, so they commit in `seq` order. A reader whose cursor has passed an event can never later be handed an older one that committed late.
 
-**A cursor older than the replay window** gets `410 Gone`, with guidance to read the documents afresh and pull from now. The replay window default is 7 days, configurable per organisation.
+**A cursor older than the replay window** gets `410 Gone`: read the documents afresh and pull from `0`. See [the organisation's window](#the-organisations-window).
 
 **The stream.** `GET /docchain/watches/stream` is server-sent events, saying only "pull now". The cursor lives with the client, so a dropped connection decides how soon an event is read, never whether it is.
+
+## The organisation's window
+
+Events are kept for a replay window: 7 days unless the organisation's admin changes it, from 1 to 90 days. A client can be away that long and catch up from its cursor. Older days are dropped whole, so the store stays bounded however many events the organisation's watches write.
+
+```python
+from igni_artifacts_client.models import WatchSettingsChange
+
+print((await dc.watches.settings()).retention_days)
+await dc.watches.set_settings(WatchSettingsChange(retention_days=30))   # an organisation admin's to set
+```
+
+The admins can also set it on DocChain's site, on the Watches page. A shorter window drops the older days at the next pass; a client whose cursor is older than the window gets `410` and starts again from `0`, reading the documents it cares about afresh.
 
 ## The SDK
 
@@ -102,8 +115,8 @@ hook = await dc.watches.set_webhook(watch.id, WebhookSet(url='https://backend.ac
 
 Events are posted as JSON to the URL with an `X-DocChain-Signature` header (see [Webhooks](/docs/docchain/webhooks) for format and verification).
 
-The watch fires when documents enter or leave the condition, as usual. Each event batch is delivered at most once per batch (via `Idempotency-Key`), with retries and backoff if delivery fails. Recipients are resolved at delivery and checked against access.
+The watch fires when documents enter or leave the condition, as usual. Delivery is at least once: a batch is retried with backoff until its endpoint takes it, and a retry carries the same `Idempotency-Key`, so the endpoint drops a batch it has already taken. Each event lists the people it tells, resolved when it is sent and each checked against access.
 
 ## Reaching limits
 
-A watch that lists `access:read` or `access:write` as notify subjects may reach many people. The service caps the recipient list at 1,000 identities. A webhook delivery checks access before delivering, so the posted event batch names only those who may see it.
+A watch that lists `access:read` or `access:write` as notify subjects may reach many people. A webhook event lists at most 1,000 of them, with `recipients_more` set when there are more; the rest are paged with `dc.watches.recipients(watch_id, seq, after=…)`. Every person listed has been checked against access when the batch was sent, so it names only those who may read the document.

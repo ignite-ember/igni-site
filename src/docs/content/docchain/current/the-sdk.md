@@ -1,239 +1,195 @@
-**The SDK** lets you use DocChain from your own code — Python and TypeScript. Everything the page and the archivist do is available through the client: creating documents, running Cypher, reading lineage, setting up watches.
+**The DocChain clients** call DocChain from your own code, in Python or TypeScript, as a person, an app, or one of an app's end users. Each call is one operation of the service, and the caller sees and changes exactly what igni's access rules let them, as in the igni app.
 
-## Installation
-
-Install from PyPI or npm:
+## Installing
 
 ```bash
-# Python
-pip install igni-artifacts-client
+pip install igni-artifacts-client            # the calls
+pip install "igni-artifacts-client[room]"    # and a document's live room
 
-# TypeScript / JavaScript
 npm install @ignite-ember/artifacts-client
 ```
 
-## Creating a client
+A client's version is the DocChain version it was generated from: client `0.3.0` speaks to DocChain `0.3.0` and later. Both clients are generated from the same description of the service (`openapi.json` in the client repository), so they have the same calls; TypeScript names the methods in camelCase (`dc.watches.setWebhook`) and keeps the fields as the service names them (`project_id`).
 
-Clients are created for different contexts:
+## Who is calling
 
-### As a person
+DocChain takes the token igni server gives an identity for DocChain's own address. The client asks for one before each call, and once more after a refused one.
+
+| Caller | Constructor | Token from |
+|---|---|---|
+| An app, as itself | `DocChain.as_app(app, url)` | igni-client's `App.token_for(url)` |
+| One of an app's end users (a space) | `DocChain.as_space(space, url)` | igni-client's `Space.token_for(url)` |
+| A person | `DocChain.as_person(person, url)` | igni-client's `Person` or `ApiKey` `.token_for(url)` |
+| Code running inside igni (an extension, a VM) | `DocChain.inside_igni()` | igni's own token door; the address is the one igni names |
+| Anything else | `DocChain.with_token(url, supply)` | `supply()`, sync or async |
+
+`as_app`, `as_space` and `as_person` take igni-client's objects (`pip install igni-client`), or anything with an async `token_for(audience)`.
 
 ```python
+from igni_client import App
 from igni_artifacts_client import DocChain
 
-dc = await DocChain.as_person(person, 'https://docchain.example.com')
-found = await dc.graph.search(q='rollback', project_id=project)
+app = App.from_environment()
+async with DocChain.as_app(app, 'https://docchain.example.com') as dc:
+    projects = await dc.find_projects()
 ```
 
-Where `person` is igni-client's `Person` (a session) or `ApiKey`.
+An organisation admin switches DocChain on for the app in igni's portal. An app opens public documents, its own, documents shared with the whole organisation, and a private document once its owner names the app (`app:<app id>`), as they would name a colleague. It never opens a document shared with an email domain, nor anything in another organisation.
 
-### As an app
+## Where the calls are
 
-```python
-dc = await DocChain.as_app(app, 'https://docchain.example.com')
-```
+| Namespace | What it holds |
+|---|---|
+| `dc.chain` | One document: `start` (publish version 1), `append`, `read` (every version), `version`, `page`, `delete`, `verify` (check the hash chain), `lineage`, `passages`, `staleness`, `stale`, holds, sources, drafts (`read_draft`, `save_draft`, `drop_draft`, `publish_draft`), `set_writers`, `transfer`, a typed document's `fields` and `move` (to another state), `who_has_access`, `access_log` |
+| `dc.graph` | Across documents: `cypher`, `cypher_many`, `search` (by meaning), `similar`, `relations`, `path`, `project_relations`, `project_links`, `decide_relation`, `set_relation_types` |
+| `dc.watches` | Watches: `create`, `list`, `get`, `update`, `pause`, `resume`, `delete`, `events`, `set_webhook`, `remove_webhook`, `recipients`, `settings`, `set_settings` |
+| `dc` | Everything else: documents and folders, projects, sharing, access requests, comments and the room, types (`create_type`, `read_type`, `change_type`, `list_types`, `type_history`, `delete_type`), groups (`create_group`, `add_group_member`, `remove_group_member`, `rename_group`, `list_groups`, `group_history`, `delete_group`), bulk (`bulk_documents`, `bulk_versions`, `bulk_access`, `bulk_delete`) and `follow_watches` |
 
-Where `app` is igni-client's `App`. The app reads and writes as itself, with the access rules of the app identity.
+Every request is built from its model in `igni_artifacts_client.models`; every answer is a model too.
 
-### As an app's space
-
-```python
-dc = await DocChain.as_space(space, 'https://docchain.example.com')
-```
-
-Where `space` is an app's `Space` (from `app.space(space_id)`). An end user of the app, with their own identity in DocChain.
-
-### Inside igni
+## A first session
 
 ```python
-dc = await DocChain.inside_igni()
-```
+from igni_artifacts_client.models import AppendVersion, PostComment
 
-Uses the token igni gives an extension or a VM. The service URL comes from igni's configuration.
-
-### With a token supplier
-
-```python
-dc = await DocChain.with_token(
-    'https://docchain.example.com',
-    supply=lambda: load_my_token(),
-)
-```
-
-For custom token sources.
-
-## Namespaces
-
-The client has three namespaces:
-
-- **`dc.chain`:** one document's chain: versions, drafts, lineage, staleness, holds.
-- **`dc.graph`:** the graph across documents: search, Cypher, relations.
-- **`dc.watches`:** watches and their events.
-
-Everything else (projects, folders, sharing, comments, groups) is on `dc` itself.
-
-## Examples
-
-### Create and publish a document
-
-```python
-from igni_artifacts_client.models import AppendVersion
-
-# Start a document
-result = await dc.chain.start(AppendVersion(
-    content='# Auth design\n\nThis document describes...',
-    base_n=0,
-    metadata={'kind': 'design'},
-))
-print(f'Draft created: {result.draft_n}')
-
-# Publish the draft
-published = await dc.chain.publish(slug, base_n=0)
-print(f'Version {published.n} published')
-```
-
-### Search
-
-```python
 found = await dc.graph.search(q='rollback plan', project_id=project)
-for hit in found.hits:
-    print(f'{hit.title} (v{hit.n}): {hit.slug}')
+slug = found.hits[0].slug
+await dc.post_comment(slug, PostComment(version=1, body='Is step 3 still right?'))
+await dc.chain.append(slug, AppendVersion(content='...', base_n=1, sources={'pins': []}))
+assert (await dc.chain.verify(slug)).ok
 ```
 
-### Read a version and its lineage
+```typescript
+import { DocChain } from "@ignite-ember/artifacts-client";
+
+const dc = DocChain.withToken("https://docchain.example.com", () => myToken());
+const found = await dc.graph.search({ q: "rollback plan", project_id: project });
+```
+
+## Types, groups and access rules
 
 ```python
-versions = await dc.chain.read(slug)
-print(f'Head version: {versions.n}')
+from igni_artifacts_client.models import (
+    AccessRuleInput, AddMember, ConditionInput, FieldDefinitionInput, GroupName, StateDefinition,
+    TransitionDefinition, TypeDefinitionInput,
+)
 
-lineage = await dc.chain.lineage(slug)
-for source in lineage.sources:
-    print(f'Built on: {source.title} v{source.pinned_n}')
-    if source.stale:
-        print(f'  → now at v{source.head_version}')
+committee = await dc.create_group(register, GroupName(name='risk-committee', label='Risk committee'))
+await dc.add_group_member(committee.id, AddMember(member='ana@acme.example'))
+await dc.add_group_member(committee.id, AddMember(member='app:intake-bot'))
+
+risk = await dc.create_type(register, TypeDefinitionInput(
+    name='risk',
+    fields=[
+        FieldDefinitionInput(name='impact', type='number', filterable=True),
+        FieldDefinitionInput(name='review', type='date'),
+        FieldDefinitionInput(name='owner', type='person', grants='write'),
+    ],
+    states=[StateDefinition(name='open', initial=True), StateDefinition(name='closed', final=True)],
+    transitions=[TransitionDefinition(from_state='open', to_state='closed', by=[f'group:{committee.id}'])],
+    access=[
+        AccessRuleInput(who='role:admin', grants='write'),
+        AccessRuleInput(
+            who=f'group:{committee.id}', grants='read', when=ConditionInput(field='impact', op='gte', value=4)
+        ),
+    ],
+))
 ```
 
-### Cypher
+[Document types](/docs/docchain/document-types), [Access](/docs/docchain/access) and [Groups](/docs/docchain/groups) say what each part means.
+
+## Cypher
+
+`dc.graph.cypher` runs your own read-only Cypher, with your own parameters, over only the documents the caller may open: the service rewrites the query to that before it runs. Name a project to read one, or leave it out to read every project the caller may see.
 
 ```python
 from igni_artifacts_client.models import GraphCypherQuery
 
-query = GraphCypherQuery(
-    cypher="""
-    MATCH (d:Document {kind: $kind})
-    WHERE d.state IN ['open', 'in_progress']
-    RETURN d.doc_id AS id, d.name AS name, d.state
-    """,
-    parameters={'kind': 'task'},
-)
-result = await dc.graph.cypher(query)
-for row in result.rows:
-    print(f'{row[1]}: {row[2]}')
+answer = await dc.graph.cypher(GraphCypherQuery(
+    cypher=(
+        'MATCH (d:Document)-[:HAS_VERSION]->(v:Version {head: true}) '
+        'WHERE d.kind = $kind AND v.created_at >= $since '
+        'RETURN d.doc_id AS id, d.name AS name, v.n AS version'
+    ),
+    parameters={'kind': 'policy', 'since': '2026-01-01'},
+    max_rows=5000,
+))
+for row in answer.rows:
+    print(row['id'], row['name'], row['version'])
 ```
 
-### Create a watch
+Up to 10,000 rows with whole values, 30 seconds at most. [Search and Cypher](/docs/docchain/search-and-cypher) has the graph, the limits, `cypher_many` for a dashboard's queries, and what is refused.
+
+## Watches
 
 ```python
-from igni_artifacts_client.models import NewWatch, ConditionInput
+from igni_artifacts_client.models import ConditionInput, NewWatch
 
 watch = await dc.watches.create(NewWatch(
     name='High risks opened',
-    project_id=project,
-    type_id=risk_type,
-    condition=ConditionInput(
-        all=[
-            ConditionInput(field='impact', op='gte', value=4),
-            ConditionInput(state=['open']),
-        ]
-    ),
-    fires='entering',
-    notify=['group:<committee>', 'field:owner'],
+    type_id=risk.id,
+    condition=ConditionInput(all=[ConditionInput(field='impact', op='gte', value=4), ConditionInput(state=['open'])]),
+    notify=[f'group:{committee.id}', 'field:owner'],
 ))
 
-# Follow events
-async for batch in dc.follow_watches(after=0):
+async for batch in dc.follow_watches(after=saved_cursor):
     for event in batch.events:
-        doc = await dc.chain.read(event.slug)
-        print(f'Event on {doc.name}')
+        versions = await dc.chain.read(event.slug)
+    saved_cursor = batch.next
 ```
 
-### Bulk import
+[Watches](/docs/docchain/watches), [Webhooks](/docs/docchain/webhooks) and [Moments in time](/docs/docchain/moments-in-time) cover the rest.
+
+## Consistency
+
+A write is **strong** unless asked otherwise: it is in DocChain's graph, and so decides every read, before its answer comes back. A load can be **eventual**: the data is committed at once and the graph follows a moment later.
 
 ```python
-from igni_artifacts_client.models import BulkDocuments, BulkDocument
-
-docs = await dc.bulk_documents(
-    BulkDocuments(
-        project_id=project_id,
-        documents=[
-            BulkDocument(doc_id='d-1', slug='...'),
-            BulkDocument(doc_id='d-2', slug='...'),
-        ],
-    )
-)
+bulk = dc.with_consistency('eventual')             # the same client, its writes eventual
+for page in pages:
+    await bulk.chain.start(page)
+found = await dc.project_documents(project)        # waits until the load is in the graph
 ```
 
-## Errors
+An eventual write's answer names its change (`dc.last_change`); the client's reads wait for the newest one it was given, so it reads its own writes. `DocChain(..., consistency='eventual')` makes every write eventual; `reads_wait=False` lets reads go without waiting. [Bulk and consistency](/docs/docchain/bulk-and-consistency) has more.
 
-The SDK raises errors:
+## When the service says no
 
-- **`NotSignedIn`:** token is missing or invalid.
-- **`NotAllowed`:** you do not have permission for this.
-- **`Conflict`:** the document changed; check `missing` versions and retry.
-- **`Invalid`:** input validation failed.
-- **`ServiceUnavailable`:** the service is temporarily down.
-- **`Busy`:** a query hit the time or row limit.
+Each refusal is a `DocChainError` with the service's `status` and `detail`:
 
-Catch them by type or by their `.status_code` attribute.
+| Error | Status | Meaning |
+|---|---|---|
+| `NotSignedIn` | 401 | The token was refused even after a fresh one |
+| `NotAllowed` | 403, 404 | No such document, or not one the caller may open. The service doesn't say which |
+| `Conflict` | 409 | Somebody wrote first; read again and retry |
+| `Invalid` | 400, 422 | The call itself is wrong; `detail` says why |
+| `Busy` | 429 | The graph is busy with queries over everything; wait `retry_after` seconds. The client has already waited and retried a few times |
+| `ServiceUnavailable` | 5xx | The service, or something it needs, can't answer now |
+
+Any other status, such as `410` for a watch cursor older than the replay window, is a plain `DocChainError`.
 
 ```python
+from igni_artifacts_client import Conflict, NotAllowed
+
 try:
-    result = await dc.chain.append(slug, AppendVersion(...))
-except Conflict as e:
-    # Handle version conflict; e.missing has the versions
-    for v in e.missing:
-        print(f'Missing v{v.n}')
-except NotAllowed as e:
-    print(f'Permission denied: {e.detail}')
+    await dc.chain.append(slug, AppendVersion(content=text, base_n=n))
+except Conflict:
+    ...   # somebody appended first: read the head again and redo the change
+except NotAllowed:
+    ...   # gone, or not yours to change
 ```
 
-## Context management
-
-Clients manage their own HTTP connection:
+## The comment stream and the room
 
 ```python
-async with await DocChain.as_person(...) as dc:
-    # Use dc
-    result = await dc.graph.search(...)
-# Connection closes automatically
+async for cursor in dc.comment_events(since=last):
+    changes = await dc.sync_comments(since=cursor)
+
+room = await dc.room(slug)               # needs the [room] extra
+async for frame in room.frames():        # hello, roster, draft, edit, cursor, snapshot
+    ...
 ```
 
-Or close manually:
+## Licence
 
-```python
-dc = await DocChain.as_person(...)
-try:
-    result = await dc.graph.search(...)
-finally:
-    await dc.aclose()
-```
-
-## TypeScript
-
-The TypeScript SDK has the same structure and methods, with async/await:
-
-```typescript
-import { DocChain } from '@ignite-ember/artifacts-client';
-
-const dc = DocChain.asPerson(person, 'https://docchain.example.com');
-const found = await dc.graph.search({ q: 'rollback', project_id: project });
-for (const hit of found.hits) {
-  console.log(`${hit.title} (v${hit.n}): ${hit.slug}`);
-}
-await dc.aclose();
-```
-
-## Documentation
-
-- Full API reference: see the client's `README.md` in the repository (`python/README.md`, `typescript/README.md`).
-- Schema classes: each request and response is a Pydantic model (Python) or a TypeScript interface, generated from the service's OpenAPI schema.
+The clients are Apache-2.0. The service they call is licensed with DocChain.

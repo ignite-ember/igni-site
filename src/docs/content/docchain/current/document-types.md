@@ -7,7 +7,13 @@ Types are defined as data, not code, and can be changed while the system runs. E
 A type is defined with:
 
 ```python
-from igni_artifacts_client.models import TypeDefinitionInput, FieldDefinitionInput
+from uuid import uuid4
+
+from igni_artifacts_client.models import (
+    FieldDefinitionInput, StateDefinition, TransitionDefinition, TypeDefinitionInput,
+)
+
+DRAFT, ASSESSED, TREATED, CLOSED = (uuid4().hex for _ in range(4))   # ids: 32 hex digits, permanent
 
 type_def = TypeDefinitionInput(
     name='risk',
@@ -21,15 +27,15 @@ type_def = TypeDefinitionInput(
         FieldDefinitionInput(name='ticket', type='reference', system='jira'),
     ],
     states=[
-        {'name': 'draft', 'initial': True},
-        {'name': 'assessed'},
-        {'name': 'treated'},
-        {'name': 'closed', 'final': True},
+        StateDefinition(id=DRAFT, name='draft', initial=True),
+        StateDefinition(id=ASSESSED, name='assessed'),
+        StateDefinition(id=TREATED, name='treated'),
+        StateDefinition(id=CLOSED, name='closed', final=True),
     ],
     transitions=[
-        {'from': 'draft', 'to': 'assessed', 'by': ['role:risk_assessor']},
-        {'from': 'assessed', 'to': 'treated', 'by': ['field:owner'], 'reason': 'required'},
-        {'from': 'treated', 'to': 'closed', 'requires_approval': True},
+        TransitionDefinition(from_state=DRAFT, to_state=ASSESSED, by=['role:risk_assessor']),
+        TransitionDefinition(from_state=ASSESSED, to_state=TREATED, by=['field:owner'], reason='required'),
+        TransitionDefinition(from_state=TREATED, to_state=CLOSED, requires_approval=True),
     ],
 )
 ```
@@ -40,24 +46,26 @@ type_def = TypeDefinitionInput(
 
 ## Field types
 
-Every field has `name`, `type`, `required`, `default`, `filterable`, and a `description`.
+Every field has a `name`, a `type`, and optionally a `label`, a `description`, `required`, a `default` and `filterable` (indexed in the graph). A state or transition given no `id` gets one when the type is saved; give ids yourself, as above, to refer to them in the same definition.
 
-| Type | Holds | Graph property | In conditions |
-|---|---|---|---|
-| `text` | a string; `multiline` for long text | string; a text index when filterable | `eq`, `contains`, `is_null` |
-| `number` | a decimal with `scale` (digits after the point), never a float | float for range queries; exact decimal as text | `eq`, `lt`, `lte`, `gt`, `gte`, `is_null` |
-| `date` | a date, or `datetime` with a time | Neo4j date / datetime | `eq`, `lt`, `lte`, `gt`, `gte`, `is_null` |
-| `boolean` | yes / no | boolean | `eq`, `is_null` |
-| `choice` | one of the type's `choices`; `multiple` for several | string, or a list | `eq`, `in`, `is_null` |
-| `person` | a person or an app of the organisation, by id | the id; `multiple` for several | `eq` (by id), `is_null` |
-| `reference` | an outside record: `system` and its `id` (a ticket, an asset) | `"<system>:<id>"`, indexed | `eq`, `is_null` |
-| `link` | a link to something kept elsewhere (a file, a page): `url`, optionally its `sha256` and `expires` | url, hash, expiry | `is_null` |
-| `table` | rows, each with typed `columns` (any above but `table`) | a `:Row` node per row, typed properties | — (query row fields instead) |
-| `list` | a list of text | list of strings | — (not in conditions) |
+| Type | Holds | Graph property |
+|---|---|---|
+| `text` | a string; `multiline` for long text | string; a text index when filterable |
+| `number` | a decimal with `scale` (digits after the point), never a float | float for range queries; exact decimal as text |
+| `date` | a date, or `datetime` with a time | Neo4j date / datetime |
+| `boolean` | yes / no | boolean |
+| `choice` | one of the type's `choices`; `multiple` for several | string, or a list |
+| `person` | a person or an app of the organisation, by id | the id; `multiple` for several |
+| `reference` | an outside record: `system` and its `id` (a ticket, an asset) | `"<system>:<id>"`, indexed |
+| `link` | a link to something kept elsewhere (a file, a page): `url`, optionally its `sha256` and `expires` | url, hash, expiry |
+| `table` | rows, each with typed `columns` (any above but `table`) | a `:Row` node per row, typed properties |
+| `list` | a list of text | list of strings |
+
+A condition (in an access rule or a watch) compares a field with `eq`, `ne`, `in`, `lt`, `lte`, `gt`, `gte` or `is_null`; a `table` field is queried by its rows instead, in Cypher.
 
 **Relations, not fields, link documents.** "This risk's control" is a typed relation, pinned to the control's version. `person` and `reference` are fields because what they point at is not a document.
 
-**DocChain keeps no files:** a `link` points at where the file is — an S3 key, a URL, anything. When the link carries the file's `sha256`, that hash is in the version's hash, so the chain proves which file a decision rested on even though DocChain never held it. `expires` is a date like any other, for "what expires this month" queries; DocChain sends no reminders.
+**DocChain keeps no files:** a `link` points at where the file is — an S3 key, a URL, anything. When the link carries the file's `sha256`, that hash is in the version's hash, so the chain proves which file a decision rested on even though DocChain never held it. `expires` is a date like any other, for "what expires this month" queries, and a watch can tell you a set number of days before it comes ([Moments in time](/docs/docchain/moments-in-time)).
 
 **Tables hold many small records in one document.** A survey response is one document of type `response` with a `table` field `answers`: one row per question, columns `question` (a pinned reference to the question document), `value`, `score`, `comment`. People fill it in a draft; publishing commits one version. In the graph each row is a `:Row` node, so "average score per question across responses" is one Cypher query.
 
@@ -72,13 +80,20 @@ Each type defines its own states and the transitions between them. A document of
 
 The service checks each transition against the type's definition at the moment it is made: an undefined transition is refused with the allowed ones listed.
 
+```python
+from igni_artifacts_client.models import Move
+
+typed = await dc.chain.fields(slug)          # the type, each field's value, the state, and the moves you may make
+await dc.chain.move(slug, Move(to='treated', reason='Control in place'))
+```
+
 ## Computed values
 
 Nothing is computed and stored. Weights, likelihoods and impacts are fields; a risk score or a weighted survey score is computed where it is read:
 
 ```cypher
 MATCH (r:Risk)
-RETURN r.title, r.likelihood * r.impact * coalesce(r.weight, 1) AS score
+RETURN r.name AS name, r.f_likelihood * r.f_impact * coalesce(r.f_weight, 1) AS score
 ORDER BY score DESC
 ```
 
@@ -101,18 +116,20 @@ The graph follows: a new filterable field gets its index (`CREATE INDEX IF NOT E
 
 ## Access rules on a type
 
-A type can grant access to its documents through **access rules.** See [Access rules](/docs/docchain/access#access-rules) for the full details. Each rule grants read, write or create to a group, role or app's end users, optionally filtered by conditions on fields, state or reachability through relations.
+A type can grant access to its documents through **access rules.** See [Access](/docs/docchain/access#access-rules-on-a-type) for the full details. Each rule grants read, write or create to a group, role or app's end users, optionally filtered by conditions on fields, state or reachability through relations.
 
 ```python
+from igni_artifacts_client.models import AccessRuleInput, ConditionInput
+
 TypeDefinitionInput(
     name='contract',
     fields=[...],
     access=[
-        {'who': 'group:<legal>', 'grants': 'write'},
-        {'who': 'group:<finance>', 'grants': 'read', 'when': {'field': 'value', 'op': 'gte', 'value': 100000}},
-        {'who': 'group:<auditors>', 'grants': 'read', 'when': {'state': ['signed', 'expired']}},
+        AccessRuleInput(who=f'group:{legal.id}', grants='write'),
+        AccessRuleInput(
+            who=f'group:{finance.id}', grants='read', when=ConditionInput(field='value', op='gte', value=100000)
+        ),
+        AccessRuleInput(who=f'group:{auditors.id}', grants='read', when=ConditionInput(state=['signed', 'expired'])),
     ],
 )
 ```
-
-Approval and transition rules refer to approvers and transition givers by the same subject types: `group:<id>`, `role:<name>`, `field:<name>`, and also `person:<id>` and `app:<id>`.

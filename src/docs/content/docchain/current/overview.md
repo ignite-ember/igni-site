@@ -20,12 +20,12 @@ igni server does not proxy document traffic. The documents service ships its ign
 
 ### Dependencies
 
-- **PostgreSQL:** stores documents, versions, drafts, comments, decisions, and watches per organisation.
-- **Redis:** holds drafts and presence; sessions get their own database.
-- **Neo4j** (optional): each organisation has its own graph. The service persists it; a super admin enters its address on the documents service's own site (`/settings` on its hostname, signed in through igni), not in this portal.
-- **An embedder** (optional): `embedder_url` enables passage search. With either unset, documents still publish, open and sync, and the search endpoint answers `available: false` so a client can say "search is not set up here" instead of "nothing found".
+- **PostgreSQL:** stores documents, versions, comments, decisions, types, groups and watches, in a database per organisation.
+- **Redis:** holds drafts and presence, in a database per organisation.
+- **Neo4j**: each organisation has its own graph, and DocChain is off for an organisation until it has one. The service persists it; a super admin enters its address on the documents service's own site (`/settings` on its hostname, signed in through igni), not in this portal.
+- **An embedder** (optional): `embedder_url` enables search by meaning. Without it, documents still publish, open and sync, and search answers `available: false` so a client can say "search is not set up here" instead of "nothing found".
 
-Two optional dependencies degrade rather than break it. When search is on, it works out which documents you may open *before* ranking anything — a vector index cannot answer an access question, so it is never asked to.
+When search is on, it works out which documents you may open *before* ranking anything — a vector index cannot answer an access question, so it is never asked to.
 
 ## The archivist and what it does
 
@@ -41,13 +41,14 @@ The archivist's Cypher runs in the service, not on your machine. `docchain_cyphe
 
 - **Documents and versions:** A document is a stable identity. Each write appends an immutable version, and the head moves. A document publishes at a chosen version as a read-only snapshot for people to open.
 - **Drafts:** Every document has at most one draft, readable by anyone who may read the document, writable by anyone who may append. Publishing the draft is a separate, deliberate act.
-- **Projects:** A folder's documents belong to a project. Each project has its own types, groups, graph and access rules.
+- **Projects:** A folder's documents belong to a project. Each project has its own types, groups, details fields and relation types. The graph is the organisation's, across its projects.
 - **Document types:** A project defines types with fields, states and transitions. Every document has one type (or is a free-text note).
 - **Lineage:** Every version records what documents it was built on — the exact versions, not just names. A confirmed lineage edge holds pinned to that version; candidates come from reads and can be confirmed or dismissed.
 - **Relations:** Connections between documents, optionally pinned to versions. Relation types carry information about whether a relation grants access to another document.
 - **Groups and access:** A project's own groups hold people and apps. A type or document may name groups, roles, person fields and relations to grant access.
 - **Access rules:** Grant read, write or create on a type's documents to groups or roles, optionally filtered by conditions: field values, states, or reachability through relations.
-- **Watches:** Tell when documents start or stop meeting a condition, and who to notify. Events are kept for a replay window and delivered through the SDK or webhooks.
+- **Watches:** Tell when documents start or stop meeting a condition, or when a moment comes, and who to notify. Events are kept for a replay window and read through the SDK or sent to a webhook.
+- **DocChain's site:** the service's own web pages. Everybody sees the projects and what they define; the organisation's admins also see every document, every way in and every watch.
 - **Decisions and approvals:** A document or a transition may require approval. The approvers and their decision are kept in a hash-chained ledger.
 
 ## Licence
@@ -66,6 +67,7 @@ A refused request gets `403` with a JSON body naming the module, state and reaso
 - **[Document types](/docs/docchain/document-types)** — fields, states, transitions and what blocks a type change.
 - **[Access](/docs/docchain/access)** — who may open what, and how access is decided.
 - **[Watches](/docs/docchain/watches)** — tell when a condition is met.
+- **[DocChain's site](/docs/docchain/the-site)** — projects, types and groups, and the admins' whole picture.
 - **[The SDK](/docs/docchain/the-sdk)** — using DocChain from your own code.
 - **[Running the documents service](/docs/server/running-the-documents-service)** — deploying the service.
 - **[Administering your organisation](/docs/server/administering-your-organisation)** — switching the extension on for a group.
