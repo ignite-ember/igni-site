@@ -36,6 +36,24 @@ await dc.chain.set_approval_policy(slug, ApprovalPolicy(
 - **Absence is not consent.** A listed approver who never decides counts for nothing.
 - **A policy change is a decision too,** kept in the ledger with who made it. Adding a policy makes the head `pending`; removing one makes the document `not required`. `dc.chain.clear_approval_policy(slug)` removes it.
 
+### Stages in order
+
+An approval can go through stages: a review, then a sign-off. Each stage has its own approvers and rule; an approver of a later stage decides only once every stage before it is met, and is told which comes first otherwise.
+
+```python
+from igni_artifacts_client.models import ApprovalPolicy, ApprovalStage, Approver, AtLeast
+
+await dc.chain.set_approval_policy(slug, ApprovalPolicy(stages=[
+    ApprovalStage(name='Review', approvers=[Approver(kind='group', id=risk_committee)], rule=AtLeast(at_least=2)),
+    ApprovalStage(name='Sign-off', approvers=[Approver(kind='person', id=ciso)]),
+]))
+```
+
+- **Approved when every stage is.** A decision counts for every stage its approver, or one of their groups, is in.
+- **A withdrawal** by enough of any stage's approvers to have given it takes the approval back.
+- **A rejection is final,** at any stage, as before.
+- The policy's `approvers` list every stage's, so whatever lists a document's approvers shows them all.
+
 ## Deciding
 
 ```python

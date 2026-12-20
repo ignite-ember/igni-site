@@ -123,15 +123,35 @@ await dc.chain.move(slug, Move(to='treated', reason='Control in place'))
 
 ## Computed values
 
-Nothing is computed and stored. Weights, likelihoods and impacts are fields; a risk score or a weighted survey score is computed where it is read:
+A **computed** field is worked out from the document's own fields whenever a version is written, and kept in that version under its hash. It is then read like any field of the type it gives: filtered, compared in access rules and watches, exported to BI.
+
+```python
+FieldDefinitionInput(name='score', type='computed', expression='impact * likelihood', result='number', filterable=True)
+FieldDefinitionInput(name='priority', type='computed', expression="when(value(tier) * impact >= 20, 'high', 'normal')", result='text')
+FieldDefinitionInput(name='average_answer', type='computed', expression='round(avg(answers.score), 1)', result='number')
+FieldDefinitionInput(name='days_open', type='computed', expression='days_between(opened, closed)', result='number')
+```
+
+| In an expression | |
+|---|---|
+| Fields | Any field of the type by name, but tables, links, lists and other computed fields |
+| Arithmetic and logic | `+ - * /`, `< <= > >= == !=`, `and`, `or`, `not` |
+| Functions | `when(condition, then, otherwise)`, `min`, `max`, `abs`, `round(x, digits)`, `coalesce(a, b, …)`, `days_between(from, to)` |
+| Choices | `value(field)`: the number the chosen choice stands for (its `value`), summed when several are chosen |
+| Tables | `sum`, `avg`, `min`, `max`, `count` of a number column: `sum(answers.score)` |
+
+- **A missing input makes it missing,** never zero; so does dividing by zero.
+- **Nobody writes it.** Nothing but those, and the document's own fields, ever runs.
+- **What it reads stays:** a field it reads cannot be removed while it does.
+- **As written.** Each version keeps the value it was written with: what was shown is what is signed. A changed expression applies from each document's next version; `bulk_versions` writes them all at once when every document should follow it now.
+
+A one-off calculation still belongs in the query:
 
 ```cypher
 MATCH (r:Risk)
 RETURN r.name AS name, r.f_likelihood * r.f_impact * coalesce(r.f_weight, 1) AS score
 ORDER BY score DESC
 ```
-
-So a change of formula is a change of query, never a migration, and the record never holds a number that disagrees with its inputs.
 
 ## Changing a type while it is in use
 

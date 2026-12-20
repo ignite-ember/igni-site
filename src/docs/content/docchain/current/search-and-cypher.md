@@ -102,6 +102,27 @@ People, groups, types, projects and the facts access is decided from are not par
 - Name every column.
 - A query with no document to start from costs everything its caller may see. Ask a dashboard's queries together.
 
+## Saved queries
+
+A project keeps named queries, so a metric is defined once and every report, script and dashboard runs the same one. Its creator or an organisation admin saves read-only Cypher by name, every `$parameter` declared with its default; anybody runs it, over what they may open in the project, with parameters of their own over the defaults.
+
+```python
+from igni_artifacts_client.models import RunSavedQuery, SavedQuery
+
+await dc.graph.save_query(register, 'high_risks', SavedQuery(
+    description='Risks at or above an impact, highest first',
+    cypher='MATCH (r:Risk) WHERE r.f_impact >= $at_least RETURN r.name AS name, r.f_impact AS impact ORDER BY impact DESC',
+    parameters={'at_least': 4},
+))
+
+answer = await dc.graph.run_query(register, 'high_risks', RunSavedQuery(parameters={'at_least': 5}))
+saved = await dc.graph.queries(register)
+```
+
+- **Checked when saved, as it will run:** a write, a procedure or an undeclared parameter is refused then, with the sentence a run would give.
+- **A run passes only the declared parameters;** another name is refused.
+- **Changed against the version read** (`if_version`), and removed with `dc.graph.remove_query`.
+
 ## The archivist's Cypher
 
 The agent in igni has its own Cypher tool, through the same rewrite, with tighter limits made for a model: 200 rows, cells cut to 600 characters, 10 seconds. See [The archivist](/docs/docchain/the-archivist).
