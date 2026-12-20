@@ -20,14 +20,14 @@ done = await dc.bulk_documents(project_id, BulkDocuments(documents=[
 ]))
 
 await dc.bulk_versions(BulkVersions(versions=[
-    BulkVersion(slug=d.slug, base_n=d.n, content='Next.') for d in done.documents
+    BulkVersion(slug=d, base_n=d.n, content='Next.') for d in done.documents
 ]))
 
 await dc.bulk_access(BulkAccess(documents=[
-    BulkDocumentAccess(slug=done.documents[0].slug, readers=['group:' + committee.id], writers=['cy@acme.example']),
+    BulkDocumentAccess(slug=done.documents[0], readers=[committee], writers=['cy@acme.example']),
 ]))
 
-await dc.bulk_delete(BulkDelete(slugs=[done.documents[1].slug]))
+await dc.bulk_delete(BulkDelete(slugs=[done.documents[1]]))
 ```
 
 **The same rules as one by one.** Each item runs exactly what a single request runs: the same checks, the same records, the same chain. A bulk request can do nothing its caller could not do one document at a time, and it says no in the same words.

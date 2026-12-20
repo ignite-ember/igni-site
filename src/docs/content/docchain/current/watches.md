@@ -85,10 +85,10 @@ Python and TypeScript clients have the same calls:
 ```python
 # Create and manage
 watch = await dc.watches.create(NewWatch(...))
-watch = await dc.watches.update(watch.id, WatchChange(if_version=watch.version, notify=[...]))
-await dc.watches.pause(watch.id)
-await dc.watches.resume(watch.id)   # what meets it now is recorded, not announced
-await dc.watches.delete(watch.id)
+watch = await dc.watches.update(watch, WatchChange(if_version=watch.version, notify=[...]))
+await dc.watches.pause(watch)
+await dc.watches.resume(watch)   # what meets it now is recorded, not announced
+await dc.watches.delete(watch)
 
 # Follow events
 async for batch in dc.follow_watches(after=saved_cursor):
@@ -109,7 +109,7 @@ Pausing a watch stops telling of new changes. Resuming records what meets it the
 A backend that would rather be called gives the watch a webhook:
 
 ```python
-hook = await dc.watches.set_webhook(watch.id, WebhookSet(url='https://backend.acme.example/docchain'))
+hook = await dc.watches.set_webhook(watch, WebhookSet(url='https://backend.acme.example/docchain'))
 # hook.secret is shown once; store it
 ```
 

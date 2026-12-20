@@ -7,7 +7,7 @@ from igni_artifacts_client.models import ConditionInput, DueMoment, NewWatch
 
 await dc.watches.create(NewWatch(
     name='Reviews due in 30 days',
-    type_id=risk.id,
+    type_id=risk,
     condition=ConditionInput(state=['open']),
     due=DueMoment(of='field:review', days=-30),
     notify=['field:owner'],

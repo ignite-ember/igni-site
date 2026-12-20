@@ -51,7 +51,7 @@ Dependents are not scoped to the version you asked about: the question before ch
 
 ## Bringing a document up to date
 
-Because the edge keeps `pinned_n` and the source has a newer head, the change between them is exactly what the dependent has not taken in. The archivist is handed that change to redraft the dependent, rather than starting from scratch. Only a person confirms it is current: re-pinning the edge to the source's new version (`dc.chain.repin_source(edge.id, …)`) is what clears it from the queue, and nothing does it automatically.
+Because the edge keeps `pinned_n` and the source has a newer head, the change between them is exactly what the dependent has not taken in. The archivist is handed that change to redraft the dependent, rather than starting from scratch. Only a person confirms it is current: re-pinning the edge to the source's new version (`dc.chain.repin_source(edge, …)`) is what clears it from the queue, and nothing does it automatically.
 
 ```python
 for row in (await dc.chain.stale()).rows:            # your documents standing on something that moved, furthest behind first

@@ -8,11 +8,11 @@ The project's creator or an organisation admin makes and changes groups, in code
 from igni_artifacts_client.models import AddMember, GroupName
 
 committee = await dc.create_group(project_id, GroupName(name='risk-committee', label='Risk committee'))
-await dc.add_group_member(committee.id, AddMember(member='ana@acme.example'))   # a person, by address or user id
-await dc.add_group_member(committee.id, AddMember(member='app:intake-bot'))     # an app
-await dc.remove_group_member(committee.id, 'ana@acme.example')
+await dc.add_group_member(committee, AddMember(member='ana@acme.example'))   # a person, by address or user id
+await dc.add_group_member(committee, AddMember(member='app:intake-bot'))     # an app
+await dc.remove_group_member(committee, 'ana@acme.example')
 
-for change in (await dc.group_history(committee.id)).changes:
+for change in (await dc.group_history(committee)).changes:
     print(change.at, change.by, change.action, change.subject)
 ```
 

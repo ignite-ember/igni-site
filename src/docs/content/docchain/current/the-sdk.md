@@ -47,6 +47,8 @@ An organisation admin switches DocChain on for the app in igni's portal. An app 
 
 Every request is built from its model in `igni_artifacts_client.models`; every answer is a model too.
 
+**Pass the thing, not its id.** Wherever a request takes an id, it also takes the thing the service answered: `type_id=risk`, `dc.add_group_member(committee, …)`, `dc.watches.pause(watch)`, `notify=[committee, ana]`, `slug=document`. The client sends the id (or a project's `project_id`), a group as `group:<id>`, a person by their user id, an app as `app:<id>`, and a document by its slug. A string is still sent as it is, and the same holds in TypeScript (`notify: [committee]`).
+
 ## A first session
 
 ```python
@@ -75,8 +77,8 @@ from igni_artifacts_client.models import (
 )
 
 committee = await dc.create_group(register, GroupName(name='risk-committee', label='Risk committee'))
-await dc.add_group_member(committee.id, AddMember(member='ana@acme.example'))
-await dc.add_group_member(committee.id, AddMember(member='app:intake-bot'))
+await dc.add_group_member(committee, AddMember(member='ana@acme.example'))
+await dc.add_group_member(committee, AddMember(member='app:intake-bot'))
 
 risk = await dc.create_type(register, TypeDefinitionInput(
     name='risk',
@@ -86,11 +88,11 @@ risk = await dc.create_type(register, TypeDefinitionInput(
         FieldDefinitionInput(name='owner', type='person', grants='write'),
     ],
     states=[StateDefinition(name='open', initial=True), StateDefinition(name='closed', final=True)],
-    transitions=[TransitionDefinition(from_state='open', to_state='closed', by=[f'group:{committee.id}'])],
+    transitions=[TransitionDefinition(from_state='open', to_state='closed', by=[committee])],
     access=[
         AccessRuleInput(who='role:admin', grants='write'),
         AccessRuleInput(
-            who=f'group:{committee.id}', grants='read', when=ConditionInput(field='impact', op='gte', value=4)
+            who=committee, grants='read', when=ConditionInput(field='impact', op='gte', value=4)
         ),
     ],
 ))
@@ -127,9 +129,9 @@ from igni_artifacts_client.models import ConditionInput, NewWatch
 
 watch = await dc.watches.create(NewWatch(
     name='High risks opened',
-    type_id=risk.id,
+    type_id=risk,
     condition=ConditionInput(all=[ConditionInput(field='impact', op='gte', value=4), ConditionInput(state=['open'])]),
-    notify=[f'group:{committee.id}', 'field:owner'],
+    notify=[committee, 'field:owner'],
 ))
 
 async for batch in dc.follow_watches(after=saved_cursor):

@@ -7,13 +7,13 @@ A watch has at most one webhook. Its owner sets it:
 ```python
 from igni_artifacts_client.models import WebhookSet
 
-hook = await dc.watches.set_webhook(watch.id, WebhookSet(url='https://backend.acme.example/docchain'))
+hook = await dc.watches.set_webhook(watch, WebhookSet(url='https://backend.acme.example/docchain'))
 store_secret(hook.secret)      # shown this once
 print(hook.webhook.state)      # 'ok'
 ```
 
 ```typescript
-const hook = await dc.watches.setWebhook(watch.id, { url: "https://backend.acme.example/docchain" });
+const hook = await dc.watches.setWebhook(watch, { url: "https://backend.acme.example/docchain" });
 storeSecret(hook.secret);
 ```
 
@@ -21,7 +21,7 @@ The answer carries the signing secret, and only this answer does: DocChain keeps
 
 A new webhook starts from now: it sends the events written after it was set, not the watch's earlier ones.
 
-`dc.watches.remove_webhook(watch.id)` takes it away; the watch's events stay readable with a pull.
+`dc.watches.remove_webhook(watch)` takes it away; the watch's events stay readable with a pull.
 
 ## What your endpoint receives
 
@@ -100,7 +100,7 @@ To check it by hand: split the header into `t` and `v1`, compute `hex(HMAC-SHA25
 **Giving up.** A webhook refused for 24 hours (the install's `watch_webhook_give_up_hours`) is marked `failing` and nothing more is sent. Setting it again, with the same address or a new one, gives it a new secret and starts it from the first event its endpoint has not taken; events dropped with the replay window meanwhile are flagged with `gap`.
 
 ```python
-webhook = (await dc.watches.get(watch.id)).webhook
+webhook = (await dc.watches.get(watch)).webhook
 print(webhook.state, webhook.delivered_seq, webhook.delivered_at, webhook.last_error)
 ```
 

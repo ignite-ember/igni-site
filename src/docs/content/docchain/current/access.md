@@ -36,11 +36,11 @@ TypeDefinitionInput(
     fields=[...],
     states=[...],
     access=[
-        AccessRuleInput(who=f'group:{legal.id}', grants='write'),
+        AccessRuleInput(who=legal, grants='write'),
         AccessRuleInput(
-            who=f'group:{finance.id}', grants='read', when=ConditionInput(field='value', op='gte', value=100000)
+            who=finance, grants='read', when=ConditionInput(field='value', op='gte', value=100000)
         ),
-        AccessRuleInput(who=f'group:{auditors.id}', grants='read', when=ConditionInput(state=['signed', 'expired'])),
+        AccessRuleInput(who=auditors, grants='read', when=ConditionInput(state=['signed', 'expired'])),
         AccessRuleInput(who='role:admin', grants='read'),
     ],
 )
@@ -97,7 +97,7 @@ A project has its own **groups**, holding people and apps. A group is named in:
 - type access rules: `{'who': 'group:<id>', 'grants': 'read'}`;
 - transitions: `{'by': ['group:<id>']}`;
 - approvals: an approver of a decision;
-- watches: `notify: [f'group:{committee}']`.
+- watches: `notify: [committee]`.
 
 A person's groups are read on every access check, so whoever leaves a group loses what it gave them at once. A group is never deleted while a document or a type names it.
 

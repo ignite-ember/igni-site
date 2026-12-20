@@ -18,7 +18,7 @@ await dc.chain.set_approval_policy(slug, ApprovalPolicy(
     approvers=[
         Approver(kind='person', id=cfo_user_id),
         Approver(kind='app', id='compliance-bot'),
-        Approver(kind='group', id=board.id),
+        Approver(kind='group', id=board),
     ],
     rule=AtLeast(at_least=2),          # or 'any' (the default), or 'all'
     valid_for_days=365,

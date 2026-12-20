@@ -125,11 +125,11 @@ TypeDefinitionInput(
     name='contract',
     fields=[...],
     access=[
-        AccessRuleInput(who=f'group:{legal.id}', grants='write'),
+        AccessRuleInput(who=legal, grants='write'),
         AccessRuleInput(
-            who=f'group:{finance.id}', grants='read', when=ConditionInput(field='value', op='gte', value=100000)
+            who=finance, grants='read', when=ConditionInput(field='value', op='gte', value=100000)
         ),
-        AccessRuleInput(who=f'group:{auditors.id}', grants='read', when=ConditionInput(state=['signed', 'expired'])),
+        AccessRuleInput(who=auditors, grants='read', when=ConditionInput(state=['signed', 'expired'])),
     ],
 )
 ```
