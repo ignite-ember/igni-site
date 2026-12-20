@@ -1,20 +1,22 @@
-The **BI export** puts an organisation's documents in its BI tool: Power BI, Tableau, Looker, Metabase, or anything that reads Postgres. An organisation's admin switches it on, on DocChain's site, and gets a read-only login. The BI tool then reads a view per document type, with a row per document and a column per field.
+The **BI export** puts an organisation's documents in its BI tool: Power BI, Tableau, Looker, Metabase, or anything that reads Postgres. An organisation's admin switches it on, on DocChain's site, and gets a read-only login. The BI tool then reads a table per document type, with a row per document and a column per field.
 
-Nothing is copied. The views read DocChain's own tables, so a BI tool reads what is there now, and a new type, field or relation type is there at once, with nobody designing a data model or running a loader.
+DocChain keeps the tables itself, a second or two behind its own, and rebuilds them when a type changes: a new type, field or relation type is there with nobody designing a data model or running a loader.
 
 ## Switching it on
 
 On DocChain's site, **BI export** (organisation admins and super admins):
 
-1. **Switch on.** DocChain makes the views and a login, and shows the password once. Copy it then.
+1. **Switch on.** DocChain makes a login and shows its password once (copy it then), and builds the tables within moments.
 2. Give the connection to whoever sets up the BI tool: host, port, database and user are on the page.
-3. **New password** makes another, shown once; the old one stops working. **Switch off** drops the views and the login.
+3. **New password** makes another, shown once; the old one stops working. **Switch off** drops the tables and the login.
 
-The login can connect to this organisation's database only, and read the views only: not DocChain's own tables, and no other organisation's database.
+The login can connect to this organisation's database only, and read the tables only: not DocChain's own tables, and no other organisation's database.
 
 ## What it reads
 
-| View | A row per | Columns |
+Every table has an index on `document_id`.
+
+| Table | A row per | Columns |
 |---|---|---|
 | `bi.documents` | Document | `document_id`, `slug`, `title`, `kind`, `project_id`, `project`, `type_id`, `type`, `state`, `state_since`, `owner_id`, `visibility`, `version` (its newest), `created_at`, `updated_at`, `metadata` (a note's details, as JSON) |
 | `bi.<project>__<type>` | Document of the type | `document_id`, `slug`, `title`, `state`, `state_since`, `owner_id`, `updated_at`, then one column per field |
@@ -47,8 +49,8 @@ WHERE rel.type = 'mitigates' AND rel.state = 'confirmed';
 ## What to know
 
 - **It is the whole organisation's.** The login reads every document, whoever may open it, as an admin's export does. A tool that must show each person only what they may open reads through [Cypher](/docs/docchain/search-and-cypher) instead.
-- **What it costs.** Measured on a laptop's Postgres at its default settings: at 100,000 documents, counts and group-bys take under 100 ms and queries over field values about 0.3 s; at 1,000,000, a count takes 0.7 s, a group-by on state 1.7 s, a query over field values about 3 s, and importing a whole type of 800,000 rows 5 s. A preview of 1,000 rows or one document by id is instant at any size. That suits BI tools that refresh on a schedule; for a live dashboard over a million documents, ask us about a materialized view.
-- **A type change waits briefly for a running BI query** on the old views, up to five seconds, and then asks to be tried again.
+- **How current it is.** Postgres queues every changed document as it is written, and DocChain brings its rows up to date every two seconds. When a type changes, the tables are built again beside the old ones and swapped in at once; at a million documents that takes about half a minute, and a BI tool keeps reading the old tables meanwhile.
+- **What it costs,** measured on a laptop's Postgres at its default settings, at a million documents: a count 20 ms, a group-by on state 30 ms, a query over field values about 50 ms, a whole type of 800,000 rows 1.8 s; bringing a thousand changed documents up to date, under a second.
 - **Not included:** document text, comments and drafts, and decisions and approvals.
 
 ## For whoever runs DocChain

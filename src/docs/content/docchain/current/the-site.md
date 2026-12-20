@@ -19,7 +19,7 @@ An organisation's admins, and the server's super admins, also see the whole pict
 | Access | Every way into the organisation's documents: each type's rules as sentences ("Group committee reads the documents where impact is at least 4"), the person fields that grant access, every group with its members, the relation types that carry access, and how many documents are shared each way |
 | Watches | Every watch, people's and apps' alike: what it looks at, its condition, when it tells and whom, whether its webhook is sending or failing, how many documents meet it and how many events are kept. The organisation's [replay window](/docs/docchain/watches#the-organisations-window) is set here, inline |
 | A watch | The same, its webhook in full (where it sends, what it last took, its last error), and its newest events, each linking to its document |
-| BI export | Switching the [BI export](/docs/docchain/bi-export) on and off, where a BI tool connects, a new password, and the views it reads |
+| BI export | Switching the [BI export](/docs/docchain/bi-export) on and off, where a BI tool connects, a new password, the tables it reads and how current they are |
 
 These pages read; they change nothing but the replay window and the BI export. Documents are changed in the igni app, what projects define on the Projects page, and a watch by its owner, in code.
 
