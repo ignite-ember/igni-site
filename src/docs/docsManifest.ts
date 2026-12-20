@@ -677,6 +677,14 @@ export const DOCS: DocArticle[] = [
     package: 'docchain',
     content: latestContent('docchain', 'the-site'),
   },
+  {
+    slug: 'bi-export',
+    title: 'The BI export',
+    description: "An organisation's documents in its BI tool: a view per type, a column per field, read with a login of its own.",
+    category: 'features',
+    package: 'docchain',
+    content: latestContent('docchain', 'bi-export'),
+  },
   // ── CodeIndex (single page) ───────────────────────────────────────
   {
     slug: 'codeindex',
