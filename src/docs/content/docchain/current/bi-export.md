@@ -46,6 +46,60 @@ JOIN bi.documents c ON c.document_id = rel.target_document_id
 WHERE rel.type = 'mitigates' AND rel.state = 'confirmed';
 ```
 
+## Configuring what it holds
+
+By default every type has its table, with every field. An organisation admin changes that from code, through the SDK: leave fields out, add a column of the documents a document relates to, or keep a column's name whatever its field is renamed to.
+
+```python
+from igni_artifacts_client.models import (
+    BiColumnName, BiConfigChange, BiConfigInput, BiRelationColumn, BiTypeConfig,
+)
+
+current = await dc.bi.config()
+impact = next(f for f in risk_type.definition.fields if f.name == 'impact')
+
+await dc.bi.set_config(BiConfigChange(
+    config=BiConfigInput(types=[
+        BiTypeConfig(
+            type_id=risk_type,
+            exclude_fields=['internal_notes'],
+            relation_columns=[
+                BiRelationColumn(type='mitigates', column='mitigated_by', direction='in'),
+                BiRelationColumn(type='depends_on', column='depends_on'),
+            ],
+            column_names=[BiColumnName(field_id=impact, column='impact')],
+        ),
+    ]),
+    if_version=current.version,
+))
+```
+
+```ts
+const current = await dc.bi.config();
+
+await dc.bi.setConfig({
+  config: {
+    types: [{
+      type_id: riskType,
+      exclude_fields: ["internal_notes"],
+      relation_columns: [{ type: "mitigates", column: "mitigated_by", direction: "in" }],
+      column_names: [{ field_id: impact, column: "impact" }],
+    }],
+  },
+  if_version: current.version,
+});
+```
+
+The type and the field may be passed as the things themselves or as their ids. Per type:
+
+| Setting | What it does |
+|---|---|
+| `exclude_fields` | Fields left out of the type's table, by name. A table field left out has no table of its own |
+| `relation_columns` | A column holding the ids of the documents each document relates to by a relation type (`out`, the default), or of those relating to it (`in`). From each document's newest version; dismissed relations are left out. Kept current like any other column |
+| `column_names` | A field's column, by the field's id, keeps this name through renames, so a dashboard built on it does not break |
+
+A change is made against the version it was read at: if somebody changed the configuration meanwhile, it is refused (409) and you read it again. One naming a type, field or field id that is not there, or a column the table already has, is refused too (422), with a sentence saying which. The tables are built again within moments. `dc.bi.status()` tells whether they are being built and how many changed documents are waiting.
+
 ## What to know
 
 - **It is the whole organisation's.** The login reads every document, whoever may open it, as an admin's export does. A tool that must show each person only what they may open reads through [Cypher](/docs/docchain/search-and-cypher) instead.
