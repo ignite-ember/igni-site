@@ -12,7 +12,7 @@ flowchart LR
 Approval belongs to the document. Whoever creates it says how it must be approved: in the igni app ("It needs approval") or in code. Its writers can change that later. Most documents never need one: a document with no policy is `not required`, and counts as approved wherever something requires it.
 
 ```python
-from igni_artifacts_client.models import ApprovalPolicyInput, Approver, ApproverKind, AtLeast
+from doc_chain.models import ApprovalPolicyInput, Approver, ApproverKind, AtLeast
 
 await doc_chain.chain.set_approval_policy(slug, ApprovalPolicyInput(
     approvers=[
@@ -41,7 +41,7 @@ await doc_chain.chain.set_approval_policy(slug, ApprovalPolicyInput(
 An approval can go through stages: a review, then a sign-off. Each stage has its own approvers and rule; an approver of a later stage decides only once every stage before it is met, and is told which comes first otherwise.
 
 ```python
-from igni_artifacts_client.models import (
+from doc_chain.models import (
     ApprovalPolicyInput, ApprovalStageInput, Approver, ApproverKind, AtLeast,
 )
 
@@ -59,7 +59,7 @@ await doc_chain.chain.set_approval_policy(slug, ApprovalPolicyInput(stages=[
 ## Deciding
 
 ```python
-from igni_artifacts_client.models import DecisionReason
+from doc_chain.models import DecisionReason
 
 await doc_chain.chain.approve(slug, n, DecisionReason(reason='Numbers checked against the ledger'))
 await doc_chain.chain.reject(slug, n, DecisionReason(reason='Q3 is missing'))

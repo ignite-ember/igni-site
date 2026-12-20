@@ -5,7 +5,7 @@ A **webhook** has DocChain call your backend with a watch's events, instead of y
 A watch has at most one webhook. Its owner sets it:
 
 ```python
-from igni_artifacts_client.models import WebhookSet
+from doc_chain.models import WebhookSet
 
 hook = await doc_chain.watches.set_webhook(watch, WebhookSet(url='https://backend.acme.example/docchain'))
 store_secret(hook.secret)      # shown this once
@@ -73,7 +73,7 @@ The headers:
 Check it before trusting a byte of the body. The clients do it for you:
 
 ```python
-from igni_artifacts_client import WebhookRejected, verify_webhook
+from doc_chain import WebhookRejected, verify_webhook
 
 try:
     batch = verify_webhook(raw_body, headers['X-DocChain-Signature'], load_secret())
@@ -82,7 +82,7 @@ except WebhookRejected:
 ```
 
 ```typescript
-import { verifyWebhook, WebhookRejected } from "@ignite-ember/artifacts-client";
+import { verifyWebhook, WebhookRejected } from "@ignite-ember/doc-chain";
 
 const batch = await verifyWebhook(rawBody, headers["x-docchain-signature"], loadSecret());
 ```
@@ -129,7 +129,7 @@ Whatever the setting:
 ## A full endpoint
 
 ```python
-from igni_artifacts_client import WebhookRejected, verify_webhook
+from doc_chain import WebhookRejected, verify_webhook
 
 @app.post('/docchain')
 async def docchain(request):

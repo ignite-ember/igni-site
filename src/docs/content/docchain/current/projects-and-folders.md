@@ -5,7 +5,7 @@ Every document belongs to one **project**. A project is what a team's documents 
 A project is made by name, unique in the organisation. Nothing makes one silently: the first document action in a folder that has none asks whether to join an existing project or make one with a name you type.
 
 ```python
-from igni_artifacts_client.models import CreateProject
+from doc_chain.models import CreateProject
 
 project = await doc_chain.create_project(CreateProject(name='Risk register'))
 found = await doc_chain.find_projects(q='risk')

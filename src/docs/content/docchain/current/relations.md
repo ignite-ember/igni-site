@@ -5,7 +5,7 @@ A **relation** links one document to another with a type and an optional weight:
 A version declares its relations in the same append as its content:
 
 ```python
-from igni_artifacts_client.models import AppendVersion, RelationDeclaration
+from doc_chain.models import AppendVersion, RelationDeclaration
 
 await doc_chain.chain.append(gateway_slug, AppendVersion(
     content=text,
@@ -27,7 +27,7 @@ await doc_chain.chain.append(gateway_slug, AppendVersion(
 A project may declare the types its documents may use, each with a description, and whether it carries access. With none declared, any type is allowed.
 
 ```python
-from igni_artifacts_client.models import RelationType, RelationVocabulary
+from doc_chain.models import RelationType, RelationVocabulary
 
 await doc_chain.graph.set_relation_types(project_id, RelationVocabulary(types={
     'depends_on': RelationType(description='Needs the other to work'),
@@ -44,7 +44,7 @@ Only the project's creator or an organisation admin sets them, in code or on Doc
 A relation declared with `proposed=True`, by a model say, waits as a candidate. Whoever may write its document confirms or dismisses it with a reason; the judgement is recorded beside the version, outside its hash.
 
 ```python
-from igni_artifacts_client.models import RelationDecision
+from doc_chain.models import RelationDecision
 
 await doc_chain.graph.decide_relation(relation_id, RelationDecision(state='confirmed', reason='Checked the call graph'))
 ```

@@ -51,7 +51,7 @@ WHERE rel.type = 'mitigates' AND rel.state = 'confirmed';
 By default every type has its table, with every field. An organisation admin changes that from code, through the SDK: leave fields out, add a column of the documents a document relates to, or keep a column's name whatever its field is renamed to.
 
 ```python
-from igni_artifacts_client.models import (
+from doc_chain.models import (
     BiColumnName, BiConfigChange, BiConfigInput, BiRelationColumn, BiTypeConfigInput, RelationDirection,
 )
 
@@ -75,7 +75,7 @@ await doc_chain.bi.set_config(BiConfigChange(
 ```
 
 ```ts
-import { RelationDirection } from "@ignite-ember/artifacts-client";
+import { RelationDirection } from "@ignite-ember/doc-chain";
 
 const current = await docChain.bi.config();
 

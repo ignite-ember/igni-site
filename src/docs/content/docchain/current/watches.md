@@ -5,7 +5,7 @@ A **watch** names a condition over documents and who is told. When a document st
 A watch is defined with:
 
 ```python
-from igni_artifacts_client.models import ConditionInput, NewWatch, WatchFires
+from doc_chain.models import ConditionInput, NewWatch, WatchFires
 
 watch = await doc_chain.watches.create(NewWatch(
     name='High risks opened',
@@ -41,7 +41,7 @@ A watch has:
 `fires='changed'` tells of each new version of a document that met the watch before it and meets it still: "a risk was updated", "a deployment changed". With `fields`, only a change to one of those fields counts.
 
 ```python
-from igni_artifacts_client.models import WatchFires
+from doc_chain.models import WatchFires
 
 await doc_chain.watches.create(NewWatch(
     name='Risk updated',
@@ -94,7 +94,7 @@ Events are written in an outbox in Postgres. `GET /docchain/watches/events?after
 Events are kept for a replay window: 7 days unless the organisation's admin changes it, from 1 to 90 days. A client can be away that long and catch up from its cursor. Older days are dropped whole, so the store stays bounded however many events the organisation's watches write.
 
 ```python
-from igni_artifacts_client.models import WatchSettingsChange
+from doc_chain.models import WatchSettingsChange
 
 print((await doc_chain.watches.settings()).retention_days)
 await doc_chain.watches.set_settings(WatchSettingsChange(retention_days=30))   # an organisation admin's to set

@@ -10,7 +10,7 @@ Loading thousands of documents, or changing who may open hundreds, is a handful 
 | `doc_chain.bulk_delete(BulkDelete(…))` | Up to 1,000 of the caller's documents deleted |
 
 ```python
-from igni_artifacts_client.models import (
+from doc_chain.models import (
     BulkAccess, BulkDelete, BulkDocument, BulkDocumentAccess, BulkDocuments, BulkVersion, BulkVersions,
 )
 

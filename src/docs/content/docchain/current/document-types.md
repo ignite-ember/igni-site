@@ -9,7 +9,7 @@ A type is defined with:
 ```python
 from uuid import uuid4
 
-from igni_artifacts_client.models import (
+from doc_chain.models import (
     FieldDefinitionInput, FieldType, StateDefinition, TransitionDefinition, TypeDefinitionInput,
 )
 
@@ -68,7 +68,7 @@ A condition (in an access rule or a watch) compares a field with `eq`, `ne`, `in
 A choice's key never changes: it is what `choices` lists and what documents store. `choice_details` adds to any of them, by key, a `label` people see, a `value` (a number queries read), and `retired`:
 
 ```python
-from igni_artifacts_client.models import ChoiceDetailInput, FieldDefinitionInput, FieldType
+from doc_chain.models import ChoiceDetailInput, FieldDefinitionInput, FieldType
 
 FieldDefinitionInput(
     name='classification', type=FieldType.CHOICE,
@@ -90,7 +90,7 @@ FieldDefinitionInput(
 `writers` names who may set a field: people, apps (`app:<id>`) or project groups (`group:<id>`), or the things themselves in the SDK. Anybody else who may write the document writes its other fields; that field keeps its value as it was, whether they leave it out or give it unchanged, and giving it another value is refused.
 
 ```python
-from igni_artifacts_client.models import FieldType
+from doc_chain.models import FieldType
 
 FieldDefinitionInput(name='security_rating', type=FieldType.NUMBER, writers=[rating_feed_app])
 ```
@@ -117,7 +117,7 @@ The service checks each transition against the type's definition at the moment i
 **A state can be closed to new relations** (`closed=True` on the state). A document in it keeps everything that relates to it, and a document already relating to it may keep doing so in its later versions, but a new relation to it is refused (`… is closed to new relations`). Use it for what is retired or superseded: a withdrawn control, an old edition. Moving the document out of the state opens it again.
 
 ```python
-from igni_artifacts_client.models import Move
+from doc_chain.models import Move
 
 typed = await doc_chain.chain.fields(slug)          # the type, each field's value, the state, and the moves you may make
 await doc_chain.chain.move(slug, Move(to='treated', reason='Control in place'))
@@ -128,7 +128,7 @@ await doc_chain.chain.move(slug, Move(to='treated', reason='Control in place'))
 A **computed** field is worked out from the document's own fields whenever a version is written, and kept in that version under its hash. It is then read like any field of the type it gives: filtered, compared in access rules and watches, exported to BI.
 
 ```python
-from igni_artifacts_client.models import ComputedResult, FieldType
+from doc_chain.models import ComputedResult, FieldType
 
 FieldDefinitionInput(name='score', type=FieldType.COMPUTED, expression='impact * likelihood', result=ComputedResult.NUMBER, filterable=True)
 FieldDefinitionInput(name='priority', type=FieldType.COMPUTED, expression="when(value(tier) * impact >= 20, 'high', 'normal')", result=ComputedResult.TEXT)
@@ -157,6 +157,28 @@ RETURN r.name AS name, r.f_likelihood * r.f_impact * coalesce(r.f_weight, 1) AS 
 ORDER BY score DESC
 ```
 
+## Defining a type from code
+
+`define_type` is safe to call every time your code starts: it makes the type if the project has none of that name, leaves it as it is if nothing changed (no new version), and changes it otherwise, with the usual checks.
+
+```python
+from doc_chain.models import FieldDefinitionInput, FieldType, TypeDefinitionInput
+
+ASSET = TypeDefinitionInput(name='asset', fields=[
+    FieldDefinitionInput(name='owner_team', type=FieldType.TEXT),
+    FieldDefinitionInput(name='impact', type=FieldType.NUMBER, scale=0),
+])
+
+defined = await doc_chain.define_type(register, 'asset', ASSET)
+print(defined.outcome, defined.type.version)        # created / unchanged / changed
+```
+
+**Fields keep their ids by name.** A field, table column or state you send without an id keeps the id of the one with that name, so a definition written out in full each time changes the type instead of replacing its fields, and documents keep their values. Between versions of a type:
+
+- **A field added** is new: documents written before have no value for it (a required one shows "missing" until their next version).
+- **A field dropped** is gone from new versions and from what is shown; older versions keep their values, signed in their hash. Re-adding the name later makes a new field, so retire a field (`retired=True`) instead of dropping it when its values should stay in view.
+- **A field renamed** keeps its values when you give its id.
+
 ## Changing a type while it is in use
 
 Definitions are versioned: every change is recorded with who and when, and each document version records the definition version it was checked against, so the past always reads as it was written.
@@ -177,7 +199,7 @@ The graph follows: a new filterable field gets its index (`CREATE INDEX IF NOT E
 A type can grant access to its documents through **access rules.** See [Access](/docs/docchain/access#access-rules-on-a-type) for the full details. Each rule grants read, write or create to a group, role or app's end users, optionally filtered by conditions on fields, state or reachability through relations.
 
 ```python
-from igni_artifacts_client.models import AccessRuleInput, ConditionInput
+from doc_chain.models import AccessRuleInput, ConditionInput
 
 TypeDefinitionInput(
     name='contract',
@@ -195,7 +217,7 @@ TypeDefinitionInput(
 ## Administering fields
 
 ```python
-from igni_artifacts_client.models import FieldDefinitionInput, FieldType, LibraryFieldChange
+from doc_chain.models import FieldDefinitionInput, FieldType, LibraryFieldChange
 
 # A field defined once for the project, used by several types: the same id, type and choices on each.
 await doc_chain.save_library_field(register, 'data_classification', LibraryFieldChange(
@@ -220,7 +242,7 @@ FieldDefinitionInput(name='data_classification', type=FieldType.CHOICE, library=
 Deleting a document removes it, its versions and its text. A tombstone remains: its id, its last version's number and hash, and when it was deleted, never its title or anything it said. So a reference to it (a relation another version pinned, an id kept in another system) reads "removed", not nothing:
 
 ```python
-from igni_artifacts_client.models import ResolveDocuments
+from doc_chain.models import ResolveDocuments
 
 found = await doc_chain.resolve_documents(ResolveDocuments(ids=[control_id, other_id]))
 for d in found.documents:
