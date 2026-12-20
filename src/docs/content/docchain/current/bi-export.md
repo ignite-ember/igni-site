@@ -47,7 +47,7 @@ WHERE rel.type = 'mitigates' AND rel.state = 'confirmed';
 ## What to know
 
 - **It is the whole organisation's.** The login reads every document, whoever may open it, as an admin's export does. A tool that must show each person only what they may open reads through [Cypher](/docs/docchain/search-and-cypher) instead.
-- **Rows are worked out as they are read:** each document's newest version and last state change, by index. Typical dashboards are fine; for a heavy report over a very large organisation, ask us about a materialized view.
+- **What it costs.** Measured on a laptop's Postgres at its default settings: at 100,000 documents, counts and group-bys take under 100 ms and queries over field values about 0.3 s; at 1,000,000, a count takes 0.7 s, a group-by on state 1.7 s, a query over field values about 3 s, and importing a whole type of 800,000 rows 5 s. A preview of 1,000 rows or one document by id is instant at any size. That suits BI tools that refresh on a schedule; for a live dashboard over a million documents, ask us about a materialized view.
 - **A type change waits briefly for a running BI query** on the old views, up to five seconds, and then asks to be tried again.
 - **Not included:** document text, comments and drafts, and decisions and approvals.
 
