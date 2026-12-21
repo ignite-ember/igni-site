@@ -52,6 +52,8 @@ An organisation admin switches DocChain on for the app in igni's portal. An app 
 | `doc_chain.chain` | One document: `start` (publish version 1), `append`, `read` (every version), `version`, `page`, `delete`, `verify` (check the hash chain), `lineage`, `passages`, `staleness`, `stale`, holds, sources, drafts (`read_draft`, `save_draft`, `drop_draft`, `publish_draft`), `set_writers`, `transfer`, a typed document's `fields` and `move` (to another state), `who_has_access`, `access_log` |
 | `doc_chain.graph` | Across documents: `cypher`, `cypher_many`, `search` (by meaning), `similar`, `relations`, `path`, `project_relations`, `project_links`, `decide_relation`, `set_relation_types` |
 | `doc_chain.watches` | Watches: `create`, `list`, `get`, `update`, `pause`, `resume`, `delete`, `events`, `set_webhook`, `remove_webhook`, `recipients`, `settings`, `set_settings` |
+| `doc_chain.bi` | The BI export, an organisation admin's: `status`, `config`, `set_config` |
+| `doc_chain.storage` | An organisation's graph, an igni super admin's: `organisation`, `set`, `remove`, `replicas`, `add_replica`, `remove_replica` ([Scaling the graph](/docs/docchain/scaling-the-graph#setting-it-up-from-code)) |
 | `doc_chain` | Everything else: documents and folders, projects, sharing, access requests, comments and the room, types (`create_type`, `read_type`, `change_type`, `list_types`, `type_history`, `delete_type`), groups (`create_group`, `add_group_member`, `remove_group_member`, `rename_group`, `list_groups`, `group_history`, `delete_group`), bulk (`bulk_documents`, `bulk_versions`, `bulk_access`, `bulk_delete`) and `follow_watches` |
 
 Every request is built from its model in `doc_chain.models`; every answer is a model too.

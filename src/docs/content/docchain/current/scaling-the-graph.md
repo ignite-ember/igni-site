@@ -23,6 +23,39 @@ An organisation's graph can run on several databases, its **replicas**. Neo4j Co
 
 A super admin adds and removes replicas on DocChain's site, under Document storage › the organisation › Replicas. The last ready replica can't be removed. An organisation with no replicas keeps working on its one graph.
 
+## Setting it up from code
+
+An igni super admin can set each organisation's graph from code, instead of on DocChain's site. A deployment with an organisation per customer can then switch DocChain on for each new customer from a script. Any organisation that has approved DocChain can be named, not only the super admin's own.
+
+```python
+from doc_chain.models import GraphConnection, NewReplica
+
+graph = await doc_chain.storage.set(customer_org, GraphConnection(
+    uri='bolt://graph-1.internal:7687', username='neo4j', password=secret, database=f'org{number}',
+))
+print(graph.graph.configured)        # True: DocChain is on for that organisation
+
+await doc_chain.storage.add_replica(customer_org, NewReplica(
+    name='reads-1', uri='bolt://graph-2.internal:7687', username='neo4j', password=secret, database=f'org{number}',
+))
+```
+
+```typescript
+const graph = await docChain.storage.set(customerOrg, {
+  uri: "bolt://graph-1.internal:7687", username: "neo4j", password: secret, database: `org${number}`,
+});
+console.log(graph.graph.configured);   // true: DocChain is on for that organisation
+
+await docChain.storage.addReplica(customerOrg, {
+  name: "reads-1", uri: "bolt://graph-2.internal:7687", username: "neo4j", password: secret, database: `org${number}`,
+});
+```
+
+- **The graph is checked before it is kept.** DocChain connects and checks it is Neo4j 5 or later. One that does not answer is refused with the reason, and nothing changes.
+- **The password never comes back.** It is kept encrypted, as on the site.
+- **`remove`** switches DocChain off for the organisation and leaves the graph itself untouched. `replicas` lists the replicas and their states, and `remove_replica` stops using one.
+- **Only an igni super admin.** An organisation admin or an app is refused, and an organisation that has not approved DocChain is not found.
+
 ## What runs out first
 
 Measured on one organisation of 1,000,000 documents, on a 10-core machine with a 1.5 GB heap and a 1.5 GB page cache. These are a single machine's numbers; what to size from is which limit each read reaches first.
