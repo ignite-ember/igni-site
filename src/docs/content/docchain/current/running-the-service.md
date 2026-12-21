@@ -25,6 +25,10 @@ The service refuses to start without igni server's address, its own public addre
 | `watch_webhook_give_up_hours` | `24` | How long a webhook may be refused before it is marked failing |
 | `watch_retention_days` | `7` | The replay window until an organisation's admin sets its own |
 
+## Workers
+
+The service runs one process unless told otherwise, and one process works on one core. Set `WEB_CONCURRENCY` to the cores the service has, so its processes share the load; a bulk load then scales by sending its calls in parallel. Measured on a 4-core machine shared with the graph: one process loaded 18 documents a second, and four processes with four calls at a time loaded 29. Give the graph cores of its own too: indexing each new version for search takes about a quarter of a load's time there.
+
 ## Keeping it
 
 Back up the PostgreSQL databases: they are the record. Each organisation's graph can be rebuilt from them, and a graph can have replicas that all hold the whole graph; a super admin adds them on DocChain's site.

@@ -129,6 +129,9 @@ const classification: FieldDefinitionInput = {
 
 - **Relabelling changes no document.** Documents keep the key; the label is what people see.
 - **A retired choice stays where it is.** A document that has it keeps it, through any later version; a new value may not take it (`classification: legacy is retired`). At least one choice stays offered, and a default is never retired.
+- **Each label is its own.** Two choices of a field never show the same label, in any case.
+- **A removed key never comes back.** A key taken off `choices` is kept by DocChain in the field's `removed_choices`, and offering it again is refused: old versions still hold it, signed, so it must keep meaning what it meant. To keep a way back, retire a choice instead of removing it.
+- **Fixed choices.** With `fixed_choices` on, the keys, their order, their numbers and their retirement stay as they are, and only labels change. Use it for a set other systems depend on, such as a classification scheme. Only an organisation admin turns it off.
 - Table columns take labels and numbers, not retirement.
 
 ### A field only some may write
@@ -215,7 +218,7 @@ const computed: FieldDefinitionInput[] = [
 - **A missing input makes it missing,** never zero; so does dividing by zero. An expression that can't be worked out for the values given (a date added to a number, say) refuses the version and says so, so a wrong expression is never mistaken for missing data.
 - **Nobody writes it.** Nothing but those, and the document's own fields, ever runs.
 - **What it reads stays:** a field it reads cannot be removed while it does.
-- **As written.** Each version keeps the value it was written with: what was shown is what is signed. A changed expression applies from each document's next version; `bulk_versions` writes them all at once when every document should follow it now.
+- **As written, and current.** Each version keeps the value it was written with, under its hash: what was shown is what is signed. Everything else shows the current value, worked out from the document's current values under the type as it is now: reads, filters, access rules, watches, the graph and the BI export. So a changed expression, or a changed number behind a choice, reaches every document at once, with no new version written and nothing rewritten. A changed expression that some current document can't work out is refused, naming the documents.
 
 A one-off calculation still belongs in the query:
 
@@ -270,7 +273,8 @@ Definitions are versioned: every change is recorded with who and when, and each 
 |---|---|
 | Add a field, a choice, a state, a transition | Takes effect at once |
 | Make a field required | Existing documents are flagged "missing: …" and need it on their next version |
-| Remove a field | Gone from new versions; old versions keep their value, in their hash |
+| Remove a field | Deleted: hidden everywhere, its values kept in the old versions; restorable for 30 days (below) |
+| Change an expression, or a choice's number | Every document shows the new computed value at once; no version is written. Refused when a current document can't work it out |
 | Change a field's type | Refused when an existing value does not convert, naming the documents that block it |
 | Remove a choice or a state in use | Refused while a document's head uses it, naming which; or allowed with a mapping to another |
 | Rename | Free: values and hashes use the permanent id; the graph's property and label follow the new name, so Cypher written with the old name needs changing |
@@ -343,9 +347,33 @@ const onAType: FieldDefinitionInput = {
 | `field_groups` on the type, `group` on a field | Named sections the fields are shown in, in order |
 | `protected` | Never removed, never given another type; only an organisation admin takes the protection off |
 | `retired` | No longer written: every document keeps its value, carried into each new version. Un-retire it to bring it back as it was; remove it from the type to remove it |
+| `fixed_choices` | A choice field's keys, order, numbers and retirement stay as they are; only labels change. Only an organisation admin turns it off |
 | `library` | The field is the project's library field of that name: its type, choices and expression are the library's, the same on every type using it. The type keeps only `required`, `group`, `protected` and `retired` |
 
 **Changing a library field changes every type using it,** in one change, each through the usual checks: when the documents of one type would not keep their values, nothing changes and the answer names them. A library field some type uses is not removed; `doc_chain.field_library(register)` lists each field with the types using it.
+
+### A deleted field, and bringing it back
+
+A field left out of a type's next definition is deleted, not dropped. It goes from every read, filter, graph property and BI column, and no new version takes a value for it. Its values stay in every old version, signed in its hash, and nothing ever removes them: removing them would break the chain.
+
+The type keeps it in `deleted_fields`, with when and by whom:
+
+```python
+kind = await doc_chain.read_type(risk)
+for gone in kind.definition.deleted_fields:
+    print(gone.field.name, gone.deleted_at, gone.deleted_by)
+```
+
+```typescript
+const kind = await docChain.readType(risk);
+for (const gone of kind.definition.deleted_fields ?? []) {
+  console.log(gone.field.name, gone.deleted_at, gone.deleted_by);
+}
+```
+
+- **Restored within 30 days.** Give the field again, by its name or its id, as the same field type, and it comes back with every document's value.
+- **After 30 days it stays deleted.** Its id is refused, and its name makes a new, empty field.
+- **Retiring is the other way.** A retired field stays in view with its values, and only new writes stop. Delete a field when it should disappear.
 
 ## A deleted document is still known as deleted
 
