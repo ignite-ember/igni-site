@@ -45,6 +45,22 @@ const projects = await docChain.findProjects();
 
 An organisation admin switches DocChain on for the app in igni's portal. An app opens public documents, its own, documents shared with the whole organisation, and a private document once its owner names the app (`app:<app id>`), as they would name a colleague. It never opens a document shared with an email domain, nor anything in another organisation.
 
+### Acting for somebody
+
+An app carrying out one of its people's requests says whom it acts for. DocChain records them beside the app, in the hash, on each version and decision the app writes, so the record shows both: the app that wrote it, and the person it wrote for. It's the app's word: DocChain doesn't look the id up, and it changes nothing the app may do. Only an app may say it; a person or a space acts for itself (422).
+
+```python
+for_ada = doc_chain.acting_for('u_ada')  # the same connection; every call says whom it acts for
+await for_ada.chain.append(slug, AppendVersion(content='…', base_n=3))
+```
+
+```typescript
+const forAda = docChain.actingFor("u_ada"); // the same connection; every call says whom it acts for
+await forAda.chain.append(slug, { content: "…", base_n: 3 });
+```
+
+On the wire it's the `X-DocChain-Acting-For` header. Versions, decisions and `bi.versions` show it as `acting_for`.
+
 ## Where the calls are
 
 | Namespace | What it holds |
@@ -52,6 +68,8 @@ An organisation admin switches DocChain on for the app in igni's portal. An app 
 | `doc_chain.chain` | One document: `start` (publish version 1), `append`, `read` (every version), `version`, `page`, `delete`, `verify` (check the hash chain), `lineage`, `passages`, `staleness`, `stale`, holds, sources, drafts (`read_draft`, `save_draft`, `drop_draft`, `publish_draft`), `set_writers`, `transfer`, a typed document's `fields` and `move` (to another state), `who_has_access`, `access_log` |
 | `doc_chain.graph` | Across documents: `cypher`, `cypher_many`, `search` (by meaning), `similar`, `relations`, `path`, `project_relations`, `project_links`, `decide_relation`, `set_relation_types` |
 | `doc_chain.watches` | Watches: `create`, `list`, `get`, `update`, `pause`, `resume`, `delete`, `events`, `set_webhook`, `remove_webhook`, `recipients`, `settings`, `set_settings` |
+| `doc_chain.bi` | The BI export, an organisation admin's: `status`, `config`, `set_config` |
+| `doc_chain.storage` | An organisation's graph, an igni super admin's: `organisation`, `set`, `remove`, `replicas`, `add_replica`, `remove_replica` ([Scaling the graph](/docs/docchain/scaling-the-graph#setting-it-up-from-code)) |
 | `doc_chain` | Everything else: documents and folders, projects, sharing, access requests, comments and the room, types (`create_type`, `read_type`, `change_type`, `list_types`, `type_history`, `delete_type`), groups (`create_group`, `add_group_member`, `remove_group_member`, `rename_group`, `list_groups`, `group_history`, `delete_group`), bulk (`bulk_documents`, `bulk_versions`, `bulk_access`, `bulk_delete`) and `follow_watches` |
 
 Every request is built from its model in `doc_chain.models`; every answer is a model too.

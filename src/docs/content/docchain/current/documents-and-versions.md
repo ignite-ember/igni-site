@@ -38,6 +38,7 @@ Each version is immutable once written. A version records:
 - `content_hash`: the SHA256 hash of content, part of the chain so an auditor can verify every version matches its hash.
 - `created_at`: when it was written.
 - `session_id`: the igni session that wrote it (if from an agent).
+- `acting_for`: whom the app writing it said it acts for, in the hash ([The SDK](/docs/docchain/the-sdk), "Acting for somebody").
 
 The hash chain grows from version to version. `verify()` on the chain checks every link.
 
