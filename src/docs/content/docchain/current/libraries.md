@@ -31,6 +31,8 @@ print(taken.copy_project_id)        # a read-only project of your organisation, 
 
 - **A project of your own,** named after the library, readable by everyone in your organisation, written by nobody in it. Its types change only with the library's releases.
 - **Every release is copied in as soon as it is published:** a document per released document, each version's text and typed values, its relations among the library's documents. Each copy is checked against the published version's hash as it is written; a copy that does not match is not kept, and the reason is shown on the library.
+- **Large releases go in chunks** of 250 documents, each written as one change: a copy that fails stops after the last chunk it finished and carries on from there when it is tried again. Copying 5,000 documents takes about a minute and a half.
+- **Only into organisations where DocChain is on.** A library can't be offered to an organisation id that has no DocChain on this server, and nothing is copied into one where it has been switched off.
 - **A later release** arrives as new versions of the copies, and new documents as new copies. A document left out of a release stays, marked withdrawn, so what you related to it stays too.
 - **Relate your own documents to the copies** as to any document: `RelationDeclaration(type='implements', target=copy)`, pinned to the copy's version.
 
