@@ -34,7 +34,11 @@ await doc_chain.bulk_delete(BulkDelete(slugs=[done.documents[1]]))
 
 **All or nothing.** The whole request is one transaction. An item refused refuses the request, named by its place (`Item 2 (pricing): …`, with the status the single request would have answered), and nothing of it is kept.
 
-**Bulk all the way down.** The caller's right to each document is decided once for the whole request, the graph is written in one transaction whatever the number of documents, the access log once, and search indexes the new versions in one pass after the commit. Five items and fifty cost the graph the same number of round trips.
+- **Another writer at the same moment.** When someone else changes a document in the request first, the request answers `409` naming that item (`Item 2 (pricing): Another writer changed this at the same time; send the call again.`). Nothing of the request is kept, so sending it again is safe.
+- **Any other failure.** Any step that fails part-way through answers `500`, and nothing of the request is kept. No part of a bulk request is ever half-written.
+- **People are told once.** Notifications for the whole request go out once it is kept, one per person, never for a request that was refused.
+
+**Bulk all the way down.** The caller's right to each document is decided once for the whole request, the graph is written in one transaction whatever the number of documents, the access log once, and search indexes the new versions in one pass after the commit. Five items and fifty cost the graph the same number of round trips. What each item still costs on its own is a small, fixed number of database statements, the same for item 2 as for item 1,000, and tested to stay that way.
 
 **Sent again, it changes nothing.** `bulk_documents` names each document by your own `doc_id`, so the same item sent again is the same document, and each answer says what the item did:
 

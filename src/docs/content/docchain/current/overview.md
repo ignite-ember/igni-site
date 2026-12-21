@@ -22,7 +22,7 @@ igni server does not proxy document traffic. The documents service ships its ign
 
 - **PostgreSQL:** stores documents, versions, comments, decisions, types, groups and watches, in a database per organisation.
 - **Redis:** holds drafts and presence, in a database per organisation.
-- **Neo4j**: each organisation has its own graph, and DocChain is off for an organisation until it has one. The service persists it; a super admin enters its address on the documents service's own site (`/settings` on its hostname, signed in through igni), not in this portal.
+- **A graph (DozerDB or Neo4j):** each organisation has a graph database of its own, and DocChain is off for an organisation until it has one. With DozerDB or Neo4j Enterprise, many organisations share one server, each in its own database. Neo4j Community holds one database per server. The graph is rebuilt from PostgreSQL whenever needed, so it is never the only copy. The service persists it; a super admin enters its address on the documents service's own site (`/settings` on its hostname, signed in through igni), not in this portal.
 - **An embedder** (optional): `embedder_url` enables search by meaning. Without it, documents still publish, open and sync, and search answers `available: false` so a client can say "search is not set up here" instead of "nothing found".
 
 When search is on, it works out which documents you may open *before* ranking anything — a vector index cannot answer an access question, so it is never asked to.
@@ -33,7 +33,7 @@ The extension installs the **archivist**, an agent of its own, with 19 tools inc
 
 The extension also replaces four sections of igni's main prompt — what the main agent is told about project knowledge, durable knowledge, reading, and the project's documents — so the main agent knows to hand that work to the archivist.
 
-The archivist's Cypher runs in the service, not on your machine. `docchain_cypher` and `docchain_ask` send a query to `POST /v1/docchain/cypher`. The service runs it in a read-only session and rewrites it first so that every node it can touch is a document the caller may open, in the folder's project. A lineage path through a document you cannot open stops there. Procedure calls, several statements and writes are refused. A query runs for at most 10 seconds and returns at most 200 rows.
+The archivist's Cypher runs in the service, not on your machine. `docchain_cypher` and `docchain_ask` send a query to `POST /v1/docchain/cypher`. The service runs it in a read-only session and rewrites it first so that every node it can touch is a document the caller may open, in the folder's project. A lineage path through a document you cannot open stops there. Procedure calls, several statements and writes are refused. The archivist's queries run for at most 10 seconds and return at most 200 rows, short enough for a model to read. Your own code has wider limits through the SDK: up to 10,000 rows with whole values, your own `$parameters`, and every project you may open. See [Search and Cypher](/docs/docchain/search-and-cypher).
 
 **Switching it off.** DocChain reaches a group only when an org admin switches its extension on for that group. Switched off, the archivist and its tools are gone, and igni's own prompt tells the agent there is nowhere to file project knowledge this session: it says so plainly rather than promising to record something, and it will not file a codebase convention into your personal memory instead. See [Administering your organisation](/docs/server/administering-your-organisation).
 
@@ -47,9 +47,17 @@ The archivist's Cypher runs in the service, not on your machine. `docchain_cyphe
 - **Relations:** Connections between documents, optionally pinned to versions. Relation types carry information about whether a relation grants access to another document.
 - **Groups and access:** A project's own groups hold people and apps. A type or document may name groups, roles, person fields and relations to grant access.
 - **Access rules:** Grant read, write or create on a type's documents to groups or roles, optionally filtered by conditions: field values, states, or reachability through relations.
-- **Watches:** Tell when documents start or stop meeting a condition, or when a moment comes, and who to notify. Events are kept for a replay window and read through the SDK or sent to a webhook.
+- **Watches:** Tell when documents start or stop meeting a condition, or when a moment comes, such as thirty days before a review is due, and who to notify. Events are kept for a replay window and read through the SDK or sent to a webhook.
 - **DocChain's site:** the service's own web pages. Everybody sees the projects and what they define; the organisation's admins also see every document, every way in and every watch.
 - **Decisions and approvals:** A document or a transition may require approval. The approvers and their decision are kept in a hash-chained ledger.
+- **Search and Cypher:** Search by meaning, or ask the graph anything in read-only Cypher, always narrowed to what the caller may open. A project can save named queries so that everybody runs a metric the same way.
+- **Bulk calls:** Publish, version, share or delete up to 1,000 documents in one request, all or nothing, with the same checks as one at a time. A load can also be eventual, written to PostgreSQL at once and to the graph a moment later.
+- **Libraries:** One organisation releases a project's documents to others, such as a standards body's controls or a vendor's templates. Each organisation that accepts holds a read-only copy of every release and relates its own documents to it.
+- **The BI export:** An organisation's documents in its BI tool, as a table per type and a column per field, kept a second or two behind.
+
+## Proven on a cloud machine
+
+On one 4-core cloud machine running igni server and DocChain, with one DozerDB server holding two organisations, 10,019 documents were loaded in about 10 minutes, released in 4 seconds, and copied into the second organisation in about 13 minutes, with no errors. The PostgreSQL record is the source of truth throughout, and every graph, including replicas, is rebuilt from it. To serve more readers, add graph replicas or move a busy organisation to its own server; see [Scaling the graph](/docs/docchain/scaling-the-graph).
 
 ## Licence
 
@@ -69,5 +77,8 @@ A refused request gets `403` with a JSON body naming the module, state and reaso
 - **[Watches](/docs/docchain/watches)** — tell when a condition is met.
 - **[DocChain's site](/docs/docchain/the-site)** — projects, types and groups, and the admins' whole picture.
 - **[The SDK](/docs/docchain/the-sdk)** — using DocChain from your own code.
+- **[Bulk operations and consistency](/docs/docchain/bulk-and-consistency)** — many documents in one request.
+- **[Libraries](/docs/docchain/libraries)** — releasing documents to other organisations.
+- **[Scaling the graph](/docs/docchain/scaling-the-graph)** — replicas, sizing a graph server, and what runs out first.
 - **[Running the documents service](/docs/server/running-the-documents-service)** — deploying the service.
 - **[Administering your organisation](/docs/server/administering-your-organisation)** — switching the extension on for a group.
