@@ -47,6 +47,17 @@ for edge in lineage.dependents:
 print(lineage.hidden, 'more you cannot see')
 ```
 
+```typescript
+const lineage = await docChain.chain.lineage(slug);     // { n: … } for an earlier version
+for (const edge of lineage.sources ?? []) {
+  console.log(edge.source_title, edge.pinned_n, edge.source_head_n, edge.state, edge.is_stale);
+}
+for (const edge of lineage.dependents ?? []) {
+  console.log(edge.dependent_title, "built on version", edge.pinned_n);
+}
+console.log(lineage.hidden, "more you cannot see");
+```
+
 Dependents are not scoped to the version you asked about: the question before changing a document is "who do I break", and most dependents are pinned to an earlier version. Edges whose far end you cannot open are removed and counted in `hidden`, so the answer reads "built on 3 documents, 1 you cannot see" rather than quietly being shorter.
 
 ## Bringing a document up to date
@@ -57,6 +68,13 @@ Because the edge keeps `pinned_n` and the source has a newer head, the change be
 for row in (await doc_chain.chain.stale()).rows:            # your documents standing on something that moved, furthest behind first
     ...
 tree = await doc_chain.chain.staleness(slug)             # the out-of-date tree a document is in
+```
+
+```typescript
+for (const row of (await docChain.chain.stale()).rows ?? []) {   // your documents standing on something that moved, furthest behind first
+  // …
+}
+const tree = await docChain.chain.staleness(slug);      // the out-of-date tree a document is in
 ```
 
 ## Passage citations

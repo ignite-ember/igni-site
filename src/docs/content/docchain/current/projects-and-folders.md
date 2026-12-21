@@ -11,6 +11,11 @@ project = await doc_chain.create_project(CreateProject(name='Risk register'))
 found = await doc_chain.find_projects(q='risk')
 ```
 
+```typescript
+const project = await docChain.createProject({ name: "Risk register" });
+const found = await docChain.findProjects({ q: "risk" });
+```
+
 A project defines what its documents may carry:
 
 - **Document types**: fields, states, transitions and access rules ([Document types](/docs/docchain/document-types)).

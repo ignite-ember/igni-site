@@ -204,3 +204,29 @@ describe('the id derivation itself', () => {
     }
   })
 })
+
+describe('a Python and TypeScript example is one switch', () => {
+  test('each pair on an article renders as one group with a language toggle', async () => {
+    const doc = DOCS.find((d) => d.package === 'docchain' && d.slug === 'access')!
+    const pairs = doc.content.match(/^```python\n/gm)?.length ?? 0
+    renderArticle(doc.package, doc.slug)
+
+    await waitFor(() => expect(document.querySelectorAll('.code-group')).toHaveLength(pairs))
+    expect(pairs).toBeGreaterThan(0)
+    await userEvent.click(screen.getAllByRole('button', { name: 'TypeScript' })[0])
+    const shown = document.querySelector('.code-group')!.textContent ?? ''
+    expect(shown).toContain('@ignite-ember/doc-chain')
+  })
+
+  test('every Python example on a DocChain page has its TypeScript twin right after it', () => {
+    for (const doc of DOCS.filter((d) => d.package === 'docchain')) {
+      const blocks = [...doc.content.matchAll(/^```(\S+)\n[\s\S]*?^```\n/gm)]
+      blocks.forEach((block, i) => {
+        if (block[1] !== 'python') return
+        const next = blocks[i + 1]
+        const between = next ? doc.content.slice(block.index! + block[0].length, next.index) : 'end'
+        expect(next && ['typescript', 'ts'].includes(next[1]) && between.trim() === '', `${doc.slug}: Python block ${i}`).toBe(true)
+      })
+    }
+  })
+})

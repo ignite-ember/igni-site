@@ -17,6 +17,17 @@ await doc_chain.chain.append(gateway_slug, AppendVersion(
 ))
 ```
 
+```typescript
+await docChain.chain.append(gatewaySlug, {
+  content: text,
+  base_n: 3,
+  relations: [
+    { type: "depends_on", target: authSlug, weight: 5, rationale: "Calls it on every request" },
+    { type: "depends_on", target: billingSlug, weight: 2 },
+  ],
+});
+```
+
 - **Pinned to a version.** Each relation points at one version of a document the writer may open: `target_n`, or the target's head when left out. The target version's hash goes into the declaring version's hash.
 - **Carried over.** A version that declares no relations keeps its predecessor's.
 - **Weight.** Optional, and whatever a traversal should sum: a cost, a distance. Zero or more, up to 1,000,000,000, kept to six decimals. Never negative, because a cheapest route assumes no step makes it cheaper; keep a strength as a cost (1 − strength, say), or in metadata.
@@ -35,6 +46,15 @@ await doc_chain.graph.set_relation_types(project_id, RelationVocabulary(types={
 }))
 ```
 
+```typescript
+await docChain.graph.setRelationTypes(projectId, {
+  types: {
+    depends_on: { description: "Needs the other to work" },
+    part_of: { description: "A unit inside another", carries_access: "read" },
+  },
+});
+```
+
 Only the project's creator or an organisation admin sets them, in code or on DocChain's site.
 
 **Carrying access.** A type with `carries_access` gives a document related by it the readers (`read`), or the readers and writers (`write`), of the document it points to, however long the chain of such relations, cycles included. Only confirmed relations of current versions carry, and only the people, apps, end users and groups named, never how widely a document is shared. See [Access](/docs/docchain/access#relations-that-carry-access).
@@ -47,6 +67,10 @@ A relation declared with `proposed=True`, by a model say, waits as a candidate. 
 from doc_chain.models import RelationDecision
 
 await doc_chain.graph.decide_relation(relation_id, RelationDecision(state='confirmed', reason='Checked the call graph'))
+```
+
+```typescript
+await docChain.graph.decideRelation(relationId, { state: "confirmed", reason: "Checked the call graph" });
 ```
 
 ## Reading relations

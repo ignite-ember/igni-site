@@ -104,6 +104,11 @@ webhook = (await doc_chain.watches.get(watch)).webhook
 print(webhook.state, webhook.delivered_seq, webhook.delivered_at, webhook.last_error)
 ```
 
+```typescript
+const webhook = (await docChain.watches.get(watch)).webhook;
+console.log(webhook?.state, webhook?.delivered_seq, webhook?.delivered_at, webhook?.last_error);
+```
+
 An organisation's admins see every watch's webhook, and whether it is failing, on DocChain's site.
 
 **Redirects are not followed.** Give the endpoint's final address.
@@ -145,4 +150,26 @@ async def docchain(request):
         await queue.put((event.slug, [r.email for r in event.recipients]))
     await remember(key)
     return Response(status_code=200)
+```
+
+```typescript
+import { verifyWebhook, WebhookRejected } from "@ignite-ember/doc-chain";
+
+// An Express-style handler; read the raw body, not parsed JSON, so the signature checks.
+async function handle(req: { body: Buffer; header(name: string): string | undefined }, res: { sendStatus(code: number): void }) {
+  let batch;
+  try {
+    batch = await verifyWebhook(req.body, req.header("X-DocChain-Signature") ?? "", loadSecret());
+  } catch (error) {
+    if (error instanceof WebhookRejected) return res.sendStatus(401);
+    throw error;
+  }
+  const key = req.header("Idempotency-Key") ?? "";
+  if (await taken(key)) return res.sendStatus(200);
+  for (const event of batch.events) {
+    await queue.put([event.slug, event.recipients.map((r) => r.email)]);
+  }
+  await remember(key);
+  res.sendStatus(200);
+}
 ```

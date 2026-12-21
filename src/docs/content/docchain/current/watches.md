@@ -22,6 +22,24 @@ watch = await doc_chain.watches.create(NewWatch(
 ))
 ```
 
+```typescript
+import { WatchFires } from "@ignite-ember/doc-chain";
+
+const watch = await docChain.watches.create({
+  name: "High risks opened",
+  project_id: register,
+  type_id: riskType,
+  condition: {
+    all: [
+      { field: "impact", op: "gte", value: 4 },
+      { state: ["open"] },
+    ],
+  },
+  fires: WatchFires.ENTERING,
+  notify: ["group:<committee>", "field:owner"],
+});
+```
+
 A watch has:
 
 - `id`, `name`: identifier and display name.
@@ -51,6 +69,19 @@ await doc_chain.watches.create(NewWatch(
     notify=['field:owner'],
     skip_actor=True,          # whoever made the change is not told of it
 ))
+```
+
+```typescript
+import { WatchFires } from "@ignite-ember/doc-chain";
+
+await docChain.watches.create({
+  name: "Risk updated",
+  type_id: riskType,
+  fires: WatchFires.CHANGED,
+  fields: ["impact", "likelihood", "owner"],
+  notify: ["field:owner"],
+  skip_actor: true,          // whoever made the change is not told of it
+});
 ```
 
 - **Once per version.** DocChain remembers the version it last saw each document at; a retry tells of nothing twice.
@@ -100,6 +131,11 @@ print((await doc_chain.watches.settings()).retention_days)
 await doc_chain.watches.set_settings(WatchSettingsChange(retention_days=30))   # an organisation admin's to set
 ```
 
+```typescript
+console.log((await docChain.watches.settings()).retention_days);
+await docChain.watches.setSettings({ retention_days: 30 });   // an organisation admin's to set
+```
+
 The admins can also set it on DocChain's site, on the Watches page. A shorter window drops the older days at the next pass; a client whose cursor is older than the window gets `410` and starts again from `0`, reading the documents it cares about afresh.
 
 ## The SDK
@@ -124,6 +160,26 @@ async for batch in doc_chain.follow_watches(after=saved_cursor):
 batch = await doc_chain.watches.events(after=cursor)
 ```
 
+```typescript
+// Create and manage
+let watch = await docChain.watches.create({ name: "High risks opened", type_id: riskType /* … */ });
+watch = await docChain.watches.update(watch, { if_version: watch.version, notify: [/* … */] });
+await docChain.watches.pause(watch);
+await docChain.watches.resume(watch);   // what meets it now is recorded, not announced
+await docChain.watches.delete(watch);
+
+// Follow events
+for await (const batch of docChain.followWatches(savedCursor)) {
+  for (const event of batch.events ?? []) {
+    const versions = await docChain.chain.read(event.slug);   // read as you may
+  }
+  savedCursor = batch.next;
+}
+
+// Pull on your own schedule
+const batch = await docChain.watches.events({ after: cursor });
+```
+
 A watch's condition is changed without crossing someone else's edit using `if_version` (409 if it conflicts).
 
 Pausing a watch stops telling of new changes. Resuming records what meets it then, not a backlog.
@@ -135,6 +191,11 @@ A backend that would rather be called gives the watch a webhook:
 ```python
 hook = await doc_chain.watches.set_webhook(watch, WebhookSet(url='https://backend.acme.example/docchain'))
 # hook.secret is shown once; store it
+```
+
+```typescript
+const hook = await docChain.watches.setWebhook(watch, { url: "https://backend.acme.example/docchain" });
+// hook.secret is shown once; store it
 ```
 
 Events are posted as JSON to the URL with an `X-DocChain-Signature` header (see [Webhooks](/docs/docchain/webhooks) for format and verification).

@@ -40,6 +40,37 @@ type_def = TypeDefinitionInput(
 )
 ```
 
+```typescript
+import { FieldType, type TypeDefinitionInput } from "@ignite-ember/doc-chain";
+
+const newId = () => crypto.randomUUID().replaceAll("-", "");   // ids: 32 hex digits, permanent
+const [DRAFT, ASSESSED, TREATED, CLOSED] = [newId(), newId(), newId(), newId()];
+
+const typeDef: TypeDefinitionInput = {
+  name: "risk",
+  label: "Risk",
+  fields: [
+    { name: "likelihood", type: FieldType.NUMBER, required: true, filterable: true },
+    { name: "impact", type: FieldType.NUMBER, required: true, filterable: true },
+    { name: "weight", type: FieldType.NUMBER, default: 1 },
+    { name: "treatment", type: FieldType.CHOICE, choices: ["accept", "mitigate", "transfer", "avoid"], filterable: true },
+    { name: "owner", type: FieldType.PERSON, filterable: true },
+    { name: "ticket", type: FieldType.REFERENCE, system: "jira" },
+  ],
+  states: [
+    { id: DRAFT, name: "draft", initial: true },
+    { id: ASSESSED, name: "assessed" },
+    { id: TREATED, name: "treated" },
+    { id: CLOSED, name: "closed", final: true },
+  ],
+  transitions: [
+    { from_state: DRAFT, to_state: ASSESSED, by: ["role:risk_assessor"] },
+    { from_state: ASSESSED, to_state: TREATED, by: ["field:owner"], reason: "required" },
+    { from_state: TREATED, to_state: CLOSED, requires_approval: true },
+  ],
+};
+```
+
 - **Types belong to a project:** projects differ, and applying the same types to several projects is a few SDK calls.
 - **Every type, field, state and transition has a permanent id**, made when it is defined. `name` and `label` can change; stored values and hashes use the id, so a rename never touches history.
 - **A document has exactly one type**, chosen when it is created. A document of no type is a `note`, as today: free details, no states.
@@ -81,6 +112,21 @@ FieldDefinitionInput(
 )
 ```
 
+```typescript
+import { FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
+
+const classification: FieldDefinitionInput = {
+  name: "classification",
+  type: FieldType.CHOICE,
+  choices: ["public", "internal", "confidential", "legacy"],
+  choice_details: [
+    { key: "internal", label: "Internal use", value: 2 },
+    { key: "confidential", label: "Confidential", value: 5 },
+    { key: "legacy", retired: true },
+  ],
+};
+```
+
 - **Relabelling changes no document.** Documents keep the key; the label is what people see.
 - **A retired choice stays where it is.** A document that has it keeps it, through any later version; a new value may not take it (`classification: legacy is retired`). At least one choice stays offered, and a default is never retired.
 - Table columns take labels and numbers, not retirement.
@@ -93,6 +139,12 @@ FieldDefinitionInput(
 from doc_chain.models import FieldType
 
 FieldDefinitionInput(name='security_rating', type=FieldType.NUMBER, writers=[rating_feed_app])
+```
+
+```typescript
+import { FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
+
+const rating: FieldDefinitionInput = { name: "security_rating", type: FieldType.NUMBER, writers: [ratingFeedApp] };
 ```
 
 An integration that owns a field, such as a security rating or a device's last-seen date, writes it beside what people keep by hand, and neither overwrites the other. Such a field cannot be required, since people could not fill it in.
@@ -123,6 +175,11 @@ typed = await doc_chain.chain.fields(slug)          # the type, each field's val
 await doc_chain.chain.move(slug, Move(to='treated', reason='Control in place'))
 ```
 
+```typescript
+const typed = await docChain.chain.fields(slug);   // the type, each field's value, the state, and the moves you may make
+await docChain.chain.move(slug, { to: "treated", reason: "Control in place" });
+```
+
 ## Computed values
 
 A **computed** field is worked out from the document's own fields whenever a version is written, and kept in that version under its hash. It is then read like any field of the type it gives: filtered, compared in access rules and watches, exported to BI.
@@ -134,6 +191,17 @@ FieldDefinitionInput(name='score', type=FieldType.COMPUTED, expression='impact *
 FieldDefinitionInput(name='priority', type=FieldType.COMPUTED, expression="when(value(tier) * impact >= 20, 'high', 'normal')", result=ComputedResult.TEXT)
 FieldDefinitionInput(name='average_answer', type=FieldType.COMPUTED, expression='round(avg(answers.score), 1)', result=ComputedResult.NUMBER)
 FieldDefinitionInput(name='days_open', type=FieldType.COMPUTED, expression='days_between(opened, closed)', result=ComputedResult.NUMBER)
+```
+
+```typescript
+import { ComputedResult, FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
+
+const computed: FieldDefinitionInput[] = [
+  { name: "score", type: FieldType.COMPUTED, expression: "impact * likelihood", result: ComputedResult.NUMBER, filterable: true },
+  { name: "priority", type: FieldType.COMPUTED, expression: "when(value(tier) * impact >= 20, 'high', 'normal')", result: ComputedResult.TEXT },
+  { name: "average_answer", type: FieldType.COMPUTED, expression: "round(avg(answers.score), 1)", result: ComputedResult.NUMBER },
+  { name: "days_open", type: FieldType.COMPUTED, expression: "days_between(opened, closed)", result: ComputedResult.NUMBER },
+];
 ```
 
 | In an expression | |
@@ -171,6 +239,21 @@ ASSET = TypeDefinitionInput(name='asset', fields=[
 
 defined = await doc_chain.define_type(register, 'asset', ASSET)
 print(defined.outcome, defined.type.version)        # created / unchanged / changed
+```
+
+```typescript
+import { FieldType, type TypeDefinitionInput } from "@ignite-ember/doc-chain";
+
+const ASSET: TypeDefinitionInput = {
+  name: "asset",
+  fields: [
+    { name: "owner_team", type: FieldType.TEXT },
+    { name: "impact", type: FieldType.NUMBER, scale: 0 },
+  ],
+};
+
+const defined = await docChain.defineType(register, "asset", ASSET);
+console.log(defined.outcome, defined.type.version);   // created / unchanged / changed
 ```
 
 **Fields keep their ids by name.** A field, table column or state you send without an id keeps the id of the one with that name, so a definition written out in full each time changes the type instead of replacing its fields, and documents keep their values. Between versions of a type:
@@ -214,6 +297,20 @@ TypeDefinitionInput(
 )
 ```
 
+```typescript
+import type { TypeDefinitionInput } from "@ignite-ember/doc-chain";
+
+const contract: TypeDefinitionInput = {
+  name: "contract",
+  fields: [/* … */],
+  access: [
+    { who: legal, grants: "write" },
+    { who: finance, grants: "read", when: { field: "value", op: "gte", value: 100000 } },
+    { who: auditors, grants: "read", when: { state: ["signed", "expired"] } },
+  ],
+};
+```
+
 ## Administering fields
 
 ```python
@@ -226,6 +323,19 @@ await doc_chain.save_library_field(register, 'data_classification', LibraryField
 ))
 
 FieldDefinitionInput(name='data_classification', type=FieldType.CHOICE, library=True, required=True, group='security')
+```
+
+```typescript
+import { FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
+
+// A field defined once for the project, used by several types: the same id, type and choices on each.
+await docChain.saveLibraryField(register, "data_classification", {
+  definition: { name: "data_classification", type: FieldType.CHOICE, choices: ["public", "internal", "confidential"] },
+});
+
+const onAType: FieldDefinitionInput = {
+  name: "data_classification", type: FieldType.CHOICE, library: true, required: true, group: "security",
+};
 ```
 
 | Setting | What it does |
@@ -249,11 +359,22 @@ for d in found.documents:
     print(d.id, d.status)   # live (with its slug and title), removed (when, and its last hash), or unknown
 ```
 
+```typescript
+const found = await docChain.resolveDocuments({ ids: [controlId, otherId] });
+for (const d of found.documents ?? []) {
+  console.log(d.id, d.status);   // live (with its slug and title), removed (when, and its last hash), or unknown
+}
+```
+
 A document you may not open is `unknown`, exactly as one that never existed.
 
 **For a request to be forgotten,** an organisation admin erases what is left of deleted documents; their ids then resolve as `unknown`:
 
 ```python
 await doc_chain.erase_removed_documents(ResolveDocuments(ids=[deleted_id]))
+```
+
+```typescript
+await docChain.eraseRemovedDocuments({ ids: [deletedId] });
 ```
 

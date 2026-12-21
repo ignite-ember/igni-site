@@ -14,6 +14,16 @@ await doc_chain.watches.create(NewWatch(
 ))
 ```
 
+```typescript
+await docChain.watches.create({
+  name: "Reviews due in 30 days",
+  type_id: risk,
+  condition: { state: ["open"] },
+  due: { of: "field:review", days: -30 },
+  notify: ["field:owner"],
+});
+```
+
 `due` names when:
 
 | `of` | The moment is |
@@ -29,10 +39,24 @@ DueMoment(of='field:expires', days=0)     # the day it expires
 DueMoment(of='state', days=7)             # a week in its state
 ```
 
+```typescript
+import type { DueMoment } from "@ignite-ember/doc-chain";
+
+const before: DueMoment = { of: "field:expires", days: -30 };   // thirty days before it expires
+const on: DueMoment = { of: "field:expires", days: 0 };         // the day it expires
+const inState: DueMoment = { of: "state", days: 7 };            // a week in its state
+```
+
 `every_days` (1 to 365) brings the moment back that many days later, for as long as the document still meets the watch:
 
 ```python
 DueMoment(of='field:due_date', days=1, every_days=7)   # a day after it was due, then every week until it is closed
+```
+
+```typescript
+import type { DueMoment } from "@ignite-ember/doc-chain";
+
+const overdue: DueMoment = { of: "field:due_date", days: 1, every_days: 7 };   // a day after it was due, then every week until it is closed
 ```
 
 The event is `due`, said when the moment comes **and** the document meets the watch's condition then, and again at each repeat while it still does. A watch with no condition tells of every document in its scope. A risk closed before its review date gives no `due` event, because it no longer meets `state is open`.
@@ -42,6 +66,16 @@ async for batch in doc_chain.follow_watches(after=cursor):
     for event in batch.events:
         if event.event == 'due':
             await remind(event.slug)
+```
+
+```typescript
+for await (const batch of docChain.followWatches(cursor)) {
+  for (const event of batch.events ?? []) {
+    if (event.event === "due") {
+      await remind(event.slug);
+    }
+  }
+}
 ```
 
 ## When it fires

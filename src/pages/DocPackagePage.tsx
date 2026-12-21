@@ -28,6 +28,8 @@ import {
 } from '../docs/docsManifest'
 import { VersionBanner, VersionSelector } from '../docs/VersionSelector'
 import { markdownComponents } from '../docs/markdownComponents'
+import { CodeLanguageProvider } from '../docs/CodeLanguage'
+import { rehypeCodeGroups } from '../docs/rehypeCodeGroups'
 import { MobileTableOfContents, TableOfContents } from '../docs/DocToc'
 import { useActiveSectionId } from '../docs/useActiveSectionId'
 import './DocsPage.css'
@@ -137,7 +139,9 @@ export function DocPackagePage(props?: { package?: string; version?: string }) {
               {toc.length > 2 && <MobileTableOfContents sections={toc} />}
 
               <div className="doc-article-body">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={markdownComponents}>{body}</ReactMarkdown>
+                <CodeLanguageProvider>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight, rehypeCodeGroups]} components={markdownComponents}>{body}</ReactMarkdown>
+                </CodeLanguageProvider>
               </div>
             </Stack>
           </div>
