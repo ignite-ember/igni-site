@@ -693,6 +693,14 @@ export const DOCS: DocArticle[] = [
     package: 'docchain',
     content: latestContent('docchain', 'libraries'),
   },
+  {
+    slug: 'scaling-the-graph',
+    title: 'Scaling the graph',
+    description: 'Many organisations on one graph server, replicas, what runs out first, and sizing a server.',
+    category: 'operations',
+    package: 'docchain',
+    content: latestContent('docchain', 'scaling-the-graph'),
+  },
   // ── CodeIndex (single page) ───────────────────────────────────────
   {
     slug: 'codeindex',

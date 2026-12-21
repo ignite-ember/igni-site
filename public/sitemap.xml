@@ -356,6 +356,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://igni.sh/docs/docchain/scaling-the-graph</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://igni.sh/docs/sdk</loc>
     <priority>0.9</priority>
     <changefreq>monthly</changefreq>
