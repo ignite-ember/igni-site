@@ -67,6 +67,39 @@ for (const row of answer.rows ?? []) {
 
 **Filtered to what you may open.** The service rewrites the query before it runs, so every node it can reach is a document the caller may open. A lineage path through a document you cannot open stops there. Your query reads as you wrote it; only its reach is narrowed.
 
+### A list: filtered, sorted, a page at a time
+
+A product's own list (several values per filter, a range, set or unset, a sort) is one query with parameters. `ORDER BY`, `SKIP` and `LIMIT` page through it, always over what the caller may open:
+
+```python
+from doc_chain.models import GraphCypherQuery
+
+page = await doc_chain.graph.cypher(GraphCypherQuery(
+    cypher=(
+        'MATCH (r:Risk) '
+        'WHERE r.state IN $states AND r.f_impact >= $least AND r.f_owner IS NOT NULL '
+        'RETURN r.slug AS slug, r.name AS name, r.f_impact AS impact '
+        'ORDER BY impact DESC, name SKIP $skip LIMIT $size'
+    ),
+    parameters={'states': ['open', 'assessed'], 'least': 3, 'skip': 50, 'size': 50},   # the second page of 50
+    project_id=register,
+))
+```
+
+```typescript
+const page = await docChain.graph.cypher({
+  cypher:
+    "MATCH (r:Risk) " +
+    "WHERE r.state IN $states AND r.f_impact >= $least AND r.f_owner IS NOT NULL " +
+    "RETURN r.slug AS slug, r.name AS name, r.f_impact AS impact " +
+    "ORDER BY impact DESC, name SKIP $skip LIMIT $size",
+  parameters: { states: ["open", "assessed"], least: 3, skip: 50, size: 50 },   // the second page of 50
+  project_id: register,
+});
+```
+
+Mark the fields a list filters or sorts on `filterable`, so the graph has an index for them. A saved query (below) keeps such a list's query in one place.
+
 ### A dashboard's queries, together
 
 `doc_chain.graph.cypher_many` runs up to 20 queries as one: what the caller may see is worked out once and every query is answered from it, so ten widgets cost one pass over everything, not ten. Each answer is what `cypher` gives for that query alone; one refused says why in its own `error`, and the others still run.
