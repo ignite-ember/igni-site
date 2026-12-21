@@ -46,6 +46,22 @@ TypeDefinitionInput(
 )
 ```
 
+```typescript
+import type { TypeDefinitionInput } from "@ignite-ember/doc-chain";
+
+const definition: TypeDefinitionInput = {
+  name: "contract",
+  fields: [/* … */],
+  states: [/* … */],
+  access: [
+    { who: legal, grants: "write" },
+    { who: finance, grants: "read", when: { field: "value", op: "gte", value: 100000 } },
+    { who: auditors, grants: "read", when: { state: ["signed", "expired"] } },
+    { who: "role:admin", grants: "read" },
+  ],
+};
+```
+
 - **`who`** is a project group (`group:<id>`), an organisation role (`role:<name>`), or an app's end user (`space:<app id>/<their id>`). Not "everyone in the project": a project has no members of its own, and the whole organisation is already a document's visibility.
 - **`grants`** is `read`, `write` (which also reads), or `create`. A type with no `create` rule may be created by anybody in the organisation; once it has one, only those its `create` rules name may create documents of it. `create` takes no `when`: there is no document yet to test.
 - **`when`** is optional; without it the rule covers every document of the type. It is a small, closed condition language:
@@ -72,6 +88,16 @@ FieldDefinitionInput(
 )
 ```
 
+```typescript
+import { FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
+
+const owner: FieldDefinitionInput = {
+  name: "owner",
+  type: FieldType.PERSON,
+  grants: "write",
+};
+```
+
 A new value takes the access from whoever it named before. This is set on the field when the type is defined.
 
 ## Relations that carry access
@@ -85,6 +111,15 @@ await doc_chain.graph.set_relation_types(project_id, RelationVocabulary(types={
     'part_of': RelationType(description='A unit inside another', carries_access='read'),
     'mitigates': RelationType(description='A control that mitigates a risk'),
 }))
+```
+
+```typescript
+await docChain.graph.setRelationTypes(projectId, {
+  types: {
+    part_of: { description: "A unit inside another", carries_access: "read" },
+    mitigates: { description: "A control that mitigates a risk" },
+  },
+});
 ```
 
 The project's creator or an organisation admin sets these, in code or on DocChain's site.
@@ -120,6 +155,12 @@ for holder in (await doc_chain.chain.who_has_access(slug)).people:
     print(holder.name, holder.can, holder.why)     # can is 'read' or 'write'; why lists every reason
 ```
 
+```typescript
+for (const holder of (await docChain.chain.whoHasAccess(slug)).people ?? []) {
+  console.log(holder.name, holder.can, holder.why);   // can is "read" or "write"; why lists every reason
+}
+```
+
 Anybody who may read the document may ask. It names people, apps, groups, roles and end users, each with what they may do and every reason they may: named on the document, its owner, a group rule, a field, a relation that carries access. In the igni app it is the document's "Who has access" panel. An organisation's admins see it for every document on DocChain's site.
 
 ## The access log
@@ -129,6 +170,12 @@ When access to a document changes through a rule, a field or a relation, the ser
 ```python
 for entry in (await doc_chain.chain.access_log(slug)).entries:
     print(entry.at, entry.name, entry.change, entry.can, entry.cause, entry.by)   # change: 'gained' or 'lost'
+```
+
+```typescript
+for (const entry of (await docChain.chain.accessLog(slug)).entries ?? []) {
+  console.log(entry.at, entry.name, entry.change, entry.can, entry.cause, entry.by);   // change: "gained" or "lost"
+}
 ```
 
 Its writers and the organisation's admins may read it.

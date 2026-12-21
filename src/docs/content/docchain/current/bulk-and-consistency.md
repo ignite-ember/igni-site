@@ -30,6 +30,25 @@ await doc_chain.bulk_access(BulkAccess(documents=[
 await doc_chain.bulk_delete(BulkDelete(slugs=[done.documents[1]]))
 ```
 
+```typescript
+const done = await docChain.bulkDocuments(projectId, {
+  documents: [
+    { doc_id: "pricing", title: "Pricing", content: "# Pricing\n…", writers: ["cy@acme.example"] },
+    { doc_id: "roadmap", title: "Roadmap", type: "plan", content: "…", metadata: { quarter: "Q1" } },
+  ],
+});
+
+await docChain.bulkVersions({
+  versions: done.documents.map((d) => ({ slug: d, base_n: d.n ?? 1, content: "Next." })),
+});
+
+await docChain.bulkAccess({
+  documents: [{ slug: done.documents[0], readers: [committee], writers: ["cy@acme.example"] }],
+});
+
+await docChain.bulkDelete({ slugs: [done.documents[1]] });
+```
+
 **The same rules as one by one.** Each item runs exactly what a single request runs: the same checks, the same records, the same chain. A bulk request can do nothing its caller could not do one document at a time, and it says no in the same words.
 
 **All or nothing.** The whole request is one transaction. An item refused refuses the request, named by its place (`Item 2 (pricing): …`, with the status the single request would have answered), and nothing of it is kept.
@@ -64,6 +83,15 @@ for page in pages:
     await bulk.chain.start(page)
 
 found = await doc_chain.project_documents(project)     # waits until the load is in the graph
+```
+
+```typescript
+const bulk = docChain.withConsistency("eventual");     // the same client, its writes eventual
+for (const page of pages) {
+  await bulk.chain.start(page);
+}
+
+const found = await docChain.projectDocuments(project); // waits until the load is in the graph
 ```
 
 An eventual write's answer names its change, and the client keeps the newest it was given (`doc_chain.last_change`). The client's reads wait for it, so it always reads its own writes; they come back a few times while the graph catches up. Another client sees the load once the graph has it.

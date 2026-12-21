@@ -16,6 +16,17 @@ for change in (await doc_chain.group_history(committee)).changes:
     print(change.at, change.by, change.action, change.subject)
 ```
 
+```typescript
+const committee = await docChain.createGroup(projectId, { name: "risk-committee", label: "Risk committee" });
+await docChain.addGroupMember(committee, { member: "ana@acme.example" });   // a person, by address or user id
+await docChain.addGroupMember(committee, { member: "app:intake-bot" });     // an app
+await docChain.removeGroupMember(committee, "ana@acme.example");
+
+for (const change of (await docChain.groupHistory(committee)).changes ?? []) {
+  console.log(change.at, change.by, change.action, change.subject);
+}
+```
+
 A group has a permanent `id`, a `name` (lowercase, unique in the project) and a `label` for people to read. `rename_group` changes the name and label; the id, and everything that names the group by it, stays. Every change is kept in the group's history: who made it, renamed it, added or removed whom, and when.
 
 ## Where a group is named

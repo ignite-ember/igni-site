@@ -29,9 +29,18 @@ DocChain takes the token igni server gives an identity for DocChain's own addres
 from igni_client import App
 from doc_chain import DocChain
 
-app = App.from_environment()
+app = App('app-review-bot', server='https://igni.acme.internal', key_file='app-key.pem')
 async with DocChain.as_app(app, 'https://docchain.example.com') as doc_chain:
     projects = await doc_chain.find_projects()
+```
+
+```typescript
+import { App } from "@ignite-ember/igni-client";
+import { DocChain } from "@ignite-ember/doc-chain";
+
+const app = new App("app-review-bot", { server: "https://igni.acme.internal", keyFile: "app-key.pem" });
+const docChain = DocChain.asApp(app, "https://docchain.example.com");
+const projects = await docChain.findProjects();
 ```
 
 An organisation admin switches DocChain on for the app in igni's portal. An app opens public documents, its own, documents shared with the whole organisation, and a private document once its owner names the app (`app:<app id>`), as they would name a colleague. It never opens a document shared with an email domain, nor anything in another organisation.
@@ -97,6 +106,29 @@ risk = await doc_chain.create_type(register, TypeDefinitionInput(
 ))
 ```
 
+```typescript
+import { FieldType } from "@ignite-ember/doc-chain";
+
+const committee = await docChain.createGroup(register, { name: "risk-committee", label: "Risk committee" });
+await docChain.addGroupMember(committee, { member: "ana@acme.example" });
+await docChain.addGroupMember(committee, { member: "app:intake-bot" });
+
+const risk = await docChain.createType(register, {
+  name: "risk",
+  fields: [
+    { name: "impact", type: FieldType.NUMBER, filterable: true },
+    { name: "review", type: FieldType.DATE },
+    { name: "owner", type: FieldType.PERSON, grants: "write" },
+  ],
+  states: [{ name: "open", initial: true }, { name: "closed", final: true }],
+  transitions: [{ from_state: "open", to_state: "closed", by: [committee] }],
+  access: [
+    { who: "role:admin", grants: "write" },
+    { who: committee, grants: "read", when: { field: "impact", op: "gte", value: 4 } },
+  ],
+});
+```
+
 [Document types](/docs/docchain/document-types), [Access](/docs/docchain/access) and [Groups](/docs/docchain/groups) say what each part means.
 
 ## Cypher
@@ -119,6 +151,20 @@ for row in answer.rows:
     print(row['id'], row['name'], row['version'])
 ```
 
+```typescript
+const answer = await docChain.graph.cypher({
+  cypher:
+    "MATCH (d:Document)-[:HAS_VERSION]->(v:Version {head: true}) " +
+    "WHERE d.kind = $kind AND v.created_at >= $since " +
+    "RETURN d.doc_id AS id, d.name AS name, v.n AS version",
+  parameters: { kind: "policy", since: "2026-01-01" },
+  max_rows: 5000,
+});
+for (const row of answer.rows ?? []) {
+  console.log(row.id, row.name, row.version);
+}
+```
+
 Up to 10,000 rows with whole values, 30 seconds at most. [Search and Cypher](/docs/docchain/search-and-cypher) has the graph, the limits, `cypher_many` for a dashboard's queries, and what is refused.
 
 ## Watches
@@ -139,6 +185,22 @@ async for batch in doc_chain.follow_watches(after=saved_cursor):
     saved_cursor = batch.next
 ```
 
+```typescript
+const watch = await docChain.watches.create({
+  name: "High risks opened",
+  type_id: risk,
+  condition: { all: [{ field: "impact", op: "gte", value: 4 }, { state: ["open"] }] },
+  notify: [committee, "field:owner"],
+});
+
+for await (const batch of docChain.followWatches(savedCursor)) {
+  for (const event of batch.events ?? []) {
+    const versions = await docChain.chain.read(event.slug);
+  }
+  savedCursor = batch.next;
+}
+```
+
 [Watches](/docs/docchain/watches), [Webhooks](/docs/docchain/webhooks) and [Moments in time](/docs/docchain/moments-in-time) cover the rest.
 
 ## Consistency
@@ -150,6 +212,14 @@ bulk = doc_chain.with_consistency('eventual')             # the same client, its
 for page in pages:
     await bulk.chain.start(page)
 found = await doc_chain.project_documents(project)        # waits until the load is in the graph
+```
+
+```typescript
+const bulk = docChain.withConsistency("eventual");        // the same client, its writes eventual
+for (const page of pages) {
+  await bulk.chain.start(page);
+}
+const found = await docChain.projectDocuments(project);   // waits until the load is in the graph
 ```
 
 An eventual write's answer names its change (`doc_chain.last_change`); the client's reads wait for the newest one it was given, so it reads its own writes. `DocChain(..., consistency='eventual')` makes every write eventual; `reads_wait=False` lets reads go without waiting. [Bulk and consistency](/docs/docchain/bulk-and-consistency) has more.
@@ -180,6 +250,22 @@ except NotAllowed:
     ...   # gone, or not yours to change
 ```
 
+```typescript
+import { Conflict, NotAllowed } from "@ignite-ember/doc-chain";
+
+try {
+  await docChain.chain.append(slug, { content: text, base_n: n });
+} catch (error) {
+  if (error instanceof Conflict) {
+    // somebody appended first: read the head again and redo the change
+  } else if (error instanceof NotAllowed) {
+    // gone, or not yours to change
+  } else {
+    throw error;
+  }
+}
+```
+
 ## The comment stream and the room
 
 ```python
@@ -189,6 +275,13 @@ async for cursor in doc_chain.comment_events(since=last):
 room = await doc_chain.room(slug)               # needs the [room] extra
 async for frame in room.frames():        # hello, roster, draft, edit, cursor, snapshot
     ...
+```
+
+```typescript
+for await (const cursor of docChain.commentEvents(last)) {
+  const changes = await docChain.syncComments({ since: cursor });
+}
+// The document room (live editing) is in the Python client only.
 ```
 
 ## Licence

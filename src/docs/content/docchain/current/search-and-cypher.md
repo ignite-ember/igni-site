@@ -10,6 +10,15 @@ for hit in found.hits:
 near = await doc_chain.graph.similar(slug)     # the documents closest in meaning to one
 ```
 
+```typescript
+const found = await docChain.graph.search({ q: "rollback plan", project_id: project });
+for (const hit of found.hits ?? []) {
+  console.log(hit.title, hit.slug);
+}
+
+const near = await docChain.graph.similar(slug);   // the documents closest in meaning to one
+```
+
 Search needs the organisation's graph and an embedder. Without them, documents still publish, open and sync, and search answers `available: false`, so a client can say "search is not set up here" rather than "nothing found".
 
 **Access first, then ranking.** Search works out which documents the caller may open before it ranks anything. A vector index cannot answer an access question, so it is never asked one: a result is always a document you may read.
@@ -35,6 +44,19 @@ for row in answer.rows:
     print(row['slug'], row['name'], row['impact'])
 ```
 
+```typescript
+const answer = await docChain.graph.cypher({
+  cypher:
+    "MATCH (r:Risk) WHERE r.f_impact >= $least AND r.state = 'open' " +
+    "RETURN r.slug AS slug, r.name AS name, r.f_impact AS impact ORDER BY impact DESC",
+  parameters: { least: 4 },
+  project_id: register,          // leave it out to read every project you may see
+});
+for (const row of answer.rows ?? []) {
+  console.log(row.slug, row.name, row.impact);
+}
+```
+
 | | |
 |---|---|
 | **Parameters** | JSON values: strings, numbers, booleans, null, lists and objects. Names are letters, digits and `_`; names beginning `__igni` are the service's own and refused. At most 1 MB in all |
@@ -56,6 +78,16 @@ answers = await doc_chain.graph.cypher_many(GraphCypherBatch(project_id=register
     BatchedQuery(cypher='MATCH (r:Risk) RETURN r.state AS state, count(*) AS n'),
     BatchedQuery(cypher='MATCH (r:Risk) WHERE r.f_impact >= $least RETURN r.name AS name', parameters={'least': 4}),
 ]))
+```
+
+```typescript
+const answers = await docChain.graph.cypherMany({
+  project_id: register,
+  queries: [
+    { cypher: "MATCH (r:Risk) RETURN r.state AS state, count(*) AS n" },
+    { cypher: "MATCH (r:Risk) WHERE r.f_impact >= $least RETURN r.name AS name", parameters: { least: 4 } },
+  ],
+});
 ```
 
 In a batch, name every column (`RETURN a.name AS name`), and drop repeats with `DISTINCT` rather than a `UNION` (`UNION ALL` is fine).
@@ -117,6 +149,17 @@ await doc_chain.graph.save_query(register, 'high_risks', SavedQuery(
 
 answer = await doc_chain.graph.run_query(register, 'high_risks', RunSavedQuery(parameters={'at_least': 5}))
 saved = await doc_chain.graph.queries(register)
+```
+
+```typescript
+await docChain.graph.saveQuery(register, "high_risks", {
+  description: "Risks at or above an impact, highest first",
+  cypher: "MATCH (r:Risk) WHERE r.f_impact >= $at_least RETURN r.name AS name, r.f_impact AS impact ORDER BY impact DESC",
+  parameters: { at_least: 4 },
+});
+
+const answer = await docChain.graph.runQuery(register, "high_risks", { parameters: { at_least: 5 } });
+const saved = await docChain.graph.queries(register);
 ```
 
 - **Checked when saved, as it will run:** a write, a procedure or an undeclared parameter is refused then, with the sentence a run would give.

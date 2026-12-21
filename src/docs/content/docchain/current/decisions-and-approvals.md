@@ -25,6 +25,20 @@ await doc_chain.chain.set_approval_policy(slug, ApprovalPolicyInput(
 ))
 ```
 
+```typescript
+import { ApproverKind } from "@ignite-ember/doc-chain";
+
+await docChain.chain.setApprovalPolicy(slug, {
+  approvers: [
+    { kind: ApproverKind.PERSON, id: cfoUserId },
+    { kind: ApproverKind.APP, id: "compliance-bot" },
+    { kind: ApproverKind.GROUP, id: board },
+  ],
+  rule: { at_least: 2 },          // or "any" (the default), or "all"
+  valid_for_days: 365,
+});
+```
+
 | | |
 |---|---|
 | `approvers` | People (by user id), apps (by app id), an app's end users (`<app id>/<their id>`) and project groups |
@@ -51,6 +65,17 @@ await doc_chain.chain.set_approval_policy(slug, ApprovalPolicyInput(stages=[
 ]))
 ```
 
+```typescript
+import { ApproverKind } from "@ignite-ember/doc-chain";
+
+await docChain.chain.setApprovalPolicy(slug, {
+  stages: [
+    { name: "Review", approvers: [{ kind: ApproverKind.GROUP, id: riskCommittee }], rule: { at_least: 2 } },
+    { name: "Sign-off", approvers: [{ kind: ApproverKind.PERSON, id: ciso }] },
+  ],
+});
+```
+
 - **Approved when every stage is.** A decision counts for every stage its approver, or one of their groups, is in.
 - **A withdrawal** by enough of any stage's approvers to have given it takes the approval back.
 - **A rejection is final,** at any stage, as before.
@@ -64,6 +89,12 @@ from doc_chain.models import DecisionReason
 await doc_chain.chain.approve(slug, n, DecisionReason(reason='Numbers checked against the ledger'))
 await doc_chain.chain.reject(slug, n, DecisionReason(reason='Q3 is missing'))
 await doc_chain.chain.withdraw(slug, n, DecisionReason(reason='The vendor changed terms'))
+```
+
+```typescript
+await docChain.chain.approve(slug, n, { reason: "Numbers checked against the ledger" });
+await docChain.chain.reject(slug, n, { reason: "Q3 is missing" });
+await docChain.chain.withdraw(slug, n, { reason: "The vendor changed terms" });
 ```
 
 A version's state follows from its decisions:
@@ -96,6 +127,10 @@ Each decision is an entry in the document's own decision ledger, a second hash c
 
 ```python
 history = await doc_chain.chain.decisions(slug)     # the policy, each version's state, and every entry with its basis
+```
+
+```typescript
+const history = await docChain.chain.decisions(slug);   // the policy, each version's state, and every entry with its basis
 ```
 
 ## Requires: a gate

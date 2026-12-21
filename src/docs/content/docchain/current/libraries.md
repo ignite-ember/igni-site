@@ -15,6 +15,13 @@ release = await doc_chain.release_library(library, NewRelease(notes='2027.1: ISO
 print(release.n, release.documents)
 ```
 
+```typescript
+const library = await docChain.publishLibrary(controlsProject, { name: "Acme control library" });
+await docChain.offerLibrary(library, customerOrgId);          // and to each other organisation
+const release = await docChain.releaseLibrary(library, { notes: "2027.1: ISO 27001:2022 mappings" });
+console.log(release.n, release.documents);
+```
+
 - **A release is every document of the project at its current version,** with the project's types and relation types. Releases are numbered and never change. Nothing unreleased ever leaves the organisation.
 - **Types are released without their access rules, the people and groups who may move documents, and fields' writers:** those name the publisher's own people.
 - **Stop offering it** with `doc_chain.withdraw_library(library, org_id)`: that organisation gets no further releases, and keeps what it has.
@@ -27,6 +34,12 @@ An admin of an organisation it was offered to accepts it:
 offered = (await doc_chain.libraries()).offered
 taken = await doc_chain.accept_library(offered[0])
 print(taken.copy_project_id)        # a read-only project of your organisation, holding the copies
+```
+
+```typescript
+const offered = (await docChain.libraries()).offered ?? [];
+const taken = await docChain.acceptLibrary(offered[0]);
+console.log(taken.copy_project_id);   // a read-only project of your organisation, holding the copies
 ```
 
 - **A project of your own,** named after the library, readable by everyone in your organisation, written by nobody in it. Its types change only with the library's releases.
