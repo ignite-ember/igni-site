@@ -22,11 +22,11 @@ Every table has an index on `document_id`.
 | `bi.<project>__<type>` | Document of the type | `document_id`, `slug`, `title`, `state`, `state_since`, `owner_id`, `updated_at`, then one column per field |
 | `bi.<project>__<type>__<field>` | Row of a table field | `document_id`, `i` (its place), one column per column of the field |
 | `bi.relations` | Relation of a document's newest version | `document_id`, `type`, `target_document_id`, `target_n`, `weight`, `state` |
-| `bi.versions` | Version | `document_id`, `n`, `author_id`, `created_at`, `content_hash` |
+| `bi.versions` | Version | `document_id`, `n`, `author_id`, `acting_for` (whom the app writing it acted for), `created_at`, `content_hash` |
 
 A project called *Risk register* with a type `risk` is `bi.risk_register__risk`. Names are lowercased, with `_` for anything else.
 
-**Columns follow field types:** text, choice, reference and person are text (several choices or people, and a list, are a text array); a number is `numeric`; a date is `date`, or a timestamp when it has a time; a boolean is `boolean`; a link is its URL, with `<field>_sha256` and `<field>_expires` beside it.
+**Columns follow field types:** text, choice, reference and person are text (several choices or people, and a list, are a text array); a number is `numeric`; a date is `date`, or a timestamp when it has a time; a boolean is `boolean`; a link is its URL, with `<field>_sha256` and `<field>_expires` beside it; a JSON field is `jsonb`, so SQL reads anything inside it (`vendor->'contract'->>'value'`).
 
 **Values are each document's newest version's**, named as the type names them now. A renamed field is a renamed column, and older versions written under the old name still show their values in it. A report that names a column by its old name needs the new one.
 

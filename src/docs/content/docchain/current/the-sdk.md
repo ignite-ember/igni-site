@@ -45,6 +45,22 @@ const projects = await docChain.findProjects();
 
 An organisation admin switches DocChain on for the app in igni's portal. An app opens public documents, its own, documents shared with the whole organisation, and a private document once its owner names the app (`app:<app id>`), as they would name a colleague. It never opens a document shared with an email domain, nor anything in another organisation.
 
+### Acting for somebody
+
+An app carrying out one of its people's requests says whom it acts for. DocChain records them beside the app, in the hash, on each version and decision the app writes, so the record shows both: the app that wrote it, and the person it wrote for. It's the app's word: DocChain doesn't look the id up, and it changes nothing the app may do. Only an app may say it; a person or a space acts for itself (422).
+
+```python
+for_ada = doc_chain.acting_for('u_ada')  # the same connection; every call says whom it acts for
+await for_ada.chain.append(slug, AppendVersion(content='…', base_n=3))
+```
+
+```typescript
+const forAda = docChain.actingFor("u_ada"); // the same connection; every call says whom it acts for
+await forAda.chain.append(slug, { content: "…", base_n: 3 });
+```
+
+On the wire it's the `X-DocChain-Acting-For` header. Versions, decisions and `bi.versions` show it as `acting_for`.
+
 ## Where the calls are
 
 | Namespace | What it holds |

@@ -89,8 +89,9 @@ Every field has a `name`, a `type`, and optionally a `label`, a `description`, `
 | `person` | a person or an app of the organisation, by id | the id; `multiple` for several |
 | `reference` | an outside record: `system` and its `id` (a ticket, an asset) | `"<system>:<id>"`, indexed |
 | `link` | a link to something kept elsewhere (a file, a page): `url`, optionally its `sha256` and `expires` | url, hash, expiry |
-| `table` | rows, each with typed `columns` (any above but `table`) | a `:Row` node per row, typed properties |
+| `table` | rows, each with typed `columns` (any above but `table` and `json`) | a `:Row` node per row, typed properties |
 | `list` | a list of text | list of strings |
+| `json` | an object or a list, shaped as you send it; optionally checked against a `json_schema` | JSON text, never indexed |
 
 A condition (in an access rule or a watch) compares a field with `eq`, `ne`, `in`, `lt`, `lte`, `gt`, `gte` or `is_null`; a `table` field is queried by its rows instead, in Cypher.
 
@@ -158,6 +159,47 @@ An integration that owns a field, such as a security rating or a device's last-s
 
 **Tables hold many small records in one document.** A survey response is one document of type `response` with a `table` field `answers`: one row per question, columns `question` (a pinned reference to the question document), `value`, `score`, `comment`. People fill it in a draft; publishing commits one version. In the graph each row is a `:Row` node, so "average score per question across responses" is one Cypher query.
 
+### A JSON field, filtered through a path inside it
+
+A `json` field holds structure DocChain doesn't need to know: a vendor's record from another system, a form's answers as the form shaped them. A value inside it is filtered through a computed field that reads one path, `get(vendor, 'country')`, marked `filterable`:
+
+```python
+from doc_chain.models import ComputedResult, FieldDefinitionInput, FieldType
+
+FieldDefinitionInput(
+    name='vendor', type=FieldType.JSON,
+    json_schema={'type': 'object', 'properties': {'country': {'type': 'string'}}, 'required': ['country']},
+)
+FieldDefinitionInput(
+    name='vendor_country', type=FieldType.COMPUTED,
+    expression="get(vendor, 'country')", result=ComputedResult.TEXT, filterable=True,
+)
+```
+
+```typescript
+import { ComputedResult, FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
+
+const fields: FieldDefinitionInput[] = [
+  {
+    name: "vendor",
+    type: FieldType.JSON,
+    json_schema: { type: "object", properties: { country: { type: "string" } }, required: ["country"] },
+  },
+  { name: "vendor_country", type: FieldType.COMPUTED, expression: "get(vendor, 'country')", result: ComputedResult.TEXT, filterable: true },
+];
+```
+
+- **The value** is an object or a list, at most 64 KB and 20 levels deep, kept under the version's hash like any other value.
+- **A schema, if given,** is JSON Schema 2020-12, checked on every version. A value that doesn't meet it is refused, saying where (`does not meet its schema at contract/value`). A schema change the current documents wouldn't meet is refused, naming them. No remote `$ref` is ever fetched.
+- **Numbers every language writes alike.** A verifier in another language hashes the same JSON, and Python and JavaScript write some numbers differently. So a whole number is kept as one (`5.0` is `5`), and a number they'd write differently (below 0.0001, or past 2^53) is refused: send it as text.
+- **Filter on a path, never on the field.** The field itself isn't `filterable`, isn't tested by a rule or a watch, and isn't read by an expression except through `get()`. A path is keys and list places, by dots (`contract.lines.0.price`). A path to nothing is no value; a path to an object or a list refuses the version. When a path changes, every document's value is worked out again, as for any computed field.
+- **In the graph** it's JSON text (`r.f_vendor`), returned whole. **In the BI tables** it's `jsonb`, so SQL reads anything inside it, declared or not.
+
+```cypher
+MATCH (r:Risk) WHERE r.f_vendor_country = $country
+RETURN r.slug AS slug, r.f_vendor AS vendor
+```
+
 ## States and transitions
 
 Each type defines its own states and the transitions between them. A document of that type is always in one state.
@@ -209,11 +251,12 @@ const computed: FieldDefinitionInput[] = [
 
 | In an expression | |
 |---|---|
-| Fields | Any field of the type by name, but tables, links, lists and other computed fields |
+| Fields | Any field of the type by name, but tables, links, lists, JSON and other computed fields |
 | Arithmetic and logic | `+ - * /`, `< <= > >= == !=`, `and`, `or`, `not` |
 | Functions | `when(condition, then, otherwise)`, `min`, `max`, `abs`, `round(x, digits)`, `coalesce(a, b, …)`, `days_between(from, to)` |
 | Choices | `value(field)`: the number the chosen choice stands for (its `value`), summed when several are chosen |
 | Tables | `sum`, `avg`, `min`, `max`, `count` of a number column: `sum(answers.score)` |
+| JSON | `get(field, 'path')`: one value inside a JSON field, by keys and list places (`get(vendor, 'contract.lines.0.price')`) |
 
 - **A missing input makes it missing,** never zero; so does dividing by zero. An expression that can't be worked out for the values given (a date added to a number, say) refuses the version and says so, so a wrong expression is never mistaken for missing data.
 - **Nobody writes it.** Nothing but those, and the document's own fields, ever runs.
