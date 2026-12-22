@@ -9,8 +9,8 @@
  *
  * * **the quote adds up.** The estimator's lines sum to its annual
  *   total;
- * * **the presets are the catalog's worked examples.** One team €12k,
- *   one department €40k, a regional bank €141k a year with the Factory. These
+ * * **the presets are the catalog's worked examples.** One team €30k,
+ *   one department €82k, several departments €269k a year with the Factory. These
  *   three are the deals the business has reasoned through; if a price
  *   changes, these fail loudly rather than quietly drifting;
  * * **every place a price appears agrees.** The band buttons, the price
@@ -27,6 +27,10 @@ import userEvent from '@testing-library/user-event'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { renderWithProviders } from '../../test/render'
+
+// These tests cover the published price list; the site ships with it off
+// (priceFlag.ts), and pricingHidden.test.tsx covers that default.
+vi.mock('../site/priceFlag', () => ({ SHOW_PRICE_ESTIMATOR: true }))
 import { LandingPage } from '../LandingPage'
 import {
   DOCCHAIN_PRICES,
@@ -362,9 +366,8 @@ describe('the quote adds up', () => {
   })
 
   test('a mid-band headcount is cheaper than the band ceiling it used to round up to', async () => {
-    // The whole point of the change: 240 people is no longer priced as the
-    // old ≤500 band (€40k), but graduated — between the €24k (200) and €40k
-    // (500) anchors.
+    // Graduated: 240 people is priced between the €40k (200) and €150k
+    // (1,000) anchors, not rounded up to the next one.
     const user = userEvent.setup()
     renderLanding()
     const fleet = screen.getByRole('spinbutton', { name: /Fleet: people/ })
@@ -372,8 +375,8 @@ describe('the quote adds up', () => {
     await user.type(fleet, '240')
 
     const line = lineTotal('.lp-est-line-fleet')
-    expect(line).toBeGreaterThan(24_000)
-    expect(line).toBeLessThan(40_000)
+    expect(line).toBeGreaterThan(40_000)
+    expect(line).toBeLessThan(150_000)
   })
 
   test('clearing a module takes it off the quote', async () => {
@@ -389,13 +392,22 @@ describe('the quote adds up', () => {
 
 })
 
+describe('the published price list comes back with one flag', () => {
+  test('with prices published, the estimator, rate card and per-person lines render', () => {
+    renderLanding()
+    expect(document.querySelector('.lp-est')).not.toBeNull()
+    expect(document.querySelector('.lp-ratecard')).not.toBeNull()
+    expect(document.querySelector('.lp-hero-note')?.textContent).toMatch(/€240 a person a year/)
+  })
+})
+
 describe('the presets are the catalog\u2019s worked examples', () => {
   // The product catalogue's worked examples. If one of these fails, a
   // price moved: change the catalogue first, then this.
   test.each([
-    [/One team/, 12_000],
-    [/One department/, 40_000],
-    [/Several departments/, 143_000],
+    [/One team/, 30_000],
+    [/One department/, 82_000],
+    [/Several departments/, 269_375],
   ])('%s', async (label, annual) => {
     const user = userEvent.setup()
     renderLanding()
@@ -455,11 +467,11 @@ describe('every place a price appears agrees', () => {
   })
 
   test('the licence is graduated, not a flat fee per band', async () => {
-    // 1,001 people on Fleet reads just over the €66k (1,000) anchor, not a jump:
-    // the band above 1,000 keeps climbing gently to the €128k ceiling at 3,000.
+    // 1,001 people on Fleet reads just over the €150k (1,000) anchor, not a
+    // jump: the band above 1,000 keeps climbing gently to the €300k ceiling.
     renderLanding()
-    expect(graduatedPrice(FLEET_PRICES, 1001)).toBeGreaterThan(66_000)
-    expect(graduatedPrice(FLEET_PRICES, 1001)).toBeLessThan(67_000)
+    expect(graduatedPrice(FLEET_PRICES, 1001)).toBeGreaterThan(150_000)
+    expect(graduatedPrice(FLEET_PRICES, 1001)).toBeLessThan(151_000)
     expect(graduatedPrice(FLEET_PRICES, 3000)).toBe(FLEET_PRICES[UNLIMITED])
     expect(graduatedPrice(FLEET_PRICES, 9000)).toBe(FLEET_PRICES[UNLIMITED])
   })
@@ -491,7 +503,8 @@ describe('every place a price appears agrees', () => {
     renderLanding()
     const [first] = rateRows()
     const note = document.querySelector('.lp-hero-note')?.textContent ?? ''
-    expect(eurosIn(note)[0]).toBe(Math.min(...first))
+    // Autopilot is sold only with the Factory, so it is no way in.
+    expect(eurosIn(note)[0]).toBe(Math.min(...first.slice(0, 3)))
   })
 })
 

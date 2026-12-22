@@ -596,7 +596,7 @@ const last = CHART[CHART.length - 1]
 const USAGE_LABEL =
   `Cost against team size, € a year, open-weight model. AgentCore rises from €${kf(CHART[0].aws)}k at ${CHART[0].people} people to €${kf(last.aws)}k at ${kf(last.people)} people. ` +
   `igni with Fleet, each year after the first, rises from €${kf(CHART[0].after[0])}–${kf(CHART[0].after[1])}k to €${kf(last.after[0])}–${kf(last.after[1])}k at ${kf(last.people)} people, below AgentCore at every size. ` +
-  `igni's first year, with the hardware bought, runs from €${kf(CHART[0].first[0])}–${kf(CHART[0].first[1])}k to €${kf(last.first[0])}–${kf(last.first[1])}k: well above AgentCore below 200 people, within about 10% of it either way from 200 to 500, and below it at 600.`
+  `igni's first year, with the hardware bought, runs from €${kf(CHART[0].first[0])}–${kf(CHART[0].first[1])}k to €${kf(last.first[0])}–${kf(last.first[1])}k: above AgentCore below 400 people, within about 10% of it at 400 and 600, and above it at 500.`
 
 function UsageDrawing({ g, className }: { g: Geometry; className: string }) {
   const { W, H, M } = g

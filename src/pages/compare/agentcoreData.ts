@@ -7,7 +7,7 @@
  * "Assumptions and sources". Do not edit a number here without redoing
  * the sum it came from: the cost lines are AWS list prices in dollars at
  * €1 = $1.10, and igni's lines are the graduated Fleet licence from
- * siteData.ts (which at 200 people comes to €24k) plus hardware. A test
+ * siteData.ts (which at 200 people comes to €40k) plus hardware. A test
  * checks that the price list still says what this page assumed.
  */
 
@@ -236,8 +236,8 @@ export const BREAKDOWN: { side: Side; name: string; total: number; parts: { labe
  *
  * AgentCore is at list and scales ~linearly with people (≈€0.52k a person
  * a year: open-weight model, heavy use, one session each). igni is the
- * graduated Fleet licence (siteData.ts: €10k at 50, €24k at 200, €66k at
- * 1,000, the €128k ceiling from 3,000) plus the hardware the load takes:
+ * graduated Fleet licence (siteData.ts: €14k at 50, €40k at 200, €150k at
+ * 1,000, the €300k ceiling from 3,000) plus the hardware the load takes:
  * 1 GH200 per ~200 people and a CPU server per ~150, two minimum, bought
  * once (see onceBill).
  *
@@ -485,7 +485,7 @@ export const WORKED: {
   /** igni over 4 years. */
   four: [number, number]
 }[] = [
-  { workS: 60, label: '1 minute in 15', aws: 107.9, awsIdle: 49.3, idlePct: 46, servers: 3, first: [131.9, 134.9], after: [70, 73], four: [342, 354] },
-  { workS: 300, label: '5 minutes in 15', aws: 337.8, awsIdle: 44.9, idlePct: 13, servers: 5, first: [175.9, 180.9], after: [72.7, 77.7], four: [394, 414] },
-  { workS: 900, label: 'All the time', aws: 878.9, awsIdle: 0, idlePct: 0, servers: 11, first: [307.8, 318.8], after: [80.7, 91.7], four: [550, 594] },
+  { workS: 60, label: '1 minute in 15', aws: 107.9, awsIdle: 49.3, idlePct: 46, servers: 3, first: [215.9, 218.9], after: [154, 157], four: [678, 690] },
+  { workS: 300, label: '5 minutes in 15', aws: 337.8, awsIdle: 44.9, idlePct: 13, servers: 5, first: [259.9, 264.9], after: [156.7, 161.7], four: [730, 750] },
+  { workS: 900, label: 'All the time', aws: 878.9, awsIdle: 0, idlePct: 0, servers: 11, first: [391.8, 402.8], after: [164.7, 175.7], four: [886, 930] },
 ]

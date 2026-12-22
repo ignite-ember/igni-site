@@ -8,6 +8,7 @@ import {
   FACTORY_EVAL,
   FACTORY_PER_YEAR,
   FLEET_PRICES,
+  UNLIMITED,
   eurK,
   mailto,
 } from './site/siteData'
@@ -184,10 +185,10 @@ export function AgentCorePage() {
           inside your network, for a fixed licence that does not move with usage, and gives
           each person a 10–50 GiB encrypted workspace that survives redeploys until you erase
           it. For 200 people with an open-weight model, igni&rsquo;s servers and one GH200
-          are bought once (≈€{k1(IGNI_200.buy)}k); after that igni costs about a third of
+          are bought once (≈€{k1(IGNI_200.buy)}k); after that igni costs under half of
           AgentCore&rsquo;s bill a year, and it has cost less in total from about month{' '}
           {PAYBACK_200[0]}–{PAYBACK_200[1]}. Against Claude Sonnet, each year after the first
-          costs under a tenth. AgentCore is ahead on certifications, managed high
+          costs about an eighth. AgentCore is ahead on certifications, managed high
           availability, 24/7 support and breadth of services.
         </p>
       </section>
@@ -196,7 +197,7 @@ export function AgentCorePage() {
         stats={[
           { value: '10–50 GiB', label: 'Workspace kept per person on Fleet, against 1 GB of AgentCore session storage (preview).' },
           { value: 'Until erased', label: 'How long Fleet keeps files, against 14 days on AgentCore, which also wipes them on every agent update.' },
-          { value: '≈50%', label: 'Usage above which igni costs less than AgentCore over 4 years, its hardware bought once (open-weight model, Qwen3 32B on Bedrock).' },
+          { value: '≈65%', label: 'Usage above which igni costs less than AgentCore over 4 years, its hardware bought once (open-weight model, Qwen3 32B on Bedrock).' },
           { value: '~30 ms', label: 'Fleet back from a pause (p50; under 45 ms after a long idle), against ~2 s for AgentCore’s cold start once its idle timeout has ended the session (P75, AWS).' },
         ]}
       />
@@ -664,7 +665,7 @@ export function AgentCorePage() {
             only people: the app agents a Fleet licence includes and the parallel subagent runs an
             agent spawns load the same GPUs too. AgentCore bills every session, token and busy
             vCPU; igni&rsquo;s figure &mdash; the graduated Fleet licence plus the hardware the
-            load takes &mdash; rises gently per seat, reaching its €128k ceiling at 3,000
+            load takes &mdash; rises gently per seat, reaching its {eurK(FLEET_PRICES[UNLIMITED])} ceiling at 3,000
             people and flat above that: past 3,000 only the hardware grows, never the licence
             and never a token. Open-weight model, € a year; figures above 1,000 people are
             modelled. igni&rsquo;s hardware is bought once, so its first year is higher than every
@@ -693,14 +694,14 @@ export function AgentCorePage() {
             <UsageChart />
           </Figure>
           <p className="cmp-note">
-            From the second year igni costs less than AgentCore at every team size &mdash; about a
-            third of it at 200 people, under a quarter at 600, and 10&ndash;15% at 5,000 &mdash;
+            From the second year igni costs less than AgentCore at every team size &mdash; under
+            half of it at 200 people, 35&ndash;40% at 600, and about a fifth at 5,000 &mdash;
             because AgentCore&rsquo;s bill grows with every person, app and parallel run, while
-            igni&rsquo;s per-seat licence rises gently to its €128k ceiling at 3,000 and is flat
+            igni&rsquo;s per-seat licence rises gently to its {eurK(FLEET_PRICES[UNLIMITED])} ceiling at 3,000 and is flat
             above it, so past 3,000 only a GPU or server is ever added. The first year, with the
-            hardware bought, costs clearly more than AgentCore below about 200 people, within
-            about 10% of it either way from 200 to 500, and less from 600. Over 4 years,
-            below about 70 people AgentCore is cheaper. igni can also
+            hardware bought, costs more than AgentCore below about 400 people and comes within
+            about 10% of it at 400 and 600 (more at 500, where a third GPU is bought). Over 4
+            years, below about 100 people AgentCore is cheaper. igni can also
             use Claude or GPT through their APIs where policy allows; the token bill is then the
             same as on AgentCore, and igni&rsquo;s fixed licence replaces AgentCore&rsquo;s
             runtime charges.
@@ -911,7 +912,7 @@ export function AgentCorePage() {
             that cannot go to a public cloud, igni + Fleet is the option that keeps the whole
             stack inside your network. For an organisation already on AWS with data approved
             for it, igni costs less over 4 years, hardware included, once usage is above about
-            half of the heavy case; the
+            two-thirds of the heavy case; the
             choice is between a managed service with certifications today and a fixed-price,
             in-house platform with larger persistent workspaces.
           </p>
@@ -929,7 +930,7 @@ export function AgentCorePage() {
             <li>AgentCore Browser: list price as Code Interpreter; customer-provided proxies (AWS What&rsquo;s New, Feb 2026); session recording, live view and Web Bot Auth (AgentCore developer guide). Chromium in Fleet: igni&rsquo;s own measurement in a Fleet VM, Oct–Nov 2026.</li>
             <li>AgentCore features: AWS developer guide — runtime file system configurations, how Runtime works (platform versions by region), supported regions; checked 2 Nov 2026. Session storage is in preview.</li>
             <li>Heavy-use case, per person per working day, all 200 people: 8 h session of 2 vCPU / 4 GB, CPU busy 30%, memory held half the time; Code Interpreter 1 h (2 vCPU busy 30%, 4 GB held); 5 workspace rebuilds of 3 minutes; 300 tool calls; 30 long-term memory records, 100 retrievals; 10 web searches; 5 M input / 0.15 M output tokens. Sonnet includes cache writes.</li>
-            <li>igni prices: igni&rsquo;s <a href="/#pricing">price list</a>, the graduated Fleet licence (€24k at 200 people), list, excl. VAT. Servers: Dell PowerEdge R7625 with 2 × AMD EPYC 9474F (96 cores, 192 threads), 256 GB DDR5 and 2 × 3.84 TB NVMe, at £17,950 each ex VAT from a UK reseller (shop.bytestock.com listing, checked 7 Nov 2026). GPU: {GPU.system} with one {GPU.name}, €{GPU.priceEur.toLocaleString('en-US')} (aiserver.eu listing, checked 7 Nov 2026; VAT not stated). Power and support for the hardware are estimates; get a quote.</li>
+            <li>igni prices: igni&rsquo;s <a href="/#pricing">price list</a>, the graduated Fleet licence ({eurK(FLEET_200)} at 200 people), list, excl. VAT. Servers: Dell PowerEdge R7625 with 2 × AMD EPYC 9474F (96 cores, 192 threads), 256 GB DDR5 and 2 × 3.84 TB NVMe, at £17,950 each ex VAT from a UK reseller (shop.bytestock.com listing, checked 7 Nov 2026). GPU: {GPU.system} with one {GPU.name}, €{GPU.priceEur.toLocaleString('en-US')} (aiserver.eu listing, checked 7 Nov 2026; VAT not stated). Power and support for the hardware are estimates; get a quote.</li>
             <li>Staff and development are not included on either side.</li>
             <li>Cost by usage, AgentCore: aws.amazon.com/bedrock/agentcore/pricing, runtime v2, us-east-1 list, checked {USAGE_CHECKED}: $0.1276 / vCPU-hour and $0.0169 / GB-hour, billed per second; CPU scales to zero during I/O wait; idle memory reclaimed after 120 s; 128 MB minimum memory billed. Session lifetime: AgentCore Control API reference, LifecycleConfiguration — maxLifetime 28,800 s (8 h) by default and at most; idleRuntimeSessionTimeout 900 s by default.</li>
             <li>Cost by usage, Fleet sizing: igni&rsquo;s own measurements in the Fleet repository&rsquo;s results log, &ldquo;End to end on bare metal: 400 real producers&rdquo; (31 Oct 2026) and &ldquo;Step 6 again on bare metal&rdquo; (5 Nov 2026), on c3-highcpu-192-metal: up to 400 agents on one server; a paused agent held 190–240 MiB of host RAM ({PAUSED_GB} GB used here, the median). The servers and their yearly cost are the R7625 line above.</li>

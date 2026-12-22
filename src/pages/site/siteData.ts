@@ -1,5 +1,8 @@
 /* Prices, links and measured results shared by the landing page and the
  * product pages. Data only: components live beside it in .tsx files. */
+import { SHOW_PRICE_ESTIMATOR } from './priceFlag'
+
+export { SHOW_PRICE_ESTIMATOR }
 
 // The repository was renamed; `ember__code` still 301s, but the nav
 // link should name the place that exists.
@@ -31,22 +34,21 @@ export function mailto(subject: string): string {
  * never reprices the whole base, and the old cliffs (200→201, 1,000→1,001)
  * are gone. The figures below are the price AT each band's ceiling and
  * stay the published anchors; the price between two ceilings is linear.
- * Because the rates are derived from these anchors, every total at 50, 100,
- * 200, 500 and 1,000 people is unchanged — the change only ever lowers the
- * in-between prices it used to round up to the next band.
+ * Because the rates are derived from these anchors, every total at an
+ * anchor is exactly the anchor price.
  *
- * Above 1,000 people the per-seat rate keeps falling — a gentle final band
- * from 1,000 to 3,000 — until the licence reaches its ceiling at 3,000
- * people; above 3,000 it is a flat fee (no further per-person charge). The
- * ceiling is the old "unlimited" figure (CodeIndex €140k, DocChain €112k,
- * Fleet/Autopilot €128k). Every band's per-seat rate is at or below the one
- * before it, so a bigger team never pays more per head ("less at scale")
- * right up to the flat ceiling.
+ * Repriced 2026-12-22: the anchors are 50, 100, 200, 1,000 and 3,000
+ * people. From 1,000 to 3,000 the per-seat rate falls once more; at 3,000
+ * the licence reaches its flat fee, with no further per-person charge.
+ * Every band's per-seat rate is strictly below the one before it, so a
+ * bigger team always pays less per head, right up to the flat fee.
+ * DocChain counts the people who write and each app as one; reads never
+ * count, and a person an app acts for is not counted.
  * Fleet's apps are capped at as many app agents as people, at a time; an
  * app's end-user spaces count as apps, removing one frees its place, and a
  * new one past the cap is refused. Above 1,000 people there is no app cap.
  */
-export const BANDS = [50, 100, 200, 500, 1000, 3000, Infinity] as const
+export const BANDS = [50, 100, 200, 1000, 3000, Infinity] as const
 
 /** Index of the unlimited band. */
 export const UNLIMITED = BANDS.length - 1
@@ -54,24 +56,21 @@ export const UNLIMITED = BANDS.length - 1
 /** The seat ceilings of the finite bands — BANDS without the unlimited tail. */
 export const SEAT_CEILINGS = BANDS.slice(0, UNLIMITED) as readonly number[]
 
-// Seven figures: the price at each band ceiling (50/100/200/500/1,000/3,000)
-// then the flat fee above 3,000, which equals the 3,000 ceiling. The 1,000
-// anchor (index 4) is the highest that keeps the 500→1,000 rate ≤ the 200→500
-// rate; the 3,000 ceiling (index 5) is the old unlimited price, reached by a
-// gentler 1,000→3,000 band. Above 3,000 the licence is flat (index 6 = 5).
-export const CODEINDEX_PRICES = [12_000, 18_000, 28_000, 45_000, 72_000, 140_000, 140_000]
-export const DOCCHAIN_PRICES = [8_000, 13_000, 22_000, 36_000, 58_000, 112_000, 112_000]
-export const FLEET_PRICES = [10_000, 15_000, 24_000, 40_000, 66_000, 128_000, 128_000]
+// Six figures: the price at each band ceiling (50/100/200/1,000/3,000),
+// then the flat fee above 3,000, which equals the 3,000 ceiling.
+export const CODEINDEX_PRICES = [30_000, 44_000, 70_000, 175_000, 350_000, 350_000]
+export const DOCCHAIN_PRICES = [12_000, 22_000, 38_000, 120_000, 240_000, 240_000]
+export const FLEET_PRICES = [14_000, 24_000, 40_000, 150_000, 300_000, 300_000]
 
 // Decided 2026-10-29: the factory is two products. The Factory
 // is a flat yearly licence: your expert guides it through dataset,
 // tuning, evaluation and improvement, for any number of models.
 // Autopilot improves the models from real users' conversations with no
-// one in the loop, priced by the people whose conversations it uses,
-// at Fleet's rates. Autopilot sits on top of the Factory and is never
+// one in the loop, priced by the people whose conversations it uses.
+// Autopilot sits on top of the Factory and is never
 // sold without it.
 export const FACTORY_PER_YEAR = 40_000
-export const AUTOPILOT_PRICES = [10_000, 15_000, 24_000, 40_000, 66_000, 128_000, 128_000]
+export const AUTOPILOT_PRICES = [10_000, 15_000, 24_000, 64_000, 128_000, 128_000]
 
 /* ── Graduated pricing ─────────────────────────────────────────────
  *
@@ -86,8 +85,8 @@ export const AUTOPILOT_PRICES = [10_000, 15_000, 24_000, 40_000, 66_000, 128_000
 /**
  * The smallest licence that can be bought, in seats. A team below this is
  * billed as this many: it sets the entry price of every banded module
- * (10 × the first-band rate — Fleet €2,000, CodeIndex €2,400, DocChain
- * €1,600 a year). The Factory is flat and unaffected.
+ * (10 × the first-band rate — CodeIndex €6,000, DocChain €2,400, Fleet
+ * €2,800, Autopilot €2,000 a year). The Factory is flat and unaffected.
  */
 export const SEAT_MINIMUM = 10
 
@@ -131,7 +130,17 @@ export function graduatedPrice(prices: readonly number[], people: number): numbe
 export const MODULE_FROM_PER_SEAT = Math.min(
   marginalRates(CODEINDEX_PRICES)[0],
   marginalRates(DOCCHAIN_PRICES)[0],
+  marginalRates(FLEET_PRICES)[0],
 )
+
+/**
+ * A module's headline price line: its first-band rate when prices are
+ * published, otherwise who it is licensed on and an ask for a quote.
+ */
+export function perSeatLine(prices: readonly number[], unit: 'developer' | 'person'): string {
+  if (SHOW_PRICE_ESTIMATOR) return `${eurSeat(marginalRates(prices)[0])} a ${unit} a year, less at scale`
+  return `Priced on the ${unit === 'developer' ? 'developers' : 'people'} who use it. Ask us for a quote`
+}
 
 export const eur = new Intl.NumberFormat('en-IE', {
   style: 'currency',
@@ -144,7 +153,7 @@ export function eurK(n: number): string {
   return `€${Math.round(n / 1000)}k`
 }
 
-/** A per-seat rate as money: "€240". Rates are whole euros by construction. */
+/** A per-seat rate as money, rounded to whole euros: "€240". */
 export function eurSeat(n: number): string {
   return eur.format(Math.round(n))
 }
