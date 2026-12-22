@@ -351,6 +351,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://igni.sh/docs/docchain/limits</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://igni.sh/docs/docchain/exports</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>

@@ -29,7 +29,7 @@ When search is on, it works out which documents you may open *before* ranking an
 
 ## The archivist and what it does
 
-The extension installs the **archivist**, an agent of its own, with 19 tools including `docchain_search`, `docchain_read`, `docchain_create`, `docchain_revise`, `docchain_lineage`, `docchain_cypher`, `docchain_edit_draft` and `docchain_publish_draft`. It is told to publish a draft only when someone asked it to: writing the draft and publishing it are two acts on purpose, and the second is a decision about what everybody reads.
+The extension installs the **archivist**, an agent of its own, with 20 tools including `docchain_search`, `docchain_read`, `docchain_create`, `docchain_revise`, `docchain_lineage`, `docchain_cypher`, `docchain_edit_draft` and `docchain_publish_draft`. It is told to publish a draft only when someone asked it to: writing the draft and publishing it are two acts on purpose, and the second is a decision about what everybody reads.
 
 The extension also replaces four sections of igni's main prompt — what the main agent is told about project knowledge, durable knowledge, reading, and the project's documents — so the main agent knows to hand that work to the archivist.
 
@@ -80,5 +80,6 @@ A refused request gets `403` with a JSON body naming the module, state and reaso
 - **[Bulk operations and consistency](/docs/docchain/bulk-and-consistency)** — many documents in one request.
 - **[Libraries](/docs/docchain/libraries)** — releasing documents to other organisations.
 - **[Scaling the graph](/docs/docchain/scaling-the-graph)** — replicas, sizing a graph server, and what runs out first.
+- **[Limits](/docs/docchain/limits)** — every cap, what happens at it, and the rules easy to miss.
 - **[Running the documents service](/docs/server/running-the-documents-service)** — deploying the service.
 - **[Administering your organisation](/docs/server/administering-your-organisation)** — switching the extension on for a group.

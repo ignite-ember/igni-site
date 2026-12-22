@@ -2,6 +2,8 @@ The **archivist** is the agent the DocChain extension adds to igni. It alone hol
 
 ## Its tools
 
+Twenty tools, by what they do:
+
 | Reads | Writes |
 |---|---|
 | `docchain_search`: find passages by meaning | `docchain_create`: a new document, with the sources it was built on |
@@ -11,7 +13,7 @@ The **archivist** is the agent the DocChain extension adds to igni. It alone hol
 | `docchain_ask`: a question in plain English, answered with a query written for it | `docchain_move`: move a typed document to another state |
 | `docchain_cypher`: a read-only query it wrote itself | `docchain_confirm_source`, `docchain_dismiss_source`: judge a captured source |
 | `docchain_pending_sources`: what it read that a write could cite | `docchain_reconcile`, `docchain_repin`: bring a stale document up to date, or say the change does not affect it |
-| `docchain_stale`, `docchain_status` | `docchain_delete`: after showing what would go, and only once the person confirms |
+| `docchain_stale`, `docchain_status` | `docchain_delete`: after showing what would go, and only once the person confirms; it marks the document deleted, so it can be undeleted |
 
 ## How it behaves
 

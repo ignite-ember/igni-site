@@ -46,7 +46,7 @@ await docChain.chain.setApprovalPolicy(slug, {
 | `reasons` | For approving, rejecting and withdrawing: `optional` or `required`. By default only a rejection and a withdrawal need one |
 | `valid_for_days` | An approval under this policy expires after that many days |
 
-- **The writer never approves their own version.** A person cannot approve a version they wrote, and an app cannot approve one written under its own identity. There is no setting for this.
+- **The writer never approves their own version.** A person cannot approve a version they wrote, and an app cannot approve one written under its own identity. Nor can anybody who edited the draft it was published from, even when another person published it: a draft keeps everyone who edited it, and the version keeps that list. There is no setting for this.
 - **Absence is not consent.** A listed approver who never decides counts for nothing.
 - **A policy change is a decision too,** kept in the ledger with who made it. Adding a policy makes the head `pending`; removing one makes the document `not required`. `doc_chain.chain.clear_approval_policy(slug)` removes it.
 
@@ -167,6 +167,8 @@ A halted document is released when the whole chain above it is fixed: each red v
 | `doc_chain.chain.impact(slug)` | Everything, at any depth, that requires or was built on it, with each one's state and readiness |
 | `doc_chain.chain.blocked_by(slug)` | Every pending, rejected, withdrawn or expired version upstream, with the path to it |
 | `doc_chain.decisions_due(…)` | Across what the caller may open: approvals by when they expire, filtered by project or approver |
+
+The `approver` filter of `decisions_due` finds what waits on a person whether a stage names them or a group they're in.
 
 In the graph, each `:Version` carries its `decision_state`, and each ledger entry is a `(:Decision)-[:ON]->(:Version)`, filtered to what the reader may open like everything else.
 

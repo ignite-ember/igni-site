@@ -121,6 +121,56 @@ console.log(answer.allowed, answer.refused); // the slugs the caller may respond
 
 `may` answers for up to 500 documents at a time. Each is allowed when the caller may read it and one of its type's rules grants the action to them with its condition holding now. A document the caller may not read is refused like any other, never told apart.
 
+Only reading and writing are decided in the graph, where what a document reaches is walked. So a `delete` or action rule, like a `create` rule, tests the document's own values and state, and a `within` in its `when` is refused when the type is saved.
+
+#### A person field names who deletes or acts
+
+A `delete` or action rule may name a person field instead of a group or a role: `who='field:owner'` names whoever the document's `owner` field names now, or a member of the group it names. The field must be a person field of the type. Reading and writing through a person field are that field's own `grants` (below), and a create is decided before any field holds a value, so `field:` is refused there.
+
+```python
+from doc_chain.models import AccessRuleInput
+
+AccessRuleInput(who='field:owner', grants='action:respond')
+AccessRuleInput(who='field:owner', grants='delete', when=ConditionInput(state=['draft']))
+```
+
+```typescript
+import type { AccessRuleInput } from "@ignite-ember/doc-chain";
+
+const rules: AccessRuleInput[] = [
+  { who: "field:owner", grants: "action:respond" },
+  { who: "field:owner", grants: "delete", when: { state: ["draft"] } },
+];
+```
+
+#### An app asks for a person
+
+An app (never one of its spaces) may ask `may` for one of the organisation's people: `person` is their igni user id. It's answered as that person, by who igni's directory says they are now, and only of the documents the app itself may read, so asking never tells an app about a document it may not see. A person asking for somebody else is refused (`403`).
+
+```python
+answer = await doc_chain.graph.may(MayAsked(action='respond', documents=[fire, flood], person=ana))
+```
+
+```typescript
+import type { MayAnswer } from "@ignite-ember/doc-chain";
+
+const forAna: MayAnswer = await docChain.graph.may({ action: "respond", documents: [fire, flood], person: ana });
+```
+
+#### Owners who keep to the rules
+
+By default a document's owner always writes, deletes and shares it. `owner_follows_rules=True` on a type takes that away: its documents' owners still read what they own, but write, delete, publish again, set writers and share only as the type's rules (or the document's writers list) let anybody. So an app needn't own every record to keep people from editing outside the rules. It's off unless you set it.
+
+```python
+TypeDefinitionInput(name='risk', owner_follows_rules=True, access=[...])
+```
+
+```typescript
+import type { TypeDefinitionInput } from "@ignite-ember/doc-chain";
+
+const risk: TypeDefinitionInput = { name: "risk", owner_follows_rules: true, access: [] };
+```
+
 ## Person fields that grant access
 
 A person field may grant access with `'grants': 'read'` or `'grants': 'write'`. Whoever the field names on the document's current version reads it, or writes it too.
@@ -178,12 +228,12 @@ Only confirmed relations of current versions carry; only named people, apps, end
 A relation that carries access gives a document *every* reader of the one it reaches. Often that's too much: a unit has risk viewers, survey viewers and managers, and each should read only their own kind of record. A project's **carrying rules** say that: whoever a named person field of one type names reads, or writes, the documents of other types that reach it along named relations.
 
 ```python
-from doc_chain.models import Carrying, CarryRule
+from doc_chain.models import Carrying, CarryRuleInput
 
 answer = await doc_chain.graph.set_carrying(register, Carrying(rules=[
-    CarryRule(to='unit', fields=['risk_viewers', 'risk_managers'], via=['risk_in_unit'], from_=['risk']),
-    CarryRule(to='unit', fields=['survey_viewers'], via=['survey_in_unit'], from_=['survey']),
-    CarryRule(grants='write', to='unit', fields=['risk_managers'], via=['risk_in_unit'], from_=['risk']),
+    CarryRuleInput(to='unit', fields=['risk_viewers', 'risk_managers'], via=['risk_in_unit'], from_=['risk']),
+    CarryRuleInput(to='unit', fields=['survey_viewers'], via=['survey_in_unit'], from_=['survey']),
+    CarryRuleInput(grants='write', to='unit', fields=['risk_managers'], via=['risk_in_unit'], from_=['risk']),
 ]))
 print(answer.warnings)
 
@@ -210,12 +260,13 @@ A person, app or group member named in a `unit`'s `risk_viewers` reads every `ri
 
 | Field | Meaning |
 |---|---|
-| `grants` | `read` (the default) or `write`, which also reads |
+| `grants` | `read` (the default), `write` (which also reads), or `create`, `delete`, `action:<name>` (below) |
 | `to` | The type whose documents grant: the one holding the person fields |
 | `fields` | The person fields of `to` whose people are granted |
 | `via` | The relation types a path may use, towards the `to` document |
 | `hops` | How many relations a path may take; `1` by default |
-| `from` | The types granted; empty means any type |
+| `from` | The types granted; empty means any type. A `create`, `delete` or action rule names exactly one |
+| `when` | On a `create`, `delete` or action rule: what the granted document must meet, as a type's rule says it |
 
 - **Only the end grants.** A document passed on the way grants nothing; only the named fields of the `to` document do.
 - **Only the named relation types count,** and only confirmed relations. A proposed relation, or one of another type, never opens a path.
@@ -224,6 +275,54 @@ A person, app or group member named in a `unit`'s `risk_viewers` reads every `ri
 - **Its creator's or an admin's.** Only the project's creator or an organisation admin sets a project's carrying rules.
 - **Open and list agree.** Opening one document and listing what you may see apply the same rules.
 - A relation type that carries access (above) works as before, beside these rules.
+
+### Carrying creating, deleting and actions
+
+A carrying rule may grant `create`, `delete` or one of a type's actions, so a unit's roles carry them without one rule per unit. It names the one type it grants on (`from`); its action must be one of that type's; and its `when` is that type's condition (never `within`). These are decided when they're asked for, not in the graph's read check: deleting and `may` walk from the document; a create walks from what its first version relates it to (that relation is the walk's first hop). A type with a carrying create rule lets anybody publish one and decides on that first version: one that relates it to nothing the person is named on is refused (`403`).
+
+```python
+from doc_chain.models import Carrying, CarryRuleInput, ConditionInput
+
+await doc_chain.graph.set_carrying(register, Carrying(rules=[
+    CarryRuleInput(to='unit', fields=['risk_viewers'], via=['risk_in_unit'], from_=['risk']),
+    CarryRuleInput(grants='create', to='unit', fields=['risk_managers'], via=['risk_in_unit'], from_=['risk']),
+    CarryRuleInput(grants='delete', to='unit', fields=['risk_managers'], via=['risk_in_unit'], from_=['risk'],
+                   when=ConditionInput(state=['draft'])),
+    CarryRuleInput(grants='action:respond', to='unit', fields=['risk_managers'], via=['risk_in_unit'], from_=['risk']),
+]))
+```
+
+```typescript
+import type { Carrying } from "@ignite-ember/doc-chain";
+
+const unitRoles: Carrying = {
+  rules: [
+    { to: "unit", fields: ["risk_viewers"], via: ["risk_in_unit"], from: ["risk"] },
+    { grants: "create", to: "unit", fields: ["risk_managers"], via: ["risk_in_unit"], from: ["risk"] },
+    { grants: "delete", to: "unit", fields: ["risk_managers"], via: ["risk_in_unit"], from: ["risk"], when: { state: ["draft"] } },
+    { grants: "action:respond", to: "unit", fields: ["risk_managers"], via: ["risk_in_unit"], from: ["risk"] },
+  ],
+};
+await docChain.graph.setCarrying(register, unitRoles);
+```
+
+A `read` or `write` carrying rule takes no `when` yet.
+
+## An app keeps a project
+
+An organisation admin may change any project's types, their access rules, relation types, metadata keys and carrying rules. An app that builds its own access on DocChain can keep a project from that. An app that defines the project's types (one that created it) locks it, and from then on only that app changes them: an admin, the creator or another app is refused (`403`). Only the app keeping it lets it go. A person, or an app's space, never keeps a project.
+
+```python
+kept = await doc_chain.lock_project(register)
+print(kept.locked_by)        # the app keeping it
+await doc_chain.unlock_project(register)
+```
+
+```typescript
+const kept = await docChain.lockProject(register);
+console.log(kept.locked_by); // the app keeping it
+await docChain.unlockProject(register);
+```
 
 ## Groups
 
@@ -252,16 +351,16 @@ Everyone with access to a document, and why:
 
 ```python
 for holder in (await doc_chain.chain.who_has_access(slug)).people:
-    print(holder.name, holder.can, holder.why)     # can is 'read' or 'write'; why lists every reason
+    print(holder.name, holder.can, holder.why)     # can: read, write, delete or action:<name>; why: every reason
 ```
 
 ```typescript
 for (const holder of (await docChain.chain.whoHasAccess(slug)).people ?? []) {
-  console.log(holder.name, holder.can, holder.why);   // can is "read" or "write"; why lists every reason
+  console.log(holder.name, holder.can, holder.why);   // can: read, write, delete or action:<name>; why: every reason
 }
 ```
 
-Anybody who may read the document may ask. It names people, apps, groups, roles and end users, each with what they may do and every reason they may: named on the document, its owner, a group rule, a field, a relation that carries access. In the igni app it is the document's "Who has access" panel. An organisation's admins see it for every document on DocChain's site.
+Anybody who may read the document may ask. It names people, apps, groups, roles and end users, each with what they may do and every reason they may: named on the document, its owner, a group rule, a field, a relation that carries access. Beside who reads and writes, it lists who may delete the document and take each of its type's actions now (`can` is `delete` or `action:<name>`), each with the type's rule as the reason. In the igni app it is the document's "Who has access" panel. An organisation's admins see it for every document on DocChain's site.
 
 ## The access log
 

@@ -216,8 +216,8 @@ import { FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
 const contractNo: FieldDefinitionInput = { name: "contract_no", type: FieldType.TEXT, unique: true, required: true };
 ```
 
-- **A taken value is refused** (`409`) when a version sets it, without saying which document holds it: the writer may not be allowed to open that one. Two writers racing for one value never both get it.
-- **A document's own value is its to keep** across its versions, and while it is marked deleted, so undeleting it never fails on one. A value let go, or held by a purged document, is free again.
+- **A taken value is refused** (`409`) when a version sets it. The message names the document holding it ("It is Fire (`<slug>`).") only to a writer who may open that one; anyone else is told only that the value is taken. Two writers racing for one value never both get it.
+- **Unique among what is not deleted.** A document's own value is its to keep across its versions. Marking it deleted frees its values for another document; undeleting it takes them back, and is refused (`409`, naming the field) when another document took one meanwhile. A value let go, or held by a purged document, is free again.
 - **Made unique while documents share a value,** a field is refused, naming them; settle those first. A rename keeps it unique.
 
 ## States and transitions
@@ -442,7 +442,7 @@ for (const gone of kind.definition.deleted_fields ?? []) {
 
 A document's versions are a hash chain, and a document built on another commits to the exact version it read. So deleting never cuts a chain: it marks. Only the end of a chain is ever removed for good, and a whole chain goes from its end back (C, then B, then A).
 
-- **Delete marks it.** Every version stays and the chain still verifies, but the document leaves every read: opening it, lists, Cypher, search, watches, exports and the BI tables. Its `doc_id` is not written over while it is marked (409), and its unique values stay held.
+- **Delete marks it.** Every version stays and the chain still verifies, but the document leaves every read: opening it, lists, Cypher, search, watches, exports and the BI tables. Its `doc_id` is not written over while it is marked (409), and its unique values are freed (above).
 - **Undelete brings it back** as it was: the same versions and hashes, its readers and its type's rules. Its owner, whoever deleted it, or whom a `delete` rule of its type names may undelete it. Nothing purges a deleted document on a timer.
 - **Purge removes it for good**, with its versions, text, comments and graph node. It must be marked deleted first, no hold may be on it, and nothing still kept may be built on it. `with_dependents` purges it and everything built on it, ends first, in one go; `dry_run` answers what would be purged, in order, or what blocks it.
 
@@ -479,6 +479,26 @@ if (!plan.blocked?.length) {
 ```
 
 A purge that something blocks is refused (409) and its message names each document and why; nothing is purged.
+
+**Many at once.** The deleted list filters by type (`type_id`) or project (`project_id`), and each entry also says the document's own `doc_id` and its `type_id`. `undelete_many` undeletes each on its own and answers those refused and why; `purge_many` purges many together, ends first, all or nothing.
+
+```python
+from doc_chain.models import DeletedSlugs
+
+risks = await doc_chain.chain.deleted(type_id=risk_type)
+answer = await doc_chain.chain.undelete_many(DeletedSlugs(slugs=[d.slug for d in risks.documents]))
+print(answer.undeleted, [(r.slug, r.reason) for r in answer.refused])
+
+await doc_chain.chain.purge_many(DeletedSlugs(slugs=[old_draft, older_draft]), with_dependents=True)
+```
+
+```typescript
+const risks = await docChain.chain.deleted({ type_id: riskType });
+const answer = await docChain.chain.undeleteMany({ slugs: (risks.documents ?? []).map((d) => d.slug) });
+console.log(answer.undeleted, answer.refused?.map((r) => [r.slug, r.reason]));
+
+await docChain.chain.purgeMany({ slugs: [oldDraft, olderDraft] }, { with_dependents: true });
+```
 
 ### Still known after a purge
 
