@@ -145,7 +145,7 @@ describe('it stays honest', () => {
     expect(t).toMatch(/Estimates, not a quote/)
     expect(t).toMatch(/your integrator quotes the final price/)
     expect(t).toMatch(/Over 4\s+years, below about 100 people AgentCore is cheaper/)
-    expect(t).toMatch(/The first year, with the\s+hardware bought, costs more than AgentCore below about 400 people and comes within\s+about 10% of it at 400 and 600 \(more at 500, where a third GPU is bought\)/)
+    expect(t).toMatch(/The first year, with the\s+hardware bought, costs more than AgentCore at every size up to 600 people: the gap\s+narrows to 2–12% at 400 and 600 \(17–23% at 500, where a third GPU is\s+bought\)/)
     expect(document.querySelectorAll('#aws-wins tbody tr').length).toBe(8)
   })
 
@@ -544,7 +544,7 @@ describe('the 200-person case buys its hardware once', () => {
     expect(t).toMatch(/GPU: 1 × GH200 \(Supermicro ARS-111GL-NHR\), bought once42\.4k–/)
     expect(t).toMatch(/a second, for GPU failover, is optional\s+\(\+€42\.4k once, then \+3\.4–7\.4k a year\)/)
     expect(t).toMatch(/igni: Fleet \+ servers \+ 1 GH200, first year \(hardware bought\)/)
-    expect(t).toMatch(/bought once \(≈€83\.7k\); after that igni costs under half of\s+AgentCore’s bill a year, and it has cost less in total from about month\s+17–26/)
+    expect(t).toMatch(/bought once \(≈€83\.7k\); after that igni costs about half of\s+AgentCore’s bill a year, and it has cost less in total from about month\s+17–26/)
     expect(t).toMatch(/Usage above which igni costs less than AgentCore over 4 years, its hardware bought once/)
     expect(document.querySelector('#sources')?.textContent).toMatch(/Supermicro ARS-111GL-NHR with one GH200, €42,430 \(aiserver\.eu listing, checked 7 Nov 2026; VAT not stated\)/)
     expect(document.querySelector('#sources')?.textContent).not.toMatch(/does not convert/)
@@ -558,7 +558,7 @@ describe('the 200-person case buys its hardware once', () => {
     expect(rows[9][2]).toMatch(/25 GH200, 34 servers bought · €300k licence \(flat\)$/)
     // The chart draws igni's first year dashed beside each year after.
     expect(document.querySelectorAll('.cmp-chart--wide .cmp-chart-line--first')).toHaveLength(1)
-    expect(document.querySelector('.cmp-usage-chart .cmp-chart--wide')?.getAttribute('aria-label')).toMatch(/below AgentCore at every size.*within about 10% of it at 400 and 600, and above it at 500/)
+    expect(document.querySelector('.cmp-usage-chart .cmp-chart--wide')?.getAttribute('aria-label')).toMatch(/below AgentCore at every size.*above AgentCore at every size, by 2–12% at 400 and 600/)
   })
 })
 

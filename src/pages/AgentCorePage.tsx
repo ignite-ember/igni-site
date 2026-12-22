@@ -185,7 +185,7 @@ export function AgentCorePage() {
           inside your network, for a fixed licence that does not move with usage, and gives
           each person a 10–50 GiB encrypted workspace that survives redeploys until you erase
           it. For 200 people with an open-weight model, igni&rsquo;s servers and one GH200
-          are bought once (≈€{k1(IGNI_200.buy)}k); after that igni costs under half of
+          are bought once (≈€{k1(IGNI_200.buy)}k); after that igni costs about half of
           AgentCore&rsquo;s bill a year, and it has cost less in total from about month{' '}
           {PAYBACK_200[0]}–{PAYBACK_200[1]}. Against Claude Sonnet, each year after the first
           costs about an eighth. AgentCore is ahead on certifications, managed high
@@ -639,14 +639,14 @@ export function AgentCorePage() {
             num={[3]}
             rows={[
               [<><b>Buy</b> (base case)</>, `${SERVER.name.replace('PowerEdge ', '')} (${SERVER.cpus}, ${SERVER.ramGb} GB): €${k1(2 * SERVER_EUR)}k once, then €${kr(RUNTIME_200.running)} a year for power and support`, `${GPU.name}: €${k1(GPU.priceEur)}k once, then €${kr(GPU_RUNNING)} a year`, <b>€{kr(IGNI_200.firstYear)} the first year, €{kr(IGNI_200.yearAfter)} each year after</b>],
-              [<b>Rent</b>, 'Hetzner AX162 (48 cores, 128 GB; more RAM extra), €614 a month each: ~€15k a year', 'GH200 at Lambda Labs, $2.29 an hour: ~€18k a year', '~€57k every year'],
-              [<b>Rent from AWS</b>, 'm7i.metal-24xl (96 vCPU, 384 GB), $4.84 an hour each, on-demand: ~€77k a year', 'No GH200 on EC2; H100 80 GB (p5.4xlarge), $6.88 an hour: ~€55k a year', '~€156k every year'],
+              [<b>Rent</b>, 'Hetzner AX162 (48 cores, 128 GB; more RAM extra), €614 a month each: ~€15k a year', 'GH200 at Lambda Labs, $2.29 an hour: ~€18k a year', '~€73k every year'],
+              [<b>Rent from AWS</b>, 'm7i.metal-24xl (96 vCPU, 384 GB), $4.84 an hour each, on-demand: ~€77k a year', 'No GH200 on EC2; H100 80 GB (p5.4xlarge), $6.88 an hour: ~€55k a year', '~€172k every year'],
             ]}
           />
           <p className="cmp-note">
-            Buying costs about twice as much as renting in the first year and about 60% of it
-            every year after; over 4 years the two come to about the same. Renting from AWS on-demand costs about
-            three times as much and makes igni dearer than AgentCore with an open-weight model;
+            Buying costs nearly twice as much as renting in the first year and about two-thirds
+            of it every year after; over 4 years the two come to about the same. Renting from AWS
+            on-demand costs about two and a half times as much and makes igni dearer than AgentCore with an open-weight model;
             Savings Plans narrow that, and an H100 holds fewer long contexts than a GH200. In
             regulated sectors, renting hardware counts as outsourcing; use a provider you
             already have approved.
@@ -699,9 +699,9 @@ export function AgentCorePage() {
             because AgentCore&rsquo;s bill grows with every person, app and parallel run, while
             igni&rsquo;s per-seat licence rises gently to its {eurK(FLEET_PRICES[UNLIMITED])} ceiling at 3,000 and is flat
             above it, so past 3,000 only a GPU or server is ever added. The first year, with the
-            hardware bought, costs more than AgentCore below about 400 people and comes within
-            about 10% of it at 400 and 600 (more at 500, where a third GPU is bought). Over 4
-            years, below about 100 people AgentCore is cheaper. igni can also
+            hardware bought, costs more than AgentCore at every size up to 600 people: the gap
+            narrows to 2&ndash;12% at 400 and 600 (17&ndash;23% at 500, where a third GPU is
+            bought). Over 4 years, below about 100 people AgentCore is cheaper. igni can also
             use Claude or GPT through their APIs where policy allows; the token bill is then the
             same as on AgentCore, and igni&rsquo;s fixed licence replaces AgentCore&rsquo;s
             runtime charges.
@@ -726,7 +726,7 @@ export function AgentCorePage() {
             <div className="lp-sec-card cmp-card">
               <h4>The arguments</h4>
               <ul>
-                <li><b>AgentCore without any model already costs €52–67k</b> a year for 200 people — more than igni&rsquo;s €{Math.round(IGNI_200.yearAfter[0] / 1000)}–{Math.round(IGNI_200.yearAfter[1] / 1000)}k each year after the first, GPU included.</li>
+                <li><b>AgentCore without any model already costs €52–67k</b> a year for 200 people — as much as or more than igni&rsquo;s €{Math.round(IGNI_200.yearAfter[0] / 1000)}–{Math.round(IGNI_200.yearAfter[1] / 1000)}k each year after the first, GPU included.</li>
                 <li><b>Moving the GPU home does not move the data home.</b> The agent&rsquo;s context, files, memory and every prompt still pass through AWS; only the token generation leaves. If your data cannot go to a public cloud, nothing is solved.</li>
                 <li><b>No GH200 in AWS.</b> The nearest is a single H100 with 80 GB and no large CPU memory beside it, so the cache cannot spill into RAM the way it does on a GH200.</li>
               </ul>
