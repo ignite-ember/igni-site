@@ -10,6 +10,8 @@ On DocChain's site, **BI export** (organisation admins and super admins):
 2. Give the connection to whoever sets up the BI tool: host, port, database and user are on the page.
 3. **New password** makes another, shown once; the old one stops working. **Switch off** drops the tables and the login.
 
+An organisation admin can also switch it on and off from code, with `doc_chain.bi.enable()` and `doc_chain.bi.disable()` (`docChain.bi.enable()` in TypeScript); both answer the export's status. The login's password is shown only on DocChain's site: after switching on from code, an admin makes one there with **New password**.
+
 The login can connect to this organisation's database only, and read the tables only: not DocChain's own tables, and no other organisation's database.
 
 ## What it reads
@@ -23,6 +25,7 @@ Every table has an index on `document_id`.
 | `bi.<project>__<type>__<field>` | Row of a table field | `document_id`, `i` (its place), one column per column of the field |
 | `bi.relations` | Relation of a document's newest version | `document_id`, `type`, `target_document_id`, `target_n`, `weight`, `state` |
 | `bi.versions` | Version | `document_id`, `n`, `author_id`, `acting_for` (whom the app writing it acted for), `created_at`, `content_hash` |
+| `bi.decisions` | Entry of a document's [decision ledger](/docs/docchain/decisions-and-approvals#the-ledger) | `document_id`, `seq`, `kind`, `version_n`, `actor_kind`, `actor_id`, `acting_for`, `reason`, `created_at`, `valid_until` |
 
 A project called *Risk register* with a type `risk` is `bi.risk_register__risk`. Names are lowercased, with `_` for anything else.
 
@@ -107,7 +110,7 @@ A change is made against the version it was read at: if somebody changed the con
 - **It is the whole organisation's.** The login reads every document, whoever may open it, as an admin's export does. A tool that must show each person only what they may open reads through [Cypher](/docs/docchain/search-and-cypher) instead.
 - **How current it is.** Postgres queues every changed document as it is written, and DocChain brings its rows up to date every two seconds. When a type changes, the tables are built again beside the old ones and swapped in at once; at a million documents that takes about half a minute, and a BI tool keeps reading the old tables meanwhile.
 - **What it costs,** measured on a laptop's Postgres at its default settings, at a million documents: a count 20 ms, a group-by on state 30 ms, a query over field values about 50 ms, a whole type of 800,000 rows 1.8 s; bringing a thousand changed documents up to date, under a second.
-- **Not included:** document text, comments and drafts, and decisions and approvals.
+- **Not included:** document text, comments and drafts.
 
 ## For whoever runs DocChain
 

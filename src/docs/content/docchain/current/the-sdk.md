@@ -66,11 +66,11 @@ On the wire it's the `X-DocChain-Acting-For` header. Versions, decisions and `bi
 | Namespace | What it holds |
 |---|---|
 | `doc_chain.chain` | One document: `start` (publish version 1), `append`, `read` (every version), `version`, `page`, `delete`, `verify` (check the hash chain), `lineage`, `passages`, `staleness`, `stale`, holds, sources, drafts (`read_draft`, `save_draft`, `drop_draft`, `publish_draft`), `set_writers`, `transfer`, a typed document's `fields` and `move` (to another state), `who_has_access`, `access_log` |
-| `doc_chain.graph` | Across documents: `cypher`, `cypher_many`, `search` (by meaning), `similar`, `relations`, `path`, `project_relations`, `project_links`, `decide_relation`, `set_relation_types` |
+| `doc_chain.graph` | Across documents: `cypher`, `cypher_many`, saved queries (`save_query`, `queries`, `run_query`, `run_queries`, `remove_query`), `search` (by meaning), `similar`, `relations`, `path`, `project_relations`, `project_links`, `decide_relation`, `set_relation_types`, carrying rules (`carrying`, `set_carrying`), `may` (who may take a type's action), exports (`start_export`, `read_export`) |
 | `doc_chain.watches` | Watches: `create`, `list`, `get`, `update`, `pause`, `resume`, `delete`, `events`, `set_webhook`, `remove_webhook`, `recipients`, `settings`, `set_settings` |
-| `doc_chain.bi` | The BI export, an organisation admin's: `status`, `config`, `set_config` |
+| `doc_chain.bi` | The BI export, an organisation admin's: `status`, `enable`, `disable`, `config`, `set_config` |
 | `doc_chain.storage` | An organisation's graph, an igni super admin's: `organisation`, `set`, `remove`, `replicas`, `add_replica`, `remove_replica` ([Scaling the graph](/docs/docchain/scaling-the-graph#setting-it-up-from-code)) |
-| `doc_chain` | Everything else: documents and folders, projects, sharing, access requests, comments and the room, types (`create_type`, `read_type`, `change_type`, `list_types`, `type_history`, `delete_type`), groups (`create_group`, `add_group_member`, `remove_group_member`, `rename_group`, `list_groups`, `group_history`, `delete_group`), bulk (`bulk_documents`, `bulk_versions`, `bulk_access`, `bulk_delete`) and `follow_watches` |
+| `doc_chain` | Everything else: documents and folders, projects, sharing, access requests, comments and the room, types (`create_type`, `read_type`, `change_type`, `list_types`, `type_history`, `delete_type`), groups (`create_group`, `create_org_group`, `add_group_member`, `remove_group_member`, `rename_group`, `list_groups`, `list_org_groups`, `group_history`, `delete_group`), `set_saved_query_savers`, bulk (`bulk_documents`, `bulk_versions`, `bulk_access`, `bulk_delete`, `bulk_moves`, each with `keep_going` and `dry_run`) and `follow_watches` |
 
 Every request is built from its model in `doc_chain.models`; every answer is a model too.
 
@@ -102,7 +102,7 @@ from doc_chain.models import (
     AccessRuleInput, AddMember, ConditionInput, FieldDefinitionInput, FieldType, GroupName, StateDefinition, TransitionDefinition, TypeDefinitionInput,
 )
 
-committee = await doc_chain.create_group(register, GroupName(name='risk-committee', label='Risk committee'))
+committee = await doc_chain.create_group(register, GroupName(name='risk_committee', label='Risk committee'))
 await doc_chain.add_group_member(committee, AddMember(member='ana@acme.example'))
 await doc_chain.add_group_member(committee, AddMember(member='app:intake-bot'))
 
@@ -127,7 +127,7 @@ risk = await doc_chain.create_type(register, TypeDefinitionInput(
 ```typescript
 import { FieldType } from "@ignite-ember/doc-chain";
 
-const committee = await docChain.createGroup(register, { name: "risk-committee", label: "Risk committee" });
+const committee = await docChain.createGroup(register, { name: "risk_committee", label: "Risk committee" });
 await docChain.addGroupMember(committee, { member: "ana@acme.example" });
 await docChain.addGroupMember(committee, { member: "app:intake-bot" });
 

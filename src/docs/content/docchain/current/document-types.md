@@ -200,11 +200,31 @@ MATCH (r:Risk) WHERE r.f_vendor_country = $country
 RETURN r.slug AS slug, r.f_vendor AS vendor
 ```
 
+### A value only one document holds
+
+`unique=True` on a `text`, `number`, `date` or `reference` field (one value, not computed) keeps a value to one document of the type: a contract number, an asset tag, an outside system's id. Text is compared trimmed and in any case.
+
+```python
+from doc_chain.models import FieldDefinitionInput, FieldType
+
+FieldDefinitionInput(name='contract_no', type=FieldType.TEXT, unique=True, required=True)
+```
+
+```typescript
+import { FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
+
+const contractNo: FieldDefinitionInput = { name: "contract_no", type: FieldType.TEXT, unique: true, required: true };
+```
+
+- **A taken value is refused** (`409`) when a version sets it, without saying which document holds it: the writer may not be allowed to open that one. Two writers racing for one value never both get it.
+- **A document's own value is its to keep** across its versions. A value let go, or held by a deleted document, is free again.
+- **Made unique while documents share a value,** a field is refused, naming them; settle those first. A rename keeps it unique.
+
 ## States and transitions
 
 Each type defines its own states and the transitions between them. A document of that type is always in one state.
 
-- **Who may move it:** `by` lists who may make each transition: `role:<name>`, `field:<person field>` (the person the document names, such as its owner), `group:<id>` (a member of one of the project's groups), `writers`, or anybody who may write it when left out.
+- **Who may move it:** `by` lists who may make each transition: `role:<name>`, `field:<person field>` (the person the document names, such as its owner), `group:<id>` (a member of a group of the project or the organisation), `writers`, or anybody who may write it when left out. A `field:` entry also matches the members of a group the field names, so a unit's managers move its documents. A transition names up to 100.
 - **Conditions:** `reason` (`optional` / `required`), and `requires_approval` (the head version must be `approved`, see [Decisions and approvals](/docs/docchain/decisions-and-approvals)).
 - **Recorded in the ledger.** A transition is an entry in the document's decision ledger with `from`, `to`, who, why, hash-chained like approvals. A state change is not a new version: the content did not change.
 - **In the graph:** the state is a property on the document (`state`), indexed, so "every assessment awaiting review" is a filter.

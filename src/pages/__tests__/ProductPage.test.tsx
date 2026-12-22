@@ -141,3 +141,30 @@ describe('Fleet', () => {
     expect(document.querySelector('.lp-prod-docs a[href="/compare/agentcore"]')).not.toBeNull()
   })
 })
+
+describe('DocChain', () => {
+  test('shows both ways to use it, with a real sample of the client', () => {
+    renderProduct('docchain')
+
+    const ways = Array.from(document.querySelectorAll('.lp-prod-ways .lp-sec-card h4')).map((h) => h.textContent)
+    expect(ways).toEqual(['With igni’s agent', 'As your app’s backend'])
+    const code = document.querySelector('.lp-prod-ways .lp-code')?.textContent ?? ''
+    expect(code).toContain('DocChain.as_app')
+    expect(code).toContain('doc_chain.graph.cypher')
+  })
+
+  test('never says a deleted document can be brought back', () => {
+    renderProduct('docchain')
+
+    const notYet = document.querySelector('.lp-prod-notyet')?.textContent ?? ''
+    expect(notYet).toContain('can’t be brought back')
+    expect(notYet).not.toMatch(/no trash/)
+  })
+})
+
+describe('the other products', () => {
+  test.each(['codeindex', 'fleet', 'factory'])('%s has no ways section', (slug) => {
+    renderProduct(slug)
+    expect(document.querySelector('.lp-prod-ways')).toBeNull()
+  })
+})

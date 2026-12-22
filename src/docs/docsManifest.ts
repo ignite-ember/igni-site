@@ -686,6 +686,14 @@ export const DOCS: DocArticle[] = [
     content: latestContent('docchain', 'bi-export'),
   },
   {
+    slug: 'exports',
+    title: 'Exports',
+    description: 'Everything you may see, read a page at a time and held still: each document pinned to its version when the export started.',
+    category: 'features',
+    package: 'docchain',
+    content: latestContent('docchain', 'exports'),
+  },
+  {
     slug: 'libraries',
     title: 'Libraries for other organisations',
     description: "One organisation's documents released to others: offered, accepted, copied in read-only, related to like any document.",

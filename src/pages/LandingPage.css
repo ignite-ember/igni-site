@@ -3635,6 +3635,31 @@ p.lp-zones-unseen {
   margin-top: 0;
 }
 
+/* Two ways to use a module: its cards beside a short real sample. */
+.lp-prod-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--base-size-24);
+  align-items: start;
+  max-width: 1120px;
+  margin: var(--base-size-24) auto 0;
+  text-align: left;
+}
+
+.lp-prod-ways-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+}
+
+.lp-prod-ways-list .lp-sec-card {
+  display: block;
+}
+
+.lp-prod-ways-list .lp-sec-card h4 {
+  margin-top: 0;
+}
+
 .lp-prod-how {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -3815,6 +3840,7 @@ p.lp-zones-unseen {
 
 @media (max-width: 860px) {
   .lp-prod-points,
+  .lp-prod-ways,
   .lp-prod-how,
   .lp-prod-cols,
   .lp-prod-others {

@@ -70,7 +70,9 @@ const CEILINGS: Record<string, number> = {
   // sizes with no Primer token, plus a 40px touch target with a 10px visible
   // track), replacing the old number-input field whose literals were removed.
   // Brand marketing control, measured at its values.
-  'pages/LandingPage.css': 821,
+  // +1 on 2026-12-22: the product page's "Two ways to use it" grid keeps the
+  // 1120px content width the sections beside it use; it has no token.
+  'pages/LandingPage.css': 822,
   // +3 on 2026-11-03: breakpoints for the stacked prev/next, the
   // narrow-screen table of contents and the phone pass.
   // −12 on 2026-11-11: the code palette is Primer's functional roles

@@ -49,7 +49,7 @@ A watch has:
 - `fires`: `entering` (default: when a document starts meeting the condition), `leaving`, `both`, or `changed` (each new version of a document that meets it, below).
 - `fields` (with `changed`): only a change to one of these fields counts.
 - `skip_actor`: leaves out whoever wrote the version an event is of. They know already.
-- `due` (optional): a moment to tell of instead of a document change (see [Moments in time](/docs/docchain/moments-in-time)).
+- `due` (optional): up to 50 moments to tell of instead of a document change, each with its own time zone and time of day (see [Moments in time](/docs/docchain/moments-in-time)). One moment given on its own is a list of one.
 - `notify`: who is told, named with the subjects an access rule uses (below), at most 50. Empty means the owner.
 - `state`: `active` or `paused`.
 - `version`: for optimistic locking; a change carries `if_version`.

@@ -89,6 +89,7 @@ function bandTarget(i: number): number {
   return i === UNLIMITED ? FLAT_FROM : SEAT_CEILINGS[i]
 }
 import { SiteFooter, SiteNav } from './site/SiteChrome'
+import { CodeWindow } from './site/CodeWindow'
 import { PillTabs, SectionHead, StatRow } from './site/Sections'
 import { Scenarios } from './site/Scenarios'
 import './landing-shared.css'
@@ -1015,58 +1016,6 @@ async with IgniClient(gateway) as igni:
         "Draft the assessment for CL-20431.", approve=False
     )
     await claims.save_draft("CL-20431", reply.text)`
-
-/* A small, fixed highlighter for the snippets above: comments, strings,
- * decorators, keywords, JSON keys and the HTTP verb. Enough for four
- * known snippets; not a general tokenizer. */
-const CODE_TOKEN =
-  /(#.*$)|(@[\w.]+)|(f?"(?:[^"\\]|\\.)*")|\b(async|await|def|if|return|None)\b|^(POST|GET)\b/gm
-
-function highlight(code: string): ReactNode[] {
-  const out: ReactNode[] = []
-  let last = 0
-  for (const m of code.matchAll(CODE_TOKEN)) {
-    const i = m.index ?? 0
-    if (i > last) out.push(code.slice(last, i))
-    const kind = m[1] ? 'com' : m[2] ? 'dec' : m[3] ? (code[i + m[0].length] === ':' ? 'key' : 'str') : 'kw'
-    out.push(
-      <span key={i} className={`lp-tok-${kind}`}>
-        {m[0]}
-      </span>,
-    )
-    last = i + m[0].length
-  }
-  if (last < code.length) out.push(code.slice(last))
-  return out
-}
-
-function CodeWindow({ file, lang, code }: { file: string; lang: string; code: string }) {
-  return (
-    <figure className="lp-code" aria-label={`${file}, ${lang}`}>
-      <figcaption className="lp-code-bar">
-        <span className="lp-code-dots" aria-hidden>
-          <span />
-          <span />
-          <span />
-        </span>
-        <span className="lp-code-file">{file}</span>
-        <span className="lp-code-lang">{lang}</span>
-      </figcaption>
-      <pre>
-        <code>
-          {code.split('\n').map((line, n) => (
-            <span key={n} className="lp-code-line">
-              <span className="lp-code-n" aria-hidden>
-                {n + 1}
-              </span>
-              <span>{highlight(line)}</span>
-            </span>
-          ))}
-        </code>
-      </pre>
-    </figure>
-  )
-}
 
 const EXTENSION_STEPS: { icon: ReactNode; title: string; desc: string }[] = [
   {

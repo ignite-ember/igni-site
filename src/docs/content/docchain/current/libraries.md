@@ -24,6 +24,8 @@ console.log(release.n, release.documents);
 
 - **A release is every document of the project at its current version,** with the project's types and relation types. Releases are numbered and never change. Nothing unreleased ever leaves the organisation.
 - **Types are released without their access rules, the people and groups who may move documents, and fields' writers:** those name the publisher's own people.
+- **Chosen versions.** `NewRelease(document_versions={slug: n, …})` releases exactly those documents at those versions, say the ones approved, instead of every document at its newest. A document it leaves out is left out of that release.
+- **Only to named organisations.** `NewLibrary(allowed_organisations=[…])` keeps the library to those organisations: it can't be offered to another, and another doesn't see it offered. Empty means any organisation it is offered to.
 - **Stop offering it** with `doc_chain.withdraw_library(library, org_id)`: that organisation gets no further releases, and keeps what it has.
 
 ## Taking one
@@ -46,7 +48,8 @@ console.log(taken.copy_project_id);   // a read-only project of your organisatio
 - **Every release is copied in as soon as it is published:** a document per released document, each version's text and typed values, its relations among the library's documents. Values are copied exactly as published, including computed fields and fields or choices the publisher has since retired, so a copy always matches the version it came from. Each copy is checked against the published version's hash as it is written; a copy that does not match is not kept, and the reason is shown on the library.
 - **Large releases go in chunks** of 250 documents, each written as one change: a chunk that fails leaves nothing behind, in PostgreSQL or the graph, and the copy carries on from the last chunk it finished when it is tried again. On a 4-core cloud machine, a release of 10,019 documents was copied in about 13 minutes. Every copy existed within three minutes; the rest was indexing the new versions for search on the same machine's CPU.
 - **Only into organisations where DocChain is on.** A library can't be offered to an organisation id that has no DocChain on this server, and nothing is copied into one where it has been switched off.
-- **A later release** arrives as new versions of the copies, and new documents as new copies. A document left out of a release stays, marked withdrawn, so what you related to it stays too.
+- **A later release** arrives as new versions of the copies, and new documents as new copies. A document left out of a release stays, marked `withdrawn`, so what you related to it stays too.
+- **Pins follow the copies.** A released document pinned to a version of another released document points, in your copy, to the copy of that version.
 - **Relate your own documents to the copies** as to any document: `RelationDeclaration(type='implements', target=copy)`, pinned to the copy's version.
 
 ## Seeing where things stand
