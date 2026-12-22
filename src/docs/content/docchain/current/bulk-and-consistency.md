@@ -8,6 +8,7 @@ Loading thousands of documents, or changing who may open hundreds, is a handful 
 | `doc_chain.bulk_versions(BulkVersions(…))` | The next version of up to 1,000 documents, each against its own `base_n` |
 | `doc_chain.bulk_access(BulkAccess(…))` | Readers added, and writers set, on up to 1,000 of the caller's documents |
 | `doc_chain.bulk_delete(BulkDelete(…))` | Up to 1,000 of the caller's documents deleted |
+| `doc_chain.bulk_moves(BulkMoves(…))` | Up to 1,000 typed documents moved along their types' transitions, each by whoever its transition names |
 
 ```python
 from doc_chain.models import (
@@ -51,7 +52,7 @@ await docChain.bulkDelete({ slugs: [done.documents[1]] });
 
 **The same rules as one by one.** Each item runs exactly what a single request runs: the same checks, the same records, the same chain. A bulk request can do nothing its caller could not do one document at a time, and it says no in the same words.
 
-**All or nothing.** The whole request is one transaction. An item refused refuses the request, named by its place (`Item 2 (pricing): …`, with the status the single request would have answered), and nothing of it is kept.
+**All or nothing, by default.** The whole request is one transaction. An item refused refuses the request, named by its place (`Item 2 (pricing): …`, with the status the single request would have answered), and nothing of it is kept.
 
 - **Another writer at the same moment.** When someone else changes a document in the request first, the request answers `409` naming that item (`Item 2 (pricing): Another writer changed this at the same time; send the call again.`). Nothing of the request is kept, so sending it again is safe.
 - **Any other failure.** Any step that fails part-way through answers `500`, and nothing of the request is kept. No part of a bulk request is ever half-written.
@@ -70,6 +71,40 @@ await docChain.bulkDelete({ slugs: [done.documents[1]] });
 So an import or a sync can send everything, every time, and only what changed is written.
 
 In `bulk_access`, `readers` are added to each document's audience; `writers`, when given, replace its writers. Both are the owner's to change, as one by one.
+
+### Keeping what holds, or trying first
+
+Every bulk call takes two switches:
+
+- **`keep_going`:** an item refused is left out on its own and named in the answer's `refused` (its place `i`, `name`, `status` and `detail`); every other item is kept. An item is everything it does: a document published, its writers set and its first version written are kept or left out together.
+- **`dry_run`:** every item runs exactly as for real and the answer says what the call would do (`dry_run` is true), then nothing is kept: nothing reaches the graph, no watch hears of it, nobody is told. With `keep_going` too, the answer also names what would be refused; without it, a refusal is answered as it would be for real.
+
+```python
+from doc_chain.models import BulkMove, BulkMoves
+
+preview = await doc_chain.bulk_documents(project_id, rows, keep_going=True, dry_run=True)
+for refused in preview.refused:
+    print(refused.i, refused.name, refused.status, refused.detail)
+
+done = await doc_chain.bulk_documents(project_id, rows, keep_going=True)   # load what holds
+
+await doc_chain.bulk_moves(BulkMoves(moves=[
+    BulkMove(slug=d, to='closed', reason='Quarter closed') for d in done.documents
+]))
+```
+
+```typescript
+const preview = await docChain.bulkDocuments(projectId, rows, { keep_going: true, dry_run: true });
+for (const refused of preview.refused ?? []) {
+  console.log(refused.i, refused.name, refused.status, refused.detail);
+}
+
+const done = await docChain.bulkDocuments(projectId, rows, { keep_going: true }); // load what holds
+
+await docChain.bulkMoves({
+  moves: done.documents.map((d) => ({ slug: d, to: "closed", reason: "Quarter closed" })),
+});
+```
 
 ## Consistency
 

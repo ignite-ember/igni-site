@@ -198,6 +198,35 @@ const saved = await docChain.graph.queries(register);
 - **Checked when saved, as it will run:** a write, a procedure or an undeclared parameter is refused then, with the sentence a run would give.
 - **A run passes only the declared parameters;** another name is refused.
 - **Changed against the version read** (`if_version`), and removed with `doc_chain.graph.remove_query`.
+- **Who else may save them:** the project's creator or an organisation admin names them, as people, apps or groups: `doc_chain.set_saved_query_savers(register, SavedQuerySavers(saver_ids=[analysts]))`. Empty means only the creator and admins.
+
+### A dashboard's saved queries, together
+
+`doc_chain.graph.run_queries` runs up to 20 of a project's saved queries as one, like `cypher_many` does for queries you write: what the caller may see is worked out once, and each query gets its own answer, or its own `error`.
+
+```python
+from doc_chain.models import BatchedSavedQuery, SavedQueryBatch
+
+answers = await doc_chain.graph.run_queries(register, SavedQueryBatch(queries=[
+    BatchedSavedQuery(name='high_risks', parameters={'at_least': 5}),
+    BatchedSavedQuery(name='risks_by_state'),
+]))
+for answer in answers.answers:
+    print(answer.error or answer.rows)
+```
+
+```typescript
+const answers = await docChain.graph.runQueries(register, {
+  queries: [{ name: "high_risks", parameters: { at_least: 5 } }, { name: "risks_by_state" }],
+});
+for (const answer of answers.answers) {
+  console.log(answer.error || answer.rows);
+}
+```
+
+### Reads don't count towards the licence
+
+Running Cypher (`cypher`, `cypher_many`), running one saved query (`run_query`) and starting an [export](/docs/docchain/exports) are reads, like opening a document. A read-only licence allows them, and they count nobody towards the licence's band of people who change documents.
 
 ## The archivist's Cypher
 

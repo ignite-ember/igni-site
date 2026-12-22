@@ -200,11 +200,31 @@ MATCH (r:Risk) WHERE r.f_vendor_country = $country
 RETURN r.slug AS slug, r.f_vendor AS vendor
 ```
 
+### A value only one document holds
+
+`unique=True` on a `text`, `number`, `date` or `reference` field (one value, not computed) keeps a value to one document of the type: a contract number, an asset tag, an outside system's id. Text is compared trimmed and in any case.
+
+```python
+from doc_chain.models import FieldDefinitionInput, FieldType
+
+FieldDefinitionInput(name='contract_no', type=FieldType.TEXT, unique=True, required=True)
+```
+
+```typescript
+import { FieldType, type FieldDefinitionInput } from "@ignite-ember/doc-chain";
+
+const contractNo: FieldDefinitionInput = { name: "contract_no", type: FieldType.TEXT, unique: true, required: true };
+```
+
+- **A taken value is refused** (`409`) when a version sets it, without saying which document holds it: the writer may not be allowed to open that one. Two writers racing for one value never both get it.
+- **A document's own value is its to keep** across its versions, and while it is marked deleted, so undeleting it never fails on one. A value let go, or held by a purged document, is free again.
+- **Made unique while documents share a value,** a field is refused, naming them; settle those first. A rename keeps it unique.
+
 ## States and transitions
 
 Each type defines its own states and the transitions between them. A document of that type is always in one state.
 
-- **Who may move it:** `by` lists who may make each transition: `role:<name>`, `field:<person field>` (the person the document names, such as its owner), `group:<id>` (a member of one of the project's groups), `writers`, or anybody who may write it when left out.
+- **Who may move it:** `by` lists who may make each transition: `role:<name>`, `field:<person field>` (the person the document names, such as its owner), `group:<id>` (a member of a group of the project or the organisation), `writers`, or anybody who may write it when left out. A `field:` entry also matches the members of a group the field names, so a unit's managers move its documents. A transition names up to 100.
 - **Conditions:** `reason` (`optional` / `required`), and `requires_approval` (the head version must be `approved`, see [Decisions and approvals](/docs/docchain/decisions-and-approvals)).
 - **Recorded in the ledger.** A transition is an entry in the document's decision ledger with `from`, `to`, who, why, hash-chained like approvals. A state change is not a new version: the content did not change.
 - **In the graph:** the state is a property on the document (`state`), indexed, so "every assessment awaiting review" is a filter.
@@ -418,28 +438,70 @@ for (const gone of kind.definition.deleted_fields ?? []) {
 - **After 30 days it stays deleted.** Its id is refused, and its name makes a new, empty field.
 - **Retiring is the other way.** A retired field stays in view with its values, and only new writes stop. Delete a field when it should disappear.
 
-## A deleted document is still known as deleted
+## Deleting keeps history
 
-Deleting a document removes it, its versions and its text. A tombstone remains: its id, its last version's number and hash, and when it was deleted, never its title or anything it said. So a reference to it (a relation another version pinned, an id kept in another system) reads "removed", not nothing:
+A document's versions are a hash chain, and a document built on another commits to the exact version it read. So deleting never cuts a chain: it marks. Only the end of a chain is ever removed for good, and a whole chain goes from its end back (C, then B, then A).
+
+- **Delete marks it.** Every version stays and the chain still verifies, but the document leaves every read: opening it, lists, Cypher, search, watches, exports and the BI tables. Its `doc_id` is not written over while it is marked (409), and its unique values stay held.
+- **Undelete brings it back** as it was: the same versions and hashes, its readers and its type's rules. Its owner, whoever deleted it, or whom a `delete` rule of its type names may undelete it. Nothing purges a deleted document on a timer.
+- **Purge removes it for good**, with its versions, text, comments and graph node. It must be marked deleted first, no hold may be on it, and nothing still kept may be built on it. `with_dependents` purges it and everything built on it, ends first, in one go; `dry_run` answers what would be purged, in order, or what blocks it.
+
+```python
+await doc_chain.chain.delete(risk)                      # marked: out of every read, every version kept
+
+page = await doc_chain.chain.deleted(limit=50)          # what you may undelete, the latest first
+for d in page.documents:
+    print(d.title, d.deleted_at, d.deleted_by)
+
+await doc_chain.chain.undelete(risk)                    # back as it was
+
+plan = await doc_chain.chain.purge(control, with_dependents=True, dry_run=True)
+print([p.title for p in plan.purged], [(b.title, b.reason) for b in plan.blocked])
+if not plan.blocked:
+    await doc_chain.chain.purge(control, with_dependents=True)   # ends of the chain first, all or nothing
+```
+
+```typescript
+await docChain.chain.delete(risk);                      // marked: out of every read, every version kept
+
+const page = await docChain.chain.deleted({ limit: 50 }); // what you may undelete, the latest first
+for (const d of page.documents ?? []) {
+  console.log(d.title, d.deleted_at, d.deleted_by);
+}
+
+await docChain.chain.undelete(risk);                    // back as it was
+
+const plan = await docChain.chain.purge(control, { with_dependents: true, dry_run: true });
+console.log(plan.purged?.map((p) => p.title), plan.blocked?.map((b) => [b.title, b.reason]));
+if (!plan.blocked?.length) {
+  await docChain.chain.purge(control, { with_dependents: true }); // ends of the chain first, all or nothing
+}
+```
+
+A purge that something blocks is refused (409) and its message names each document and why; nothing is purged.
+
+### Still known after a purge
+
+A purge leaves a tombstone: its id, its last version's number and hash, and when it was purged, never its title or anything it said. So a reference to it (a relation another version pinned, an id kept in another system) reads "removed", not nothing:
 
 ```python
 from doc_chain.models import ResolveDocuments
 
 found = await doc_chain.resolve_documents(ResolveDocuments(ids=[control_id, other_id]))
 for d in found.documents:
-    print(d.id, d.status)   # live (with its slug and title), removed (when, and its last hash), or unknown
+    print(d.id, d.status)   # live, deleted (marked, to whoever may undelete it), removed, or unknown
 ```
 
 ```typescript
 const found = await docChain.resolveDocuments({ ids: [controlId, otherId] });
 for (const d of found.documents ?? []) {
-  console.log(d.id, d.status);   // live (with its slug and title), removed (when, and its last hash), or unknown
+  console.log(d.id, d.status);   // live, deleted (marked, to whoever may undelete it), removed, or unknown
 }
 ```
 
-A document you may not open is `unknown`, exactly as one that never existed.
+A document marked deleted reads `deleted` (when, and its last hash) to whoever may undelete it, and `removed` to anyone else. A document you may not open is `unknown`, exactly as one that never existed.
 
-**For a request to be forgotten,** an organisation admin erases what is left of deleted documents; their ids then resolve as `unknown`:
+**For a request to be forgotten,** an organisation admin erases what a purge left; those ids then resolve as `unknown`:
 
 ```python
 await doc_chain.erase_removed_documents(ResolveDocuments(ids=[deleted_id]))
@@ -448,4 +510,3 @@ await doc_chain.erase_removed_documents(ResolveDocuments(ids=[deleted_id]))
 ```typescript
 await docChain.eraseRemovedDocuments({ ids: [deletedId] });
 ```
-

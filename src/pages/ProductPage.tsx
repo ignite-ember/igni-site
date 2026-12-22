@@ -34,6 +34,7 @@ import {
 import { SiteFooter, SiteNav } from './site/SiteChrome'
 import { ScenarioMock } from './site/Scenarios'
 import { CodeIndexEval, FactoryEval } from './site/Evals'
+import { CodeWindow } from './site/CodeWindow'
 import './landing-shared.css'
 import './LandingPage.css'
 
@@ -62,6 +63,8 @@ type Product = {
   price: string
   licensed: string
   points: Point[]
+  /** Ways to use the module, each with what it gives, and a short real sample. */
+  ways?: { title: string; points: Point[]; code: { file: string; lang: string; code: string } }
   how: Point[]
   mock: string
   proofTitle: string
@@ -126,23 +129,55 @@ const PRODUCT_LIST: Product[] = [
     name: 'DocChain',
     icon: <BookIcon size={20} />,
     tone: 'orange',
-    title: 'Documents that know what they were built on',
-    lead: 'DocChain keeps the documents igni’s agent and your own systems write — design notes, decision records, policies, risks, contracts — with every version in a hash chain, the sources each was built on, and who may open it decided by rules your organisation writes. When a document meets a condition you care about, it tells whoever should know.',
+    title: 'Typed records with every version kept and access decided by your rules',
+    lead: 'DocChain keeps your organisation’s documents: the records your own app defines, such as risks, contracts or assessments, and the notes and decisions igni’s agent writes. Every version goes in a hash chain an auditor can check. Who may open each one is decided by rules you write, and each version records what it was built on. Your app uses it through an SDK; igni’s agent uses it through the archivist.',
     price: `${eurSeat(marginalRates(DOCCHAIN_PRICES)[0])} a person a year, less at scale`,
     licensed: 'Licensed on the people who change documents. Readers are free.',
     points: [
-      { title: 'Shared, versioned documents', desc: 'Every version, comment and draft is kept in a hash chain an auditor can check. A document starts private, and its owner chooses who may open it.' },
-      { title: 'Your own document types', desc: 'Fields, states and transitions as data: a risk register, a contract system or a survey, defined by you and changed while it runs.' },
-      { title: 'Access as rules', desc: 'Groups, roles, person fields and relations that carry access, with conditions on fields and states. A rule changed takes effect at once, at a million documents too.' },
-      { title: 'Lineage pinned to a version', desc: 'Not “built on the auth design” but “built on version 3 of it, which is now at version 7”. That is what makes it actionable.' },
-      { title: 'Approvals that stop agents', desc: 'Who must approve, in a hash-chained ledger. When an approval is withdrawn, agents working on anything built on it stop.' },
-      { title: 'Watches and webhooks', desc: 'Name a condition, or a moment such as thirty days before a review, and who to tell. DocChain tells them, as people may see it; what happens next is yours.' },
+      { title: 'Your own document types', desc: 'Fields, states and transitions as data: text, numbers, dates, choices with rules, people, tables, JSON read through paths, computed values, and values only one document may hold. Change a type while it runs; a field you remove keeps its history and can come back.' },
+      { title: 'Every version kept', desc: 'Each version is hashed onto its document’s chain, with who wrote it and, for an app, whom it acted for. Deleting marks a document and keeps every version, so it can be undeleted; a purge removes it for good, only from the end of a chain, and leaves its last hash so a reference to it never silently breaks.' },
+      { title: 'Access as rules', desc: 'Groups of a project or of the whole organisation, roles, person fields and conditions on fields and states. Carrying rules give the people named on a unit the records that reach it, as many hops away as you allow. A rule change takes effect at once, at a million documents too.' },
+      { title: 'More than read and write', desc: 'Rules say who creates what, who deletes, who moves a document between states, and who may take your app’s own actions; one call answers who may. DocChain decides; your app acts.' },
+      { title: 'Cypher over what you may open', desc: 'Read-only Cypher with your own parameters, paged lists and saved queries, always filtered to what the caller may open. A frozen export reads up to a million documents in pages, each held at its version when the export started.' },
+      { title: 'Approvals and a decision ledger', desc: 'Who must approve, in stages, recorded in a hash-chained ledger that is never rewritten. Approvers may read what they decide on. When an approval is withdrawn, agents working on anything built on it stop.' },
+      { title: 'Watches and webhooks', desc: 'Name a condition, a change, or moments such as 30, 7 and 1 days before a review at 09:00 in your time zone, and who to tell. DocChain tells them through a signed webhook or a stream; what happens next is yours.' },
+      { title: 'Bulk loads and BI tables', desc: 'Up to 1,000 documents a call, all or nothing, keeping what holds, or as a dry run first. A table per type in your organisation’s own Postgres keeps your BI tool a second or two behind.' },
+      { title: 'Libraries for other organisations', desc: 'Release a project’s documents, at the versions you choose, to the organisations you name. Each holds a read-only copy and relates its own records to it.' },
     ],
+    ways: {
+      title: 'With igni’s agent, or as your app’s backend',
+      points: [
+        { title: 'With igni’s agent', desc: 'The archivist writes drafts, searches only what the person may open, and records the exact versions it read as candidate sources. It publishes only when asked. When a source changes, what was built on it goes stale and joins its owner’s queue.' },
+        { title: 'As your app’s backend', desc: 'A Python and TypeScript SDK over an HTTP API: your own types, a graph per organisation, bulk loads, Cypher, watches, webhooks and BI tables. Your app calls as itself, as one of its end users, or for a person it acts for, and each version records which.' },
+      ],
+      code: {
+        file: 'intake.py',
+        lang: 'Python · doc_chain',
+        code: `app = App("intake", server=IGNI_URL, key_file="intake.pem")
+
+async with DocChain.as_app(app, DOCCHAIN_URL) as doc_chain:
+    # your own type: fields, states, who may read it
+    await doc_chain.define_type(project, "incident", incident)
+
+    # load a batch, keep what holds, see what was refused
+    done = await doc_chain.bulk_documents(project, rows, keep_going=True)
+    for refused in done.refused:
+        print(refused.name, refused.detail)
+
+    # a page of what this caller may open
+    page = await doc_chain.graph.cypher(GraphCypherQuery(
+        project_id=project,
+        cypher="MATCH (i:Incident) WHERE i.f_severity >= $least "
+               "RETURN i.slug AS slug ORDER BY i.updated_at DESC",
+        parameters={"least": 4},
+    ))`,
+      },
+    },
     how: [
-      { title: 'The agent writes a draft', desc: 'A specialist agent, the archivist, writes it. Publishing is a separate act, and it publishes only when someone asks.' },
-      { title: 'Lineage is captured as it works', desc: 'Every search records the exact versions it read, and those become candidate links that a person confirms or dismisses.' },
-      { title: 'A source changes', desc: 'Each confirmed link to an older version goes stale, and the document joins its owner’s queue.' },
-      { title: 'A person brings it up to date', desc: 'Ask the archivist to redraft it. Only a person can confirm it is current: that is never done automatically.' },
+      { title: 'A version is written', desc: 'By a person, your app or the agent: checked against the type, the writer’s rights and any value only one document may hold, then hashed onto the document’s chain.' },
+      { title: 'The graph follows', desc: 'Its fields, relations and access go into the organisation’s own graph, in the same request unless the caller asks for eventual consistency. Postgres stays the record; the graph can always be rebuilt from it.' },
+      { title: 'Every read is filtered', desc: 'Opening a document, a list, a search, a Cypher query or an export: each asks the same rules, at the moment it is asked.' },
+      { title: 'Whoever should know is told', desc: 'Watches tell the people and systems you named, approvals stop what depends on a withdrawn one, and the BI tables catch up.' },
     ],
     mock: 'risk',
     proofTitle: 'What has been measured',
@@ -172,6 +207,26 @@ const PRODUCT_LIST: Product[] = [
           </table>
         </div>
         <p>
+          Loading and writing, on one 4-vCPU cloud machine running the service, Postgres,
+          the graph and the embedder together.
+        </p>
+        <div className="lp-table-wrap">
+          <table className="lp-table">
+            <thead>
+              <tr>
+                <th>Work</th>
+                <th>Measured</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Load 10,019 documents in bulk calls</td><td>618 s</td></tr>
+              <tr><td>Release them as a library</td><td>4.2 s</td></tr>
+              <tr><td>Writes, one worker, one call at a time</td><td>18 a second with search on, 24 off</td></tr>
+              <tr><td>Writes, four workers, four calls at once</td><td>29 a second with search on, 38 off</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
           Every change to access costs the same at any size. And behaviour you can check
           in your evaluation: search never shows a document you may not open, and a link
           whose far end you cannot open is counted, not hidden.
@@ -181,23 +236,26 @@ const PRODUCT_LIST: Product[] = [
     needs: [
       { title: 'The documents service', desc: 'A deployment of its own beside igni server, on its own hostname.' },
       { title: 'PostgreSQL and Redis', desc: 'Each organisation gets its own database for documents and its own Redis database for drafts.' },
-      { title: 'Optional: Neo4j and an embedder', desc: 'Each organisation’s own graph turns on passage search. Without them, documents still publish, open and sync.' },
+      { title: 'A graph: DozerDB or Neo4j', desc: 'Each organisation has its own graph database; many share one DozerDB or Neo4j Enterprise server. It is rebuilt from Postgres whenever needed.' },
+      { title: 'Optional: an embedder', desc: 'Turns on search by meaning. Without it, everything else works, and search says it is not set up.' },
     ],
     security: [
       { title: 'It holds no passwords', desc: 'It checks the tokens igni server signs and never issues its own. No secret is shared between the two services.' },
-      { title: 'One database per organisation', desc: 'Organisations’ documents are kept apart in separate databases, not only separate rows.' },
-      { title: 'Readers see only what they may', desc: 'Every route checks access, and a document you may not open looks the same as one that does not exist.' },
+      { title: 'One database per organisation', desc: 'Organisations’ documents are kept apart in separate databases and separate graphs, not only separate rows.' },
+      { title: 'Readers see only what they may', desc: 'Every route and every query checks access, and a document you may not open looks the same as one that does not exist.' },
       { title: 'Admins see the whole picture', desc: 'An organisation’s admins see every document, rule and watch on DocChain’s own site, and each document they open there is logged.' },
     ],
     notYet: [
       'There is no Helm chart for the documents service yet. Your integrator deploys it.',
       'Its databases are not covered by the server’s built-in backup yet.',
-      'Deleting a document is permanent; there is no trash.',
     ],
     prices: { kind: 'bands', unit: 'people', values: DOCCHAIN_PRICES },
     docs: [
       { slug: 'docchain', title: 'DocChain overview' },
+      { slug: 'docchain/document-types', title: 'Document types' },
       { slug: 'docchain/access', title: 'Access' },
+      { slug: 'docchain/bulk-and-consistency', title: 'Bulk and consistency' },
+      { slug: 'docchain/exports', title: 'Exports' },
       { slug: 'docchain/watches', title: 'Watches' },
       { slug: 'docchain/the-sdk', title: 'The SDK' },
       { slug: 'running-the-documents-service', title: 'Running the documents service' },
@@ -410,6 +468,24 @@ export function ProductPage({ slug }: { slug: string }) {
           ))}
         </div>
       </section>
+
+      {p.ways && (
+        <section className="landing-section lp-center">
+          <span className="landing-section-label">Two ways to use it</span>
+          <h3 className="lp-h3-tight">{p.ways.title}</h3>
+          <div className="lp-prod-ways">
+            <div className="lp-prod-ways-list">
+              {p.ways.points.map((x) => (
+                <div key={x.title} className="lp-sec-card">
+                  <h4>{x.title}</h4>
+                  <p>{x.desc}</p>
+                </div>
+              ))}
+            </div>
+            <CodeWindow file={p.ways.code.file} lang={p.ways.code.lang} code={p.ways.code.code} />
+          </div>
+        </section>
+      )}
 
       <section className="landing-section lp-center">
         <span className="landing-section-label">How it works</span>

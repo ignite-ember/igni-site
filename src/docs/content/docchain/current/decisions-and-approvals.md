@@ -81,6 +81,10 @@ await docChain.chain.setApprovalPolicy(slug, {
 - **A rejection is final,** at any stage, as before.
 - The policy's `approvers` list every stage's, so whatever lists a document's approvers shows them all.
 
+### An approver may read
+
+Whoever a document's policy names to decide on its newest version, a person, an app or a group's members, may read the document while the policy names them, so nobody has to share it with them separately. They read it only: being an approver never lets anyone write it. Taken out of the policy, they lose it at once.
+
 ## Deciding
 
 ```python
