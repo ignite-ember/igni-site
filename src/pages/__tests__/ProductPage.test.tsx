@@ -153,12 +153,12 @@ describe('DocChain', () => {
     expect(code).toContain('doc_chain.graph.cypher')
   })
 
-  test('never says a deleted document can be brought back', () => {
+  test('says deleting keeps history, and lists it as done, not as not finished', () => {
     renderProduct('docchain')
 
     const notYet = document.querySelector('.lp-prod-notyet')?.textContent ?? ''
-    expect(notYet).toContain('can’t be brought back')
-    expect(notYet).not.toMatch(/no trash/)
+    expect(notYet).not.toMatch(/delet/i)
+    expect(document.body.textContent).toContain('so it can be undeleted')
   })
 })
 

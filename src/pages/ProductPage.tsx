@@ -135,7 +135,7 @@ const PRODUCT_LIST: Product[] = [
     licensed: 'Licensed on the people who change documents. Readers are free.',
     points: [
       { title: 'Your own document types', desc: 'Fields, states and transitions as data: text, numbers, dates, choices with rules, people, tables, JSON read through paths, computed values, and values only one document may hold. Change a type while it runs; a field you remove keeps its history and can come back.' },
-      { title: 'Every version kept', desc: 'Each version is hashed onto its document’s chain, with who wrote it and, for an app, whom it acted for. A deleted document stays known as removed, with its last hash, so a reference to it never silently breaks.' },
+      { title: 'Every version kept', desc: 'Each version is hashed onto its document’s chain, with who wrote it and, for an app, whom it acted for. Deleting marks a document and keeps every version, so it can be undeleted; a purge removes it for good, only from the end of a chain, and leaves its last hash so a reference to it never silently breaks.' },
       { title: 'Access as rules', desc: 'Groups of a project or of the whole organisation, roles, person fields and conditions on fields and states. Carrying rules give the people named on a unit the records that reach it, as many hops away as you allow. A rule change takes effect at once, at a million documents too.' },
       { title: 'More than read and write', desc: 'Rules say who creates what, who deletes, who moves a document between states, and who may take your app’s own actions; one call answers who may. DocChain decides; your app acts.' },
       { title: 'Cypher over what you may open', desc: 'Read-only Cypher with your own parameters, paged lists and saved queries, always filtered to what the caller may open. A frozen export reads up to a million documents in pages, each held at its version when the export started.' },
@@ -248,7 +248,6 @@ async with DocChain.as_app(app, DOCCHAIN_URL) as doc_chain:
     notYet: [
       'There is no Helm chart for the documents service yet. Your integrator deploys it.',
       'Its databases are not covered by the server’s built-in backup yet.',
-      'Deleting a document removes its versions and text for good. What stays is a tombstone with its id and last hash, so references to it read “removed”; the document itself can’t be brought back.',
     ],
     prices: { kind: 'bands', unit: 'people', values: DOCCHAIN_PRICES },
     docs: [

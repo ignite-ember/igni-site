@@ -59,12 +59,14 @@ const reminders: DueMoment[] = [-30, -7, -1].map((days) => ({ of: "field:expires
 
 ```python
 DueMoment(of='field:due_date', days=1, every_days=7)   # a day after it was due, then every week until it is closed
+DueMoment(of='field:review', days=0, late=True)         # on the review date; told at once if it is already past
 ```
 
 ```typescript
 import type { DueMoment } from "@ignite-ember/doc-chain";
 
 const overdue: DueMoment = { of: "field:due_date", days: 1, every_days: 7 };   // a day after it was due, then every week until it is closed
+const review: DueMoment = { of: "field:review", days: 0, late: true };          // on the review date; told at once if it is already past
 ```
 
 The event is `due`, said once for each moment when it comes **and** the document meets the watch's condition then, and again at each repeat while it still does. A watch with no condition tells of every document in its scope. A risk closed before its review date gives no `due` event, because it no longer meets `state is open`.
@@ -90,7 +92,7 @@ for await (const batch of docChain.followWatches(cursor)) {
 
 - **On time, give or take half a minute.** DocChain keeps each document's next moment and looks for the ones that have come every 30 seconds. It does not wait for a daily run.
 - **A moved date moves the moment.** Changing the date, or moving the document to another state, sets its moment again.
-- **Not for the past.** A moment already past when the watch is made, or when the date is written, is not announced, as a document that already meets a watch when it is made is recorded, not announced. With `every_days`, it comes at its next repeat instead.
+- **Not for the past, unless it is late.** A moment already past when the watch is made, or when the date is written, is not announced, as a document that already meets a watch when it is made is recorded, not announced. With `every_days`, it comes at its next repeat instead. With `late=True`, it is told at once, once: a risk recorded today with a review date last week is told now, and a later version with the same date tells nothing more; another past date is told again. Set it on a watch whose condition keeps the documents already past few (open, not closed): made over many of them, it tells each at once.
 - **No bursts.** A repeating moment that stops and starts again (the document stops meeting the watch, then meets it again) comes at its next repeat after now, never as the ones it missed.
 - **Only while it still meets the condition.** When a moment comes, DocChain asks once more whether the document meets the watch; one that no longer does gives no event.
 

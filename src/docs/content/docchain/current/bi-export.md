@@ -10,7 +10,7 @@ On DocChain's site, **BI export** (organisation admins and super admins):
 2. Give the connection to whoever sets up the BI tool: host, port, database and user are on the page.
 3. **New password** makes another, shown once; the old one stops working. **Switch off** drops the tables and the login.
 
-An organisation admin can also switch it on and off from code, with `doc_chain.bi.enable()` and `doc_chain.bi.disable()` (`docChain.bi.enable()` in TypeScript); both answer the export's status. The login's password is shown only on DocChain's site: after switching on from code, an admin makes one there with **New password**.
+An organisation admin can also do all three from code. `doc_chain.bi.enable()` switches it on and answers the login with its password, this once; `doc_chain.bi.new_password()` makes another, also shown once; `doc_chain.bi.disable()` switches it off (`docChain.bi.enable()`, `newPassword()` and `disable()` in TypeScript).
 
 The login can connect to this organisation's database only, and read the tables only: not DocChain's own tables, and no other organisation's database.
 
