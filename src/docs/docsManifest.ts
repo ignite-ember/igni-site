@@ -686,6 +686,14 @@ export const DOCS: DocArticle[] = [
     content: latestContent('docchain', 'bi-export'),
   },
   {
+    slug: 'limits',
+    title: 'Limits',
+    description: "Every cap DocChain holds, what happens at it, and the rules that are easy to miss: rules, Cypher, bulk, exports, watches.",
+    category: 'operations',
+    package: 'docchain',
+    content: latestContent('docchain', 'limits'),
+  },
+  {
     slug: 'exports',
     title: 'Exports',
     description: 'Everything you may see, read a page at a time and held still: each document pinned to its version when the export started.',

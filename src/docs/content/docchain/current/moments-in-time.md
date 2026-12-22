@@ -95,6 +95,21 @@ for await (const batch of docChain.followWatches(cursor)) {
 - **Not for the past, unless it is late.** A moment already past when the watch is made, or when the date is written, is not announced, as a document that already meets a watch when it is made is recorded, not announced. With `every_days`, it comes at its next repeat instead. With `late=True`, it is told at once, once: a risk recorded today with a review date last week is told now, and a later version with the same date tells nothing more; another past date is told again. Set it on a watch whose condition keeps the documents already past few (open, not closed): made over many of them, it tells each at once.
 - **No bursts.** A repeating moment that stops and starts again (the document stops meeting the watch, then meets it again) comes at its next repeat after now, never as the ones it missed.
 - **Only while it still meets the condition.** When a moment comes, DocChain asks once more whether the document meets the watch; one that no longer does gives no event.
+- **Each event names its moment.** A `due` event carries `moment`: its place in the watch's `due` list (`index`), and the `of` and `days` it counted from, in the events you pull and in a webhook's batch. Two moments of one document that come together are two events, each naming its own. Every other event's `moment` is null.
+
+```python
+batch = await doc_chain.watches.events(after=cursor)
+for event in batch.events:
+    if event.moment is not None:
+        print(event.slug, event.moment.index, event.moment.of, event.moment.days)
+```
+
+```typescript
+const due = await docChain.watches.events({ after: cursor });
+for (const event of due.events ?? []) {
+  if (event.moment) console.log(event.slug, event.moment.index, event.moment.of, event.moment.days);
+}
+```
 
 ## What it costs
 

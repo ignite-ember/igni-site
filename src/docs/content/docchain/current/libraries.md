@@ -49,7 +49,8 @@ console.log(taken.copy_project_id);   // a read-only project of your organisatio
 - **Large releases go in chunks** of 250 documents, each written as one change: a chunk that fails leaves nothing behind, in PostgreSQL or the graph, and the copy carries on from the last chunk it finished when it is tried again. On a 4-core cloud machine, a release of 10,019 documents was copied in about 13 minutes. Every copy existed within three minutes; the rest was indexing the new versions for search on the same machine's CPU.
 - **Only into organisations where DocChain is on.** A library can't be offered to an organisation id that has no DocChain on this server, and nothing is copied into one where it has been switched off.
 - **A later release** arrives as new versions of the copies, and new documents as new copies. A document left out of a release stays, marked `withdrawn`, so what you related to it stays too.
-- **Pins follow the copies.** A released document pinned to a version of another released document points, in your copy, to the copy of that version.
+- **Pins follow the copies.** A released document pinned to a version of another released document points, in your copy, to the copy of exactly that version, even when a later release still pins the older one. A pin to a version that was never released points to the target copy's newest version.
+- **A release's new documents appear whole.** Documents new in a release stay hidden from your people until the whole release is copied, and then appear in one step; a copy that stops midway shows none of them until it finishes. Documents you already read move to the new release version by version as their chunks are copied, so while a large release is copying some may show the old release and some the new.
 - **Relate your own documents to the copies** as to any document: `RelationDeclaration(type='implements', target=copy)`, pinned to the copy's version.
 
 ## Seeing where things stand

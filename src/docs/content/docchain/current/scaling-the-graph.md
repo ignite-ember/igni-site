@@ -70,6 +70,24 @@ Light reads are limited by CPU and slow down gradually. Queries over the whole g
 
 At a million documents the part of the graph that reads touch is well under 1 GB, and no reads went to disk once it was warm. Disk speed matters only when the graphs on a server no longer fit in its memory.
 
+## What a reader sees costs what they may see
+
+A list or a count over everything a reader may see used to read every document in the graph and test each one. Two changes make it cost what that reader may see instead:
+
+- **Looked up by id.** A node a query says is a document (`(d:Document)`, or a type's label) is looked up among the reader's documents by its id, never scanned for.
+- **Kept ready.** For a reader who may see 2,000 documents or more, DocChain keeps that set in the graph and a query starts from it. Every graph write marks the graph as changing before it runs and again after it finishes, even if it fails, and a kept set is read only while nothing has been written since it was built. Otherwise it is built afresh, as before, and kept again in the background. It is never read stale; at worst a read is as slow as it was without it.
+
+Measured at 1,000,000 documents on a cloud machine (8 vCPU, 32 GB, DozerDB), with carrying rules giving the reader 20,000–25,000 documents (medians):
+
+| Read | Before | Looked up by id | Kept ready |
+|---|---|---|---|
+| A list page of 100 | 1,542–1,622 ms | 499–726 ms | 181–215 ms |
+| Count what the reader may see | 1,511–1,595 ms | 456–645 ms | 155–185 ms |
+| Count, nothing visible | 246 ms | 46 ms | |
+| Open one document | 31–38 ms | 25–45 ms | |
+
+A kept set takes 1.3–2 seconds to build at that size, in the background, once after each change. A reader who may see tens of thousands of documents still does best paging, or narrowing to a project or a type.
+
 ## Sizing a graph server
 
 - **Page cache:** at least the sum of the graphs it holds, about 1.1 GB per million documents.

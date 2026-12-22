@@ -67,6 +67,8 @@ for (const row of answer.rows ?? []) {
 
 **Filtered to what you may open.** The service rewrites the query before it runs, so every node it can reach is a document the caller may open. A lineage path through a document you cannot open stops there. Your query reads as you wrote it; only its reach is narrowed.
 
+**Name your documents' label.** A node your pattern says is a document, `(d:Document)` or a type's label such as `(r:Risk)`, is looked up by its id among what you may open, so a query costs what you may see, not the size of the graph. A bare `(d)` may also be a version or a cited source, so it's tested against the whole rule node by node. For a reader who may see thousands of documents DocChain also keeps that set ready in the graph, and a query starts from it; it's never read once anything that could change it has been written. See [Scaling the graph](/docs/docchain/scaling-the-graph#what-a-reader-sees-costs-what-they-may-see).
+
 ### A list: filtered, sorted, a page at a time
 
 A product's own list (several values per filter, a range, set or unset, a sort) is one query with parameters. `ORDER BY`, `SKIP` and `LIMIT` page through it, always over what the caller may open:
@@ -198,6 +200,7 @@ const saved = await docChain.graph.queries(register);
 - **Checked when saved, as it will run:** a write, a procedure or an undeclared parameter is refused then, with the sentence a run would give.
 - **A run passes only the declared parameters;** another name is refused.
 - **Changed against the version read** (`if_version`), and removed with `doc_chain.graph.remove_query`.
+- **Over every project:** `every_project=True` on a run (or a batch of them) answers over what the caller may open in every project of the organisation, not only the query's own: `RunSavedQuery(every_project=True)`, `{ every_project: true }`. It's still saved in, and changed by the rules of, its project.
 - **Who else may save them:** the project's creator or an organisation admin names them, as people, apps or groups: `doc_chain.set_saved_query_savers(register, SavedQuerySavers(saver_ids=[analysts]))`. Empty means only the creator and admins.
 
 ### A dashboard's saved queries, together
