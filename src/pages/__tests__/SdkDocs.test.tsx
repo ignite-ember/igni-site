@@ -74,8 +74,9 @@ const OLD = '0.2.0'
 const LATEST = SDK_VERSIONS[0]
 
 describe('the pages igni-sdk generated', () => {
-  test('there are six packages, each with an overview, a guide and a reference', () => {
+  test('there are seven packages, each with an overview, a guide and a reference', () => {
     expect(SDK_PACKAGES.map((p) => p.name).sort()).toEqual([
+      'chat-react',
       'extension-bridge',
       'igni-client',
       'igni-extension',
@@ -100,10 +101,13 @@ describe('the pages igni-sdk generated', () => {
     const scheduler = SDK_PAGES.find((p) => p.package === 'igni-client' && p.slug === 'scheduler')!
     expect(sdkToc(scheduler).map((s) => s.id)).toEqual([
       'session-scheduler-cancel',
+      'session-scheduler-create',
+      'session-scheduler-delete',
       'session-scheduler-execute',
       'session-scheduler-list',
       'session-scheduler-runs',
       'session-scheduler-start',
+      'session-scheduler-update',
       'igni-scheduler-set-time-zone',
     ])
   })
