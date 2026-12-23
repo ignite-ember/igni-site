@@ -9,6 +9,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { cleanup, screen } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { renderWithProviders } from '../../test/render'
+
+// These tests cover the published price list; the site ships with it off
+// (priceFlag.ts), and pricingHidden.test.tsx covers that default.
+vi.mock('../site/priceFlag', () => ({ SHOW_PRICE_ESTIMATOR: true }))
 import { ProductPage } from '../ProductPage'
 
 const SLUGS = ['codeindex', 'docchain', 'fleet', 'factory'] as const

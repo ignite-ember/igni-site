@@ -115,9 +115,9 @@ describe('the page renders', () => {
     renderPage()
     const t = text()
     expect(t).toMatch(/10–50 GiB/)
-    expect(t).toMatch(/≈50%/)
+    expect(t).toMatch(/≈65%/)
     expect(t).toMatch(/~30 ms/)
-    expect(t).toMatch(/€113\.8–119\.8k the first year, €30\.1–36\.1k each year after/)
+    expect(t).toMatch(/€129\.8–135\.8k the first year, €46\.1–52\.1k each year after/)
     expect(t).toMatch(/107k \/ 413k/)
   })
 
@@ -144,8 +144,8 @@ describe('it stays honest', () => {
     expect(t).toMatch(/No independent penetration test yet/)
     expect(t).toMatch(/Estimates, not a quote/)
     expect(t).toMatch(/your integrator quotes the final price/)
-    expect(t).toMatch(/Over 4 years,\s+below about 70 people AgentCore is cheaper/)
-    expect(t).toMatch(/The first year, with the\s+hardware bought, costs clearly more than AgentCore below about 200 people, within\s+about 10% of it either way from 200 to 500, and less from 600/)
+    expect(t).toMatch(/Over 4\s+years, below about 100 people AgentCore is cheaper/)
+    expect(t).toMatch(/The first year, with the\s+hardware bought, costs more than AgentCore at every size up to 600 people: the gap\s+narrows to 2–12% at 400 and 600 \(17–23% at 500, where a third GPU is\s+bought\)/)
     expect(document.querySelectorAll('#aws-wins tbody tr').length).toBe(8)
   })
 
@@ -178,7 +178,7 @@ describe('igni’s side is the price list', () => {
   test('the cost section was worked out on these prices', () => {
     // If one of these fails, the price list has moved: redo the sums in
     // compare/agentcoreData.ts and the page's tables, then update here.
-    expect(FLEET_PRICES[BAND_200]).toBe(24_000)
+    expect(FLEET_PRICES[BAND_200]).toBe(40_000)
     expect(FACTORY_PER_YEAR).toBe(40_000)
     expect(AUTOPILOT_PRICES[BAND_200]).toBe(24_000)
   })
@@ -186,7 +186,7 @@ describe('igni’s side is the price list', () => {
   test('the page prints them', () => {
     renderPage()
     const t = text()
-    expect(t).toMatch(/€24k at 200/)
+    expect(t).toMatch(/€40k at 200/)
     expect(t).toMatch(/\+40k/)
     expect(t).toMatch(new RegExp(`passed ${FACTORY_EVAL.tuned} of ${FACTORY_EVAL.total}`))
   })
@@ -248,7 +248,7 @@ describe('it is built from the landing page’s pieces', () => {
   test('the four key figures sit in the landing’s stat row', () => {
     renderPage()
     const values = Array.from(document.querySelectorAll('.landing-stats .landing-stat-value')).map((e) => e.textContent)
-    expect(values).toEqual(['10–50 GiB', 'Until erased', '≈50%', '~30 ms'])
+    expect(values).toEqual(['10–50 GiB', 'Until erased', '≈65%', '~30 ms'])
   })
 
   test('the hero’s second line is the landing’s gradient', () => {
@@ -358,19 +358,19 @@ describe('cost by usage', () => {
     expect(screen.getByRole('tab', { name: '5 minutes in 15' })).toHaveAttribute('aria-selected', 'true')
     expect(panel().getAttribute('data-case')).toBe('5 minutes in 15')
     expect(label()).toMatch(/AgentCore €337\.8k, €675\.6k, €1\.01M, €1\.35M by the end of years 1 to 4/)
-    expect(note()).toBe('Fleet costs less from about month 5, once its servers are paid for.')
+    expect(note()).toBe('Fleet costs less from about month 7, once its servers are paid for.')
     // Each line has the start and the 4 year ends.
     expect(panel().querySelector('.cmp-chart--wide .cmp-chart-line--aws')?.getAttribute('points')?.split(' ')).toHaveLength(5)
     expect(panel().querySelector('.cmp-chart--wide .cmp-chart-line--igni')?.getAttribute('points')?.split(' ')).toHaveLength(5)
 
     await user.click(screen.getByRole('tab', { name: '1 minute in 15' }))
     expect(label()).toMatch(/AgentCore €107\.9k, €215\.9k, €323\.8k, €431\.8k by the end of years 1 to 4/)
-    expect(label()).toMatch(/Fleet starts at €61\.9k for the servers and reaches €131\.9–134\.9k, €202–208k, €272–281k, €342–354k/)
-    expect(note()).toMatch(/month 20,/)
+    expect(label()).toMatch(/Fleet starts at €61\.9k for the servers and reaches €215\.9–218\.9k, €370–376k, €524–533k, €678–690k/)
+    expect(note()).toBe('Fleet does not cost less within 4 years.')
 
     await user.click(screen.getByRole('tab', { name: 'All the time' }))
     expect(label()).toMatch(/€3\.52M by the end/)
-    expect(note()).toMatch(/month 3,/)
+    expect(note()).toMatch(/month 4,/)
   })
 
   test('AgentCore: CPU only while working, memory reclaimed after 120 s down to 128 MB', () => {
@@ -428,19 +428,19 @@ describe('cost by usage', () => {
     renderPage()
     const total = (sel: string) => document.querySelector(sel)?.textContent
     expect(total('.cmp-calc-aws-total')).toBe('€107.9k')
-    expect(total('.cmp-calc-igni-total')).toBe('€70–73k')
-    expect(total('.cmp-calc-igni-first')).toBe('€131.9–134.9k')
+    expect(total('.cmp-calc-igni-total')).toBe('€154–157k')
+    expect(total('.cmp-calc-igni-first')).toBe('€215.9–218.9k')
     expect(total('.cmp-calc-servers')).toBe('€61.9k')
 
     await user.click(screen.getByRole('button', { name: /5 minutes in 15/ }))
     expect(total('.cmp-calc-aws-total')).toBe('€337.8k')
-    expect(total('.cmp-calc-igni-total')).toBe('€72.7–77.7k')
-    expect(total('.cmp-calc-igni-first')).toBe('€175.9–180.9k')
+    expect(total('.cmp-calc-igni-total')).toBe('€156.7–161.7k')
+    expect(total('.cmp-calc-igni-first')).toBe('€259.9–264.9k')
 
     fireEvent.change(screen.getByLabelText('Sessions running (N)'), { target: { value: '200' } })
     const inp: UsageInputs = { ...WORKED_BASE, sessions: 200, workS: 300 }
     expect(total('.cmp-calc-aws-total')).toBe(`€${(agentCoreYear(inp).total / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}k`)
-    expect(total('.cmp-calc-licence')).toBe('€24k')
+    expect(total('.cmp-calc-licence')).toBe('€40k')
 
     await user.click(screen.getByRole('button', { name: /Working hours/ }))
     const wk = agentCoreYear({ ...inp, schedule: 'working' })
@@ -475,8 +475,8 @@ describe('cost by usage', () => {
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-checked', 'true')
     expect(q('.cmp-calc-servers')).toBe('€0')
-    expect(q('.cmp-calc-igni-first')).toBe('€70–73k')
-    expect(q('.cmp-calc-igni-total')).toBe('€70–73k')
+    expect(q('.cmp-calc-igni-first')).toBe('€154–157k')
+    expect(q('.cmp-calc-igni-total')).toBe('€154–157k')
     expect(fleetYear(at(60), true).serverBuy).toBe(0)
   })
 
@@ -528,23 +528,23 @@ describe('the 200-person case buys its hardware once', () => {
     expect(GPU_RUNNING).toEqual([3_392.5, 7_392.5])
     expect(HW_200).toEqual({ servers: 2, gpus: 1 })
     expect(IGNI_200.buy).toBeCloseTo(2 * 20_642.5 + 42_430, 6)
-    expect(IGNI_200.firstYear.map(k1)).toEqual([113.8, 119.8])
-    expect(IGNI_200.yearAfter.map(k1)).toEqual([30.1, 36.1])
-    expect(RUNTIME_200.firstYear.map(k1)).toEqual([68, 70])
-    expect(RUNTIME_200.yearAfter.map(k1)).toEqual([26.7, 28.7])
-    // Over 4 years it comes to the old per-year basis: €51–57k a year.
-    expect(IGNI_200.fourYears.map((v) => Math.round(v / 4 / 1000))).toEqual([51, 57])
-    expect(PAYBACK_200).toEqual([14, 18])
+    expect(IGNI_200.firstYear.map(k1)).toEqual([129.8, 135.8])
+    expect(IGNI_200.yearAfter.map(k1)).toEqual([46.1, 52.1])
+    expect(RUNTIME_200.firstYear.map(k1)).toEqual([84, 86])
+    expect(RUNTIME_200.yearAfter.map(k1)).toEqual([42.7, 44.7])
+    // Over 4 years it comes to €67–73k a year.
+    expect(IGNI_200.fourYears.map((v) => Math.round(v / 4 / 1000))).toEqual([67, 73])
+    expect(PAYBACK_200).toEqual([17, 26])
   })
 
   test('the page says so: the table, the bars, buy or rent, and the hero', () => {
     renderPage()
     const t = text()
-    expect(t).toMatch(/Total with the model113\.8–119\.8k30\.1–36\.1k/)
+    expect(t).toMatch(/Total with the model129\.8–135\.8k46\.1–52\.1k/)
     expect(t).toMatch(/GPU: 1 × GH200 \(Supermicro ARS-111GL-NHR\), bought once42\.4k–/)
     expect(t).toMatch(/a second, for GPU failover, is optional\s+\(\+€42\.4k once, then \+3\.4–7\.4k a year\)/)
     expect(t).toMatch(/igni: Fleet \+ servers \+ 1 GH200, first year \(hardware bought\)/)
-    expect(t).toMatch(/bought once \(≈€83\.7k\); after that igni costs about a third of\s+AgentCore’s bill a year, and it has cost less in total from about month\s+14–18/)
+    expect(t).toMatch(/bought once \(≈€83\.7k\); after that igni costs about half of\s+AgentCore’s bill a year, and it has cost less in total from about month\s+17–26/)
     expect(t).toMatch(/Usage above which igni costs less than AgentCore over 4 years, its hardware bought once/)
     expect(document.querySelector('#sources')?.textContent).toMatch(/Supermicro ARS-111GL-NHR with one GH200, €42,430 \(aiserver\.eu listing, checked 7 Nov 2026; VAT not stated\)/)
     expect(document.querySelector('#sources')?.textContent).not.toMatch(/does not convert/)
@@ -553,12 +553,12 @@ describe('the 200-person case buys its hardware once', () => {
   test('the team-size table has the first year, each year after, and when igni has cost less', () => {
     renderPage()
     const rows = Array.from(document.querySelectorAll('.cmp-usage tbody tr')).map((r) => Array.from(r.querySelectorAll('td')).map((td) => td.textContent))
-    expect(rows[0]).toEqual(['50', '~29k', '99.8–105.8k1 GH200, 2 servers bought · €10k licence', '16.1–22.1k', 'not within 4 years'])
-    expect(rows[2]).toEqual(['200', '~107k', '113.8–119.8k1 GH200, 2 servers bought · €24k licence', '30.1–36.1k', 'month 14'])
-    expect(rows[9][2]).toMatch(/25 GH200, 34 servers bought · €128k licence \(flat\)$/)
+    expect(rows[0]).toEqual(['50', '~29k', '103.8–109.8k1 GH200, 2 servers bought · €14k licence', '20.1–26.1k', 'not within 4 years'])
+    expect(rows[2]).toEqual(['200', '~107k', '129.8–135.8k1 GH200, 2 servers bought · €40k licence', '46.1–52.1k', 'month 17'])
+    expect(rows[9][2]).toMatch(/25 GH200, 34 servers bought · €300k licence \(flat\)$/)
     // The chart draws igni's first year dashed beside each year after.
     expect(document.querySelectorAll('.cmp-chart--wide .cmp-chart-line--first')).toHaveLength(1)
-    expect(document.querySelector('.cmp-usage-chart .cmp-chart--wide')?.getAttribute('aria-label')).toMatch(/below AgentCore at every size.*within about 10% of it either way from 200 to 500, and below it at 600/)
+    expect(document.querySelector('.cmp-usage-chart .cmp-chart--wide')?.getAttribute('aria-label')).toMatch(/below AgentCore at every size.*above AgentCore at every size, by 2–12% at 400 and 600/)
   })
 })
 

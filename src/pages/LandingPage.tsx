@@ -30,7 +30,7 @@ import {
   WorkflowIcon,
 } from '@primer/octicons-react'
 import { IgniLogo, IgniLogoImage } from '../components/IgniLogo'
-import { CALENDLY_URL, CONTACT_EMAIL, mailto, CODEINDEX_PRICES, DOCCHAIN_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, MODULE_FROM_PER_SEAT, SEAT_MINIMUM, SEAT_CEILINGS, graduatedPrice, marginalRates, UNLIMITED, eur, eurK, eurSeat, seatRange } from './site/siteData'
+import { CALENDLY_URL, CONTACT_EMAIL, mailto, CODEINDEX_PRICES, DOCCHAIN_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, MODULE_FROM_PER_SEAT, SEAT_MINIMUM, SHOW_PRICE_ESTIMATOR, perSeatLine, SEAT_CEILINGS, graduatedPrice, marginalRates, UNLIMITED, eur, eurK, eurSeat, seatRange } from './site/siteData'
 
 /**
  * The estimator shows one priced tile per band — ≤50 … ≤1,000 — and a
@@ -511,15 +511,15 @@ const MODULES: {
     name: 'CodeIndex',
     line: 'Answers and reviews from a map of your code',
     licensed: 'Licensed on the developers who use it.',
-    price: `${eurSeat(marginalRates(CODEINDEX_PRICES)[0])} a developer a year, less at scale`,
+    price: perSeatLine(CODEINDEX_PRICES, 'developer'),
   },
   {
     id: 'docchain',
     icon: <BookIcon size={22} />,
     name: 'DocChain',
     line: 'A document graph that rebuilds when a source changes',
-    licensed: 'Licensed on the people who use it. Readers are free.',
-    price: `${eurSeat(marginalRates(DOCCHAIN_PRICES)[0])} a person a year, less at scale`,
+    licensed: 'Licensed on the people who write and each app. Readers are free.',
+    price: perSeatLine(DOCCHAIN_PRICES, 'person'),
   },
   {
     id: 'fleet',
@@ -527,7 +527,7 @@ const MODULES: {
     name: 'Fleet',
     line: 'A cloud agent in an isolated VM for every person and app',
     licensed: 'Per person, with as many apps. Local agents are free.',
-    price: `${eurSeat(marginalRates(FLEET_PRICES)[0])} a person a year, less at scale`,
+    price: perSeatLine(FLEET_PRICES, 'person'),
     tone: 'fleet',
   },
   {
@@ -535,7 +535,9 @@ const MODULES: {
     icon: <WorkflowIcon size={22} />,
     name: 'Factory',
     line: 'Domain models trained on your data, and yours to keep',
-    licensed: `Autopilot, on top: ${eurSeat(marginalRates(AUTOPILOT_PRICES)[0])} a person a year, less at scale.`,
+    licensed: SHOW_PRICE_ESTIMATOR
+      ? `Autopilot, on top: ${eurSeat(marginalRates(AUTOPILOT_PRICES)[0])} a person a year, less at scale.`
+      : 'Autopilot, on top: priced on the people whose conversations it learns from.',
     price: `${eurK(FACTORY_PER_YEAR)} a year for any number of models`,
     tone: 'factory',
   },
@@ -1104,10 +1106,19 @@ export function LandingPage() {
           </a>
         </div>
         <p className="lp-hero-note">
-          The base is free under Apache-2.0. Paid modules start at{' '}
-          {eurSeat(MODULE_FROM_PER_SEAT)} a person a year, graduated by headcount, from a{' '}
-          {SEAT_MINIMUM}-seat minimum; each can be evaluated free for 30 days, or 60 with
-          your integrator.
+          {SHOW_PRICE_ESTIMATOR ? (
+            <>
+              The base is free under Apache-2.0. Paid modules start at{' '}
+              {eurSeat(MODULE_FROM_PER_SEAT)} a person a year, graduated by headcount, from a{' '}
+              {SEAT_MINIMUM}-seat minimum; each can be evaluated free for 30 days, or 60 with
+              your integrator.
+            </>
+          ) : (
+            <>
+              The base is free under Apache-2.0. Paid modules are licensed on the people who
+              use them; each can be evaluated free for 30 days, or 60 with your integrator.
+            </>
+          )}
         </p>
 
         {/* ── The boundary, drawn ─────────────────────────────
@@ -1629,52 +1640,73 @@ export function LandingPage() {
           </div>
         </div>
 
-        <DealEstimator />
+        {SHOW_PRICE_ESTIMATOR ? (
+          <>
+          <DealEstimator />
 
-        <details className="lp-pricelist">
-          <summary>See the full rate card</summary>
-        <div className="lp-table-wrap">
-          <table className="lp-table lp-ratecard">
-            <thead>
-              <tr>
-                <th>Team size</th>
-                <th>CodeIndex<small>a developer</small></th>
-                <th>DocChain<small>a person</small></th>
-                <th>Fleet<small>a person</small></th>
-                <th>Autopilot<small>a person</small></th>
-              </tr>
-            </thead>
-            <tbody>
-              {SEAT_CEILINGS.map((_, i) => (
-                <tr key={i}>
-                  <td>{seatRange(i)}</td>
-                  <td>{eurSeat(marginalRates(CODEINDEX_PRICES)[i])}</td>
-                  <td>{eurSeat(marginalRates(DOCCHAIN_PRICES)[i])}</td>
-                  <td>{eurSeat(marginalRates(FLEET_PRICES)[i])}</td>
-                  <td>{eurSeat(marginalRates(AUTOPILOT_PRICES)[i])}</td>
+          <details className="lp-pricelist">
+            <summary>See the full rate card</summary>
+          <div className="lp-table-wrap">
+            <table className="lp-table lp-ratecard">
+              <thead>
+                <tr>
+                  <th>Team size</th>
+                  <th>CodeIndex<small>a developer</small></th>
+                  <th>DocChain<small>a person</small></th>
+                  <th>Fleet<small>a person</small></th>
+                  <th>Autopilot<small>a person</small></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        </details>
-        <p className="lp-note">
-          Graduated: each band&rsquo;s rate applies only to the people in it, so a fee is
-          the sum across the bands a team spans and a bigger team never reprices the
-          people below it. Each module starts at a {SEAT_MINIMUM}-seat minimum and a
-          smaller team is billed as {SEAT_MINIMUM}, so the smallest licence is{' '}
-          {eur.format(graduatedPrice(FLEET_PRICES, SEAT_MINIMUM))} a year on Fleet,{' '}
-          {eur.format(graduatedPrice(CODEINDEX_PRICES, SEAT_MINIMUM))} on CodeIndex and{' '}
-          {eur.format(graduatedPrice(DOCCHAIN_PRICES, SEAT_MINIMUM))} on DocChain. The
-          per-seat rate keeps falling as a team grows, reaching each module&rsquo;s ceiling at
-          3,000 people (CodeIndex {eurK(CODEINDEX_PRICES[UNLIMITED])}, DocChain{' '}
-          {eurK(DOCCHAIN_PRICES[UNLIMITED])}, Fleet and Autopilot{' '}
-          {eurK(FLEET_PRICES[UNLIMITED])} a year); above 3,000 the licence is a flat fee, with
-          no further per-person charge. List prices in EUR, excluding VAT.
-          Multi-year, multi-module and group-wide agreements are quoted; your integrator
-          quotes the final price. No licence fee is due until a pilot meets the criteria
-          you agree, as set out below.
-        </p>
+              </thead>
+              <tbody>
+                {SEAT_CEILINGS.map((_, i) => (
+                  <tr key={i}>
+                    <td>{seatRange(i)}</td>
+                    <td>{eurSeat(marginalRates(CODEINDEX_PRICES)[i])}</td>
+                    <td>{eurSeat(marginalRates(DOCCHAIN_PRICES)[i])}</td>
+                    <td>{eurSeat(marginalRates(FLEET_PRICES)[i])}</td>
+                    <td>{eurSeat(marginalRates(AUTOPILOT_PRICES)[i])}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          </details>
+          <p className="lp-note">
+            Graduated: each band&rsquo;s rate applies only to the people in it, so a fee is
+            the sum across the bands a team spans and a bigger team never reprices the
+            people below it. Each module starts at a {SEAT_MINIMUM}-seat minimum and a
+            smaller team is billed as {SEAT_MINIMUM}, so the smallest licence is{' '}
+            {eur.format(graduatedPrice(FLEET_PRICES, SEAT_MINIMUM))} a year on Fleet,{' '}
+            {eur.format(graduatedPrice(CODEINDEX_PRICES, SEAT_MINIMUM))} on CodeIndex and{' '}
+            {eur.format(graduatedPrice(DOCCHAIN_PRICES, SEAT_MINIMUM))} on DocChain. The
+            per-seat rate keeps falling as a team grows, reaching each module&rsquo;s ceiling at
+            3,000 people (CodeIndex {eurK(CODEINDEX_PRICES[UNLIMITED])}, DocChain{' '}
+            {eurK(DOCCHAIN_PRICES[UNLIMITED])}, Fleet {eurK(FLEET_PRICES[UNLIMITED])}, Autopilot{' '}
+            {eurK(AUTOPILOT_PRICES[UNLIMITED])} a year); above 3,000 the licence is a flat fee, with
+            no further per-person charge. List prices in EUR, excluding VAT.
+            Multi-year, multi-module and group-wide agreements are quoted; your integrator
+            quotes the final price. No licence fee is due until a pilot meets the criteria
+            you agree, as set out below.
+          </p>
+          </>
+        ) : (
+          <div className="lp-price-ask">
+            <p className="lp-note">
+              List prices in EUR per year, excluding VAT, set by how many people use each
+              module. Tell us your team and the modules you need, and we&rsquo;ll send a
+              quote; your integrator quotes the final price. No licence fee is due until a
+              pilot meets the criteria you agree, as set out below.
+            </p>
+            <div className="lp-hero-cta">
+              <a href={CALENDLY_URL} className="landing-btn-primary" target="_blank" rel="noopener noreferrer">
+                Schedule a call
+              </a>
+              <a href={mailto('igni quote')} className="landing-btn-secondary" title={CONTACT_EMAIL}>
+                <MailIcon size={16} /> Ask for a quote
+              </a>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ── How you buy ──────────────────────────────── */}

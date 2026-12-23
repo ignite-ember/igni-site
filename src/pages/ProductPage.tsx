@@ -22,12 +22,14 @@ import {
   PRODUCTS,
   SEAT_CEILINGS,
   SEAT_MINIMUM,
+  SHOW_PRICE_ESTIMATOR,
   UNLIMITED,
   eur,
   eurK,
   eurSeat,
   graduatedPrice,
   marginalRates,
+  perSeatLine,
   seatRange,
   mailto,
 } from './site/siteData'
@@ -88,7 +90,7 @@ const PRODUCT_LIST: Product[] = [
     tone: 'orange',
     title: 'Answers and reviews from a map of your code',
     lead: 'CodeIndex reads your repositories and gives igni’s agent a graph of them: every file and function, what calls what, and a summary, quality and security note for each. The agent queries the graph instead of searching text, so it answers more questions correctly and spends fewer tokens doing it.',
-    price: `${eurSeat(marginalRates(CODEINDEX_PRICES)[0])} a developer a year, less at scale`,
+    price: perSeatLine(CODEINDEX_PRICES, 'developer'),
     licensed: 'Licensed on the developers who use it.',
     points: [
       { title: 'Questions about the whole codebase', desc: 'Which files reach a dangerous sink, what swallows errors, what is depended on but untested. The agent answers from the graph, with file and line.' },
@@ -131,8 +133,8 @@ const PRODUCT_LIST: Product[] = [
     tone: 'orange',
     title: 'Typed records with every version kept and access decided by your rules',
     lead: 'DocChain keeps your organisation’s documents: the records your own app defines, such as risks, contracts or assessments, and the notes and decisions igni’s agent writes. Every version goes in a hash chain an auditor can check. Who may open each one is decided by rules you write, and each version records what it was built on. Your app uses it through an SDK; igni’s agent uses it through the archivist.',
-    price: `${eurSeat(marginalRates(DOCCHAIN_PRICES)[0])} a person a year, less at scale`,
-    licensed: 'Licensed on the people who change documents. Readers are free.',
+    price: perSeatLine(DOCCHAIN_PRICES, 'person'),
+    licensed: 'Licensed on the people who change documents, with each app counted as one. Readers are free.',
     points: [
       { title: 'Your own document types', desc: 'Fields, states and transitions as data: text, numbers, dates, choices with rules, people, tables, JSON read through paths, computed values, and values only one document may hold. Change a type while it runs; a field you remove keeps its history and can come back.' },
       { title: 'Every version kept', desc: 'Each version is hashed onto its document’s chain, with who wrote it and, for an app, whom it acted for. Deleting marks a document and keeps every version, so it can be undeleted; a purge removes it for good, only from the end of a chain, and leaves its last hash so a reference to it never silently breaks.' },
@@ -277,7 +279,7 @@ async with DocChain.as_app(app, DOCCHAIN_URL) as doc_chain:
         always on, isolated per person or app, and reachable by your systems.
       </>
     ),
-    price: `${eurSeat(marginalRates(FLEET_PRICES)[0])} a person a year, less at scale`,
+    price: perSeatLine(FLEET_PRICES, 'person'),
     licensed: 'Licensed on the people who use it, with as many app agents included.',
     points: [
       { title: 'One cloud VM per person or app', desc: 'Each agent works in its own Firecracker microVM, with its own workspace. The VM is the boundary between people.' },
@@ -353,7 +355,9 @@ async with DocChain.as_app(app, DOCCHAIN_URL) as doc_chain:
     title: 'A model for your domain, accepted only if it passes your test',
     lead: 'The Factory turns your own data into a model for one area of work, such as engineering, legal or risk. Your expert guides it as it builds and scores a dataset, fine-tunes an open-weight base model, and evaluates the result against a test you froze before tuning began. It runs inside your network and makes no external calls.',
     price: `${eurK(FACTORY_PER_YEAR)} a year for any number of models`,
-    licensed: `Autopilot, on top: ${eurSeat(marginalRates(AUTOPILOT_PRICES)[0])} a person a year, less at scale.`,
+    licensed: SHOW_PRICE_ESTIMATOR
+      ? `Autopilot, on top: ${eurSeat(marginalRates(AUTOPILOT_PRICES)[0])} a person a year, less at scale.`
+      : 'Autopilot, on top: priced on the people whose conversations it learns from.',
     points: [
       { title: 'Your test decides', desc: 'You freeze an evaluation set before anything is built. A model is accepted only if it passes it.' },
       { title: 'Yours to keep', desc: 'The weights, the dataset and the evaluation set. A model has no licence key and no expiry, and keeps running if you stop paying.' },
@@ -382,7 +386,9 @@ async with DocChain.as_app(app, DOCCHAIN_URL) as doc_chain:
       'The Factory you run in your own network is being packaged. igni 1.0 4B was built with its pipeline at Ignite Ember.',
       'Autopilot is in build.',
     ],
-    prices: { kind: 'flat', note: `${eur.format(FACTORY_PER_YEAR)} a year for any number of models. Autopilot is priced like Fleet, from ${eurSeat(marginalRates(AUTOPILOT_PRICES)[0])} a person a year and graduated by headcount, and is sold only with the Factory.` },
+    prices: { kind: 'flat', note: SHOW_PRICE_ESTIMATOR
+      ? `${eur.format(FACTORY_PER_YEAR)} a year for any number of models. Autopilot is from ${eurSeat(marginalRates(AUTOPILOT_PRICES)[0])} a person a year, graduated by headcount, and is sold only with the Factory.`
+      : `${eur.format(FACTORY_PER_YEAR)} a year for any number of models. Autopilot is priced on the people whose conversations it learns from, and is sold only with the Factory.` },
     docs: [{ slug: 'models-and-the-factory', title: 'Models and the Factory' }],
   },
 ]
@@ -392,6 +398,9 @@ function PriceBlock({ p }: { p: Product }) {
     return <p className="lp-prod-flat">{p.prices.note}</p>
   }
   const { unit, values, note } = p.prices
+  if (!SHOW_PRICE_ESTIMATOR) {
+    return <p className="lp-prod-flat">{`Priced on the ${unit} who use it. Ask us for a quote.${note ? ` ${note}` : ''}`}</p>
+  }
   const perUnit = unit === 'developers' ? 'a developer' : 'a person'
   return (
     <div className="lp-table-wrap lp-prod-table">
@@ -552,7 +561,7 @@ export function ProductPage({ slug }: { slug: string }) {
         <p className="lp-note">
           List prices in EUR per year, excluding VAT. Your integrator quotes the final
           price. No licence fee is due until a pilot meets the criteria you agree.{' '}
-          <a href="/#pricing">Estimate a deal</a> or read <a href="/#start">how you buy</a>.
+          <a href="/#pricing">{SHOW_PRICE_ESTIMATOR ? 'Estimate a deal' : 'Ask for a quote'}</a> or read <a href="/#start">how you buy</a>.
         </p>
         <div className="lp-prod-docs">
           {p.docs.map((d) => (

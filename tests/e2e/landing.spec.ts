@@ -64,12 +64,11 @@ test.describe('the landing page renders', () => {
     await expect(page.getByText('Outbound connections of its own in air-gap mode.')).toBeVisible()
   })
 
-  test('the entry price is on screen', async ({ page }) => {
+  test('the hero says how modules are licensed, with no price while prices are unpublished', async ({ page }) => {
     await page.goto('/')
 
-    // Per-seat now, graduated by headcount — not the old per-module band price.
-    await expect(page.locator('.lp-hero-note')).toContainText('€160 a person a year')
-    await expect(page.locator('.lp-hero-note')).toContainText('graduated by headcount')
+    await expect(page.locator('.lp-hero-note')).toContainText('licensed on the people who use them')
+    await expect(page.locator('.lp-hero-note')).not.toContainText('a person a year')
   })
 })
 
@@ -130,15 +129,14 @@ test.describe('the navigation works in a browser', () => {
   })
 })
 
-test.describe('the deal estimator', () => {
-  test('picking a preset changes the quote', async ({ page }) => {
-    // The pricing section's centrepiece. If it renders and does not
-    // respond, the page is making its case with a dead control.
+test.describe('pricing', () => {
+  test('the pricing section asks for a quote while prices are unpublished', async ({ page }) => {
+    // The estimator is behind SHOW_PRICE_ESTIMATOR (src/pages/site/priceFlag.ts),
+    // off while prices are being set; the unit tests cover it switched on.
     await page.goto('/')
-    const total = page.locator('.lp-est-total-annual')
-    await expect(total).toHaveText('€40,000')
-
-    await page.getByRole('button', { name: /Several departments/ }).click()
-    await expect(total).toHaveText('€143,000')
+    const pricing = page.locator('#pricing')
+    await expect(pricing).toBeVisible()
+    await expect(pricing.locator('.lp-est')).toHaveCount(0)
+    await expect(pricing.getByRole('link', { name: /Ask for a quote/ })).toHaveAttribute('href', /^mailto:/)
   })
 })
