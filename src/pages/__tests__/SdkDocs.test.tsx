@@ -105,6 +105,7 @@ describe('the pages igni-sdk generated', () => {
       'session-scheduler-delete',
       'session-scheduler-execute',
       'session-scheduler-list',
+      'session-scheduler-run',
       'session-scheduler-runs',
       'session-scheduler-start',
       'session-scheduler-update',

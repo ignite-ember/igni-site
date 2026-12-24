@@ -971,6 +971,21 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://igni.sh/docs/sdk/chat-react/the-files</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://igni.sh/docs/sdk/chat-react/the-terminal</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://igni.sh/docs/sdk/chat-react/opening-the-terminal-and-the-files</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://igni.sh/docs/sdk/chat-react/visualize-react-19</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
@@ -1007,6 +1022,11 @@
   </url>
   <url>
     <loc>https://igni.sh/docs/sdk/chat-react/reference-the-files-screen</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://igni.sh/docs/sdk/chat-react/reference-the-terminal-screen</loc>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>
