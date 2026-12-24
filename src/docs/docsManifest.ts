@@ -163,7 +163,7 @@ export const PACKAGES: DocPackage[] = [
     title: 'igni core',
     tagline:
       'The engine, the igni CLI and the agent: configuration, project context, permissions, agents, tools, hooks, models, and extending igni.',
-    versions: ['1.0.30', '1.0.24', '1.0.21', '1.0.20', '1.0.19', '1.0.18', '1.0.17', '1.0.7', '1.0.5'],
+    versions: ['1.0.31', '1.0.30', '1.0.24', '1.0.21', '1.0.20', '1.0.19', '1.0.18', '1.0.17', '1.0.7', '1.0.5'],
   },
   {
     slug: 'app',
@@ -178,14 +178,14 @@ export const PACKAGES: DocPackage[] = [
     title: 'igni server',
     tagline:
       'Self-hosting the API, portal and migrations: configuration, inference and cloud providers, administration, cloud workspaces, the decision model, offline updates and licensing.',
-    versions: ['0.19', '0.15', '0.14', '0.13', '0.12', '0.8'],
+    versions: ['0.20', '0.19', '0.15', '0.14', '0.13', '0.12', '0.8'],
   },
   {
     slug: 'fleet',
     name: 'Fleet',
     title: 'Fleet',
     tagline: 'A cloud agent in an isolated microVM for every person and app, on your own servers.',
-    versions: ['0.2.0', '0.1.17', '0.1.16', '0.1.15', '0.1.14', '0.1.13', '0.1.12', '0.1.2'],
+    versions: ['0.2.1', '0.2.0', '0.1.17', '0.1.16', '0.1.15', '0.1.14', '0.1.13', '0.1.12', '0.1.2'],
   },
   {
     slug: 'docchain',
