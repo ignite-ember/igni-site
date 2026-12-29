@@ -3,16 +3,23 @@
  * out for, one tab each, and the four things a buyer asks about it.
  */
 import { afterEach, describe, expect, test } from 'vitest'
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '../../test/render'
 import { MobileApp } from '../site/MobileApp'
 
 afterEach(cleanup)
 
 describe('igni mobile', () => {
-  test('opens on the iPhone: the Home Screen widget, the Live Activity and the ask', () => {
+  test('opens on the iPhone, five screens from locked to open: the Lock Screen, the widget, the ask, the chats and a chat', () => {
     renderWithProviders(<MobileApp />)
     expect(screen.getByRole('tab', { name: 'iPhone' })).toHaveAttribute('aria-selected', 'true')
+    const alts = within(screen.getByRole('tabpanel')).getAllByRole('img').map((i) => i.getAttribute('alt') ?? '')
+    expect(alts).toHaveLength(5)
+    for (const [i, alt] of [/Lock Screen/, /Home Screen/, /Allow run_shell\?/, /chats list/, /answering/].entries()) {
+      expect(alts[i]).toMatch(alt)
+    }
+    expect(screen.getByRole('img', { name: /answering “what happens when the receiver is down\?”/ })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /chats list on an iPhone/ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /Home Screen with a large igni widget/ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /Lock Screen with an igni Live Activity/ })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /Allow run_shell\?/ })).toBeInTheDocument()
@@ -23,7 +30,7 @@ describe('igni mobile', () => {
     const seen: string[] = []
     for (const tab of ['iPhone', 'iPhone Duo', 'iPad']) {
       fireEvent.click(screen.getByRole('tab', { name: tab }))
-      for (const img of screen.getAllByRole('img')) seen.push(img.getAttribute('src')!)
+      for (const img of within(screen.getByRole('tabpanel')).getAllByRole('img')) seen.push(img.getAttribute('src')!)
     }
     expect(new Set(seen).size).toBe(seen.length)
   })
