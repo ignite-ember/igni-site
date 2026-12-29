@@ -14,7 +14,7 @@ src="${1:-../igni__business-ops/gtm/videos}"
 out="$(dirname "$0")/../public/videos"
 mkdir -p "$out"
 
-for slug in docchain-explainer fleet-explainer docchain-developers fleet-developers; do
+for slug in igni-explainer docchain-explainer fleet-explainer docchain-developers fleet-developers; do
   ffmpeg -nostdin -loglevel error -y -i "$src/$slug/out/$slug.mp4" \
     -vf "scale=720:-2:flags=lanczos,fps=30" \
     -c:v libx264 -preset slow -crf 24 -profile:v high -pix_fmt yuv420p \

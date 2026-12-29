@@ -33,51 +33,93 @@ function films(container: HTMLElement): HTMLVideoElement[] {
 }
 
 describe('the landing page shelf', () => {
-  test('shows both explainers, then both developer cuts', () => {
-    renderWithProviders(<VideoShelf />)
-    const explained = screen.getByRole('heading', { name: /^Explained/ }).parentElement!
-    const developers = screen.getByRole('heading', { name: /^For developers/ }).parentElement!
-    expect(within(explained).getByText('DocChain, explained')).toBeInTheDocument()
-    expect(within(explained).getByText('igni Fleet, explained')).toBeInTheDocument()
-    expect(within(developers).getByText('DocChain for developers')).toBeInTheDocument()
-    expect(within(developers).getByText('igni Fleet for developers')).toBeInTheDocument()
+  function list() {
+    // The list's films, not the player's own Play button.
+    return screen.getAllByRole('button', { name: /^(?!Play ).*, \d:\d\d$/ })
+  }
+
+  test('one player, opening on igni as a whole', () => {
+    const { container } = renderWithProviders(<VideoShelf />)
+    expect(films(container).map((f) => f.getAttribute('src'))).toEqual(['/videos/igni-explainer.mp4'])
+    expect(screen.getByRole('button', { name: 'Play igni, explained, 3:10' })).toBeInTheDocument()
   })
 
-  test('each film says how long it runs before it plays', () => {
+  test('lists every film beside it: the overview, both explainers, then both developer cuts', () => {
+    renderWithProviders(<VideoShelf />)
+    expect(list().map((b) => b.getAttribute('aria-label'))).toEqual(VIDEOS.map((v) => `${v.title}, ${v.length}`))
+    const group = (name: RegExp) => screen.getByRole('heading', { name }).parentElement!
+    expect(within(group(/^Start here/)).getByText('igni, explained')).toBeInTheDocument()
+    expect(within(group(/^Explained/)).getByText('DocChain, explained')).toBeInTheDocument()
+    expect(within(group(/^Explained/)).getByText('igni Fleet, explained')).toBeInTheDocument()
+    expect(within(group(/^For developers/)).getByText('DocChain for developers')).toBeInTheDocument()
+    expect(within(group(/^For developers/)).getByText('igni Fleet for developers')).toBeInTheDocument()
+  })
+
+  test('each film in the list says how long it runs and what it covers', () => {
     renderWithProviders(<VideoShelf />)
     for (const v of VIDEOS) {
-      expect(screen.getByRole('button', { name: `Play ${v.title}, ${v.length}` })).toBeInTheDocument()
+      const item = screen.getByRole('button', { name: `${v.title}, ${v.length}` })
+      expect(item).toHaveAccessibleDescription(v.desc)
     }
   })
 
   test('nothing downloads until a visitor presses play', () => {
     const { container } = renderWithProviders(<VideoShelf />)
-    const all = films(container)
-    expect(all).toHaveLength(VIDEOS.length)
-    for (const f of all) {
-      expect(f.getAttribute('preload')).toBe('none')
-      expect(f.getAttribute('poster')).toBeTruthy()
-      expect(f.getAttribute('src')).toMatch(/^\/videos\/[a-z-]+\.mp4$/)
-    }
+    const [player] = films(container)
+    expect(player.getAttribute('preload')).toBe('none')
+    expect(player.getAttribute('poster')).toBeTruthy()
+    expect(play).not.toHaveBeenCalled()
   })
 
-  test('pressing play starts that film and hands over its controls', () => {
+  test('pressing play starts the film and hands over its controls', () => {
     const { container } = renderWithProviders(<VideoShelf />)
-    fireEvent.click(screen.getByRole('button', { name: /^Play DocChain, explained/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Play igni, explained/ }))
     expect(play).toHaveBeenCalledTimes(1)
-    const docchain = films(container).find((f) => f.src.endsWith('/docchain-explainer.mp4'))!
-    expect(docchain.controls).toBe(true)
-    expect(screen.queryByRole('button', { name: /^Play DocChain, explained/ })).toBeNull()
+    expect(films(container)[0].controls).toBe(true)
+    expect(screen.queryByRole('button', { name: /^Play igni, explained/ })).toBeNull()
   })
 
-  test('starting one film pauses the others', () => {
+  test('picking a film from the list puts it in the player, ready to play, and marks it', () => {
     const { container } = renderWithProviders(<VideoShelf />)
-    const [first, second] = films(container)
-    fireEvent.play(second)
-    // Every film but the one that started is paused.
-    expect(pause).toHaveBeenCalledTimes(VIDEOS.length - 1)
-    expect(pause.mock.contexts).toContain(first)
-    expect(pause.mock.contexts).not.toContain(second)
+    const first = screen.getByRole('button', { name: 'igni, explained, 3:10' })
+    expect(first).toHaveAttribute('aria-current', 'true')
+
+    fireEvent.click(screen.getByRole('button', { name: 'DocChain for developers, 3:38' }))
+    const [player] = films(container)
+    expect(player.getAttribute('src')).toBe('/videos/docchain-developers.mp4')
+    expect(player.getAttribute('aria-label')).toBe('DocChain for developers, 3:38')
+    expect(screen.getByRole('button', { name: 'DocChain for developers, 3:38' })).toHaveAttribute('aria-current', 'true')
+    expect(first).not.toHaveAttribute('aria-current')
+    // It waits at its poster for play: no autoplay.
+    expect(play).not.toHaveBeenCalled()
+    expect(player.controls).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Play DocChain for developers, 3:38' }))
+    expect(play).toHaveBeenCalledTimes(1)
+  })
+
+  test('picking another film while one plays stops it and waits at the new poster', () => {
+    const { container } = renderWithProviders(<VideoShelf />)
+    fireEvent.click(screen.getByRole('button', { name: /^Play igni, explained/ }))
+    const [player] = films(container)
+    fireEvent.play(player)
+    expect(player.controls).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: 'igni Fleet, explained, 3:34' }))
+    expect(player.getAttribute('src')).toBe('/videos/fleet-explainer.mp4')
+    expect(play).toHaveBeenCalledTimes(1)
+    expect(player.controls).toBe(false)
+    expect(screen.getByRole('button', { name: 'Play igni Fleet, explained, 3:34' })).toBeInTheDocument()
+    expect(screen.queryByText(/Playing/)).toBeNull()
+  })
+
+  test('the list says which film is playing, and stops saying so on pause', () => {
+    const { container } = renderWithProviders(<VideoShelf />)
+    const item = screen.getByRole('button', { name: 'igni, explained, 3:10' })
+    const [player] = films(container)
+    fireEvent.play(player)
+    expect(within(item).getByText(/Playing/)).toBeInTheDocument()
+    fireEvent.pause(player)
+    expect(within(item).queryByText(/Playing/)).toBeNull()
   })
 })
 
@@ -88,6 +130,15 @@ describe('a module page', () => {
       `/videos/${product}-explainer.mp4`,
       `/videos/${product}-developers.mp4`,
     ])
+  })
+
+  test('starting one film pauses the other', () => {
+    const { container } = renderWithProviders(<ProductVideos product="fleet" />)
+    const [first, second] = films(container)
+    fireEvent.play(second)
+    expect(pause).toHaveBeenCalledTimes(1)
+    expect(pause.mock.contexts).toContain(first)
+    expect(pause.mock.contexts).not.toContain(second)
   })
 
   test('a module without films shows no empty section', () => {

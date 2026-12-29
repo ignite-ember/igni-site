@@ -59,7 +59,7 @@ for f in "$DIST"/schema/*.json; do
 done
 
 echo "== 2c. films → gs://$BUCKET/videos (a day's cache, nothing deleted)"
-# The four films (src/pages/site/videoData.ts) are ~9 MB each and not in
+# The films (src/pages/site/videoData.ts) are ~8-10 MB each and not in
 # git: scripts/encode-videos.sh makes them into public/videos, and the build
 # copies that to dist/videos. A deploy from a machine that has them uploads
 # them, skipping any already in the bucket unchanged; their names carry no

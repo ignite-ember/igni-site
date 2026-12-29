@@ -10,26 +10,124 @@
 
 /* ── Videos ── */
 
-.lp-videos {
+/* The landing page's films: one player, a film's full size, with every
+ * film listed beside it by who it is for. */
+.lp-playlist {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--base-size-48);
-  max-width: 70rem;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  gap: var(--base-size-40);
+  align-items: center;
+  max-width: 60rem;
   margin: 0 auto;
   text-align: left;
 }
 
-.lp-videos-head {
-  margin: 0 0 var(--base-size-16);
+/* Picking a film scrolls back to the player when it is out of view: stop
+ * below the page's sticky header, as the page's other jump targets do. */
+.lp-playlist-player {
+  scroll-margin-top: var(--base-size-80);
+}
+
+.lp-playlist-list {
+  display: grid;
+  gap: var(--base-size-24);
+}
+
+.lp-playlist-head {
+  margin: 0 0 var(--base-size-8);
   font-size: var(--text-title-size-small);
 }
 
-.lp-videos-head span {
+.lp-playlist-head span {
   display: block;
   margin-top: var(--base-size-4);
   font-size: var(--text-body-size-small);
   font-weight: var(--base-text-weight-normal);
   color: var(--fgColor-muted);
+}
+
+.lp-playlist-group ul {
+  display: grid;
+  gap: var(--base-size-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A film in the list: the top of its poster, its title and running time,
+ * and two lines of what it covers. The one in the player is marked in the
+ * page's orange. */
+.lp-playlist-item {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--base-size-16);
+  align-items: center;
+  width: 100%;
+  padding: var(--base-size-8);
+  border: var(--borderWidth-thin) solid transparent;
+  border-radius: var(--borderRadius-large);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.lp-playlist-item:hover {
+  background-color: var(--bgColor-muted);
+}
+
+.lp-playlist-item[aria-current='true'] {
+  border-color: var(--lp-orange-line);
+  background-color: var(--lp-orange-soft);
+}
+
+.lp-playlist-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--borderRadius-medium);
+}
+
+.lp-playlist-text {
+  display: grid;
+  gap: var(--base-size-4);
+  min-width: 0;
+}
+
+.lp-playlist-title {
+  display: flex;
+  gap: var(--base-size-12);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.lp-playlist-title strong {
+  font-size: var(--text-body-size-large);
+}
+
+.lp-playlist-meta {
+  flex: none;
+  font-size: var(--text-body-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--fgColor-muted);
+}
+
+.lp-playlist-item[aria-current='true'] .lp-playlist-meta {
+  color: var(--igni-orange-text);
+}
+
+.lp-playlist-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-body-size-small);
+  line-height: 1.5;
+  color: var(--fgColor-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .lp-videos-row {
@@ -155,11 +253,18 @@
   }
 }
 
-/* Under ~1000 the two groups stack; each keeps its pair side by side. */
-@media (max-width: 62.5rem) {
-  .lp-videos {
+/* Too narrow for the list beside the player: the list goes under it. */
+@media (max-width: 47.5rem) {
+  .lp-playlist {
     grid-template-columns: minmax(0, 1fr);
-    max-width: 40rem;
+    gap: var(--base-size-32);
+    max-width: 36rem;
+  }
+
+  .lp-playlist-player {
+    justify-self: center;
+    width: 100%;
+    max-width: 22rem;
   }
 }
 
@@ -170,6 +275,16 @@
     grid-template-columns: minmax(0, 1fr);
     max-width: 22rem;
     margin: 0 auto;
+  }
+
+  /* As wide as the list under it, so both share the page's margins. */
+  .lp-playlist-player {
+    max-width: none;
+  }
+
+  .lp-playlist-item {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--base-size-12);
   }
 }
 

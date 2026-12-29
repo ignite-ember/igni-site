@@ -1,3 +1,4 @@
+import igniExplainerPoster from '../../assets/videos/igni-explainer.webp'
 import docchainExplainerPoster from '../../assets/videos/docchain-explainer.webp'
 import fleetExplainerPoster from '../../assets/videos/fleet-explainer.webp'
 import docchainDevelopersPoster from '../../assets/videos/docchain-developers.webp'
@@ -5,11 +6,13 @@ import fleetDevelopersPoster from '../../assets/videos/fleet-developers.webp'
 
 /* ── The explainer and developer videos ───────────────────────────
  *
- * Four vertical films (9:16), made in igni__business-ops
- * (gtm/videos/<slug>): an explainer per module for leaders, compliance
+ * Five vertical films (9:16), made in igni__business-ops
+ * (gtm/videos/<slug>): an overview of igni as a whole for someone who
+ * has never heard of it, an explainer per module for leaders, compliance
  * people and engineers, and a developer cut of each that builds one real
- * app. The developer cuts open by sending newcomers to the explainer, so
- * the explainer always comes first.
+ * app. The overview ends by sending viewers to the module explainers, and
+ * the developer cuts open by sending newcomers to them, so the overview
+ * comes first and each explainer before its developer cut.
  *
  * The files are not in this repository. Each final cut is 80 MB and a
  * web encode is still ~9 MB, which would grow the repository on every
@@ -20,12 +23,12 @@ import fleetDevelopersPoster from '../../assets/videos/fleet-developers.webp'
  * below). Only the posters are committed.
  */
 
-export type VideoProduct = 'docchain' | 'fleet'
+export type VideoProduct = 'igni' | 'docchain' | 'fleet'
 
 export type Video = {
   slug: string
   product: VideoProduct
-  kind: 'explainer' | 'developers'
+  kind: 'overview' | 'explainer' | 'developers'
   title: string
   /** Running time, as m:ss. */
   length: string
@@ -36,6 +39,15 @@ export type Video = {
 export const VIDEO_BASE = '/videos'
 
 export const VIDEOS: readonly Video[] = [
+  {
+    slug: 'igni-explainer',
+    product: 'igni',
+    kind: 'overview',
+    title: 'igni, explained',
+    length: '3:10',
+    desc: 'Why a bank can’t just use a cloud AI or a bare open model, and how igni’s open base, CodeIndex, DocChain and Fleet add up to agents inside its own network.',
+    poster: igniExplainerPoster,
+  },
   {
     slug: 'docchain-explainer',
     product: 'docchain',

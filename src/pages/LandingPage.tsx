@@ -1253,14 +1253,16 @@ export function LandingPage() {
       {/* ── Videos ────────────────────────────────────────
        *
        * Right under the promises: a visitor who would rather watch than
-       * read gets each module in under four minutes before the detail
-       * starts. Explainers first; the developer cuts send newcomers back
-       * to them anyway.
+       * read gets igni as a whole in three minutes, then each module in
+       * under four, before the detail starts. The overview on top, then
+       * the explainers; the developer cuts send newcomers back to them
+       * anyway.
        */}
       <section id="videos" className="landing-section lp-center">
-        <SectionHead label="Watch" title="DocChain and Fleet, each in under four minutes">
-          An explainer of each for leaders, compliance people and engineers, and a
-          developer cut that builds one real app on it, part by part.
+        <SectionHead label="Watch" title="igni in three minutes, then DocChain and Fleet">
+          Start with the whole of igni. Then an explainer of DocChain and of Fleet for
+          leaders, compliance people and engineers, and a developer cut of each that
+          builds one real app on it, part by part.
         </SectionHead>
         <VideoShelf />
       </section>
