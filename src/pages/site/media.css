@@ -396,8 +396,13 @@
   min-width: 0;
 }
 
+/* A link on its own line, not in a sentence: a finger-sized target
+   (2.5rem tall), as the phone layout check asks. */
 .lp-embed-docs {
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
   color: var(--fgColor-default);
   font-weight: var(--base-text-weight-semibold);
   text-decoration: underline;
