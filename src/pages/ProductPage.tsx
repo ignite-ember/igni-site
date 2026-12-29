@@ -75,7 +75,8 @@ type Product = {
   proof: ReactNode
   needs: Point[]
   security: Point[]
-  notYet: string[]
+  /** What is not finished, when the page lists it. */
+  notYet?: string[]
   prices:
     | { kind: 'bands'; unit: string; values: number[]; note?: string }
     | { kind: 'flat'; note: string }
@@ -337,12 +338,6 @@ async with DocChain.as_app(app, DOCCHAIN_URL) as doc_chain:
       { title: 'Encrypted at rest', desc: 'Volumes and suspended memory are encrypted per VM.' },
       { title: 'No network inside the guest agent', desc: 'The agent inside each VM talks to its host only over vsock.' },
     ],
-    notYet: [
-      'The node agent needs a real KVM host: it is a systemd unit on bare metal, not a container.',
-      'The gateway image is one you build; Fleet ships signed binaries, not a runnable container.',
-      'Hosts are registered by an operator rather than registering themselves.',
-      'The organisation’s quota of awake time is recorded, not enforced.',
-    ],
     prices: { kind: 'bands', unit: 'people', values: FLEET_PRICES, note: 'Fleet includes as many app agents as people licensed, at a time. An app\u2019s end users count as apps. Remove one and its place is free for a new one; past the cap, a new one is refused until you do or licence more people. Above 1,000 people there is no app cap.' },
     docs: [{ slug: 'fleet', title: 'Fleet: an agent in a microVM for every person and app' }],
     related: [{ href: COMPARE_AGENTCORE, title: 'igni + Fleet vs AWS Bedrock AgentCore' }],
@@ -557,14 +552,16 @@ export function ProductPage({ slug }: { slug: string }) {
             </ul>
           </div>
         </div>
-        <div className="lp-prod-notyet">
-          <h4>Not finished yet</h4>
-          <ul>
-            {p.notYet.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </div>
+        {p.notYet && p.notYet.length > 0 && (
+          <div className="lp-prod-notyet">
+            <h4>Not finished yet</h4>
+            <ul>
+              {p.notYet.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <section className="landing-section lp-center">
