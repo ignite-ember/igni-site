@@ -1,0 +1,573 @@
+/* ── Videos and igni mobile ───────────────────────────────────────
+ *
+ * The landing page's video shelf and phone section, and a module page's
+ * two films. Every value is a Primer token, a ratio, or rem for a column
+ * width Primer has no token for (primitives.test.ts holds a file that
+ * is not listed there to no hex or px at all). Breakpoints are in rem
+ * for the same reason: a `@media` condition cannot read a custom
+ * property.
+ */
+
+/* ── Videos ── */
+
+/* The landing page's films: one player, a film's full size, with every
+ * film listed beside it by who it is for. */
+.lp-playlist {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  gap: var(--base-size-40);
+  align-items: center;
+  max-width: 60rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+/* Picking a film scrolls back to the player when it is out of view: stop
+ * below the page's sticky header, as the page's other jump targets do. */
+.lp-playlist-player {
+  scroll-margin-top: var(--base-size-80);
+}
+
+.lp-playlist-list {
+  display: grid;
+  gap: var(--base-size-24);
+}
+
+.lp-playlist-head {
+  margin: 0 0 var(--base-size-8);
+  font-size: var(--text-title-size-small);
+}
+
+.lp-playlist-head span {
+  display: block;
+  margin-top: var(--base-size-4);
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-normal);
+  color: var(--fgColor-muted);
+}
+
+.lp-playlist-group ul {
+  display: grid;
+  gap: var(--base-size-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A film in the list: the top of its poster, its title and running time,
+ * and two lines of what it covers. The one in the player is marked in the
+ * page's orange. */
+.lp-playlist-item {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--base-size-16);
+  align-items: center;
+  width: 100%;
+  padding: var(--base-size-8);
+  border: var(--borderWidth-thin) solid transparent;
+  border-radius: var(--borderRadius-large);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.lp-playlist-item:hover {
+  background-color: var(--bgColor-muted);
+}
+
+.lp-playlist-item[aria-current='true'] {
+  border-color: var(--lp-orange-line);
+  background-color: var(--lp-orange-soft);
+}
+
+.lp-playlist-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--borderRadius-medium);
+}
+
+.lp-playlist-text {
+  display: grid;
+  gap: var(--base-size-4);
+  min-width: 0;
+}
+
+.lp-playlist-title {
+  display: flex;
+  gap: var(--base-size-12);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.lp-playlist-title strong {
+  font-size: var(--text-body-size-large);
+}
+
+.lp-playlist-meta {
+  flex: none;
+  font-size: var(--text-body-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--fgColor-muted);
+}
+
+.lp-playlist-item[aria-current='true'] .lp-playlist-meta {
+  color: var(--igni-orange-text);
+}
+
+.lp-playlist-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-body-size-small);
+  line-height: 1.5;
+  color: var(--fgColor-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lp-videos-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--base-size-24);
+}
+
+.lp-videos-row--product {
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.lp-video {
+  margin: 0;
+}
+
+.lp-video-frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--lp-radius);
+  background-color: var(--bgColor-muted);
+  box-shadow: var(--shadow-resting-medium);
+}
+
+.lp-video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-color: var(--bgColor-muted);
+}
+
+/* Full screen shows the whole vertical film, with bars beside it on a
+   landscape screen; the card's "cover" would crop away the top and
+   bottom, where the films put their titles and code. */
+.lp-video-frame video:fullscreen {
+  object-fit: contain;
+  background-color: black;
+}
+
+.lp-video-frame video:-webkit-full-screen {
+  object-fit: contain;
+  background-color: black;
+}
+
+.lp-video-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lp-video-play-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  /* The triangle's weight is left of its box's middle; this centres it
+     to the eye. */
+  padding-left: 0.1875rem;
+  border-radius: var(--borderRadius-full);
+  background-color: color-mix(in srgb, var(--bgColor-default) 88%, transparent);
+  color: var(--fgColor-default);
+  box-shadow: var(--shadow-floating-small);
+  backdrop-filter: blur(0.5rem);
+  transition: transform 0.15s ease;
+}
+
+.lp-video-play-icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.lp-video-play:hover .lp-video-play-icon,
+.lp-video-play:focus-visible .lp-video-play-icon {
+  transform: scale(1.08);
+}
+
+.lp-video-play:focus-visible {
+  outline: var(--borderWidth-thick) solid var(--fgColor-accent);
+  outline-offset: calc(-1 * var(--borderWidth-thick));
+}
+
+.lp-video-length {
+  position: absolute;
+  right: var(--base-size-12);
+  bottom: var(--base-size-12);
+  padding: var(--base-size-2) var(--base-size-8);
+  border-radius: var(--borderRadius-full);
+  background-color: color-mix(in srgb, var(--bgColor-emphasis) 75%, transparent);
+  color: var(--fgColor-onEmphasis);
+  font-size: var(--text-body-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-video figcaption {
+  margin-top: var(--base-size-12);
+}
+
+.lp-video figcaption strong {
+  display: block;
+  font-size: var(--text-body-size-large);
+}
+
+.lp-video figcaption p {
+  margin: var(--base-size-4) 0 0;
+  font-size: var(--text-body-size-small);
+  line-height: 1.55;
+  color: var(--fgColor-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-video-play-icon {
+    transition: none;
+  }
+}
+
+/* Too narrow for the list beside the player: the list goes under it. */
+@media (max-width: 47.5rem) {
+  .lp-playlist {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--base-size-32);
+    max-width: 36rem;
+  }
+
+  .lp-playlist-player {
+    justify-self: center;
+    width: 100%;
+    max-width: 22rem;
+  }
+}
+
+/* On a phone a film fills the width; two side by side would be a
+ * thumbnail you cannot read. */
+@media (max-width: 32.5rem) {
+  .lp-videos-row {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 22rem;
+    margin: 0 auto;
+  }
+
+  /* As wide as the list under it, so both share the page's margins. */
+  .lp-playlist-player {
+    max-width: none;
+  }
+
+  .lp-playlist-item {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--base-size-12);
+  }
+}
+
+/* ── igni mobile ── */
+
+.lp-mobile {
+  max-width: 70rem;
+  margin: 0 auto;
+}
+
+.lp-mobile .lp-scn-tabs {
+  justify-content: center;
+}
+
+.lp-mobile-shots {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--base-size-40);
+  min-height: 32rem;
+  margin: var(--base-size-32) 0 var(--base-size-48);
+}
+
+.lp-mobile-shot {
+  margin: 0;
+}
+
+.lp-mobile-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Black in both themes: a shadow of the page's text colour glows on
+   * the dark canvas instead of falling under the device. */
+  filter: drop-shadow(0 0.75rem 1.5rem color-mix(in srgb, black 22%, transparent));
+}
+
+.lp-mobile-shot figcaption {
+  margin-top: var(--base-size-12);
+  font-size: var(--text-body-size-small);
+  color: var(--fgColor-muted);
+}
+
+/* Sized by height, so a row of devices stands on one line: phones are
+ * 1:2, the open Duo and the landscape iPad ~1.4:1. */
+
+/* The iPhone tab's five phones share one row, centred in the stage's
+ * height, each caption two lines tall so the phones line up whether a
+ * caption wraps or not. */
+.lp-mobile-shots--iphone {
+  align-items: center;
+  gap: var(--base-size-24);
+}
+
+.lp-mobile-shot--phone {
+  width: calc((100% - 4 * var(--base-size-24)) / 5);
+  max-width: 13rem;
+}
+
+.lp-mobile-shot--phone figcaption {
+  min-height: 2lh;
+}
+
+.lp-mobile-shots--duo .lp-mobile-shot--wide {
+  width: 41rem;
+}
+
+.lp-mobile-shots--duo .lp-mobile-shot--tall {
+  width: 22rem;
+}
+
+.lp-mobile-shots--ipad .lp-mobile-shot--wide {
+  width: 42rem;
+}
+
+.lp-mobile-shots--ipad .lp-mobile-shot--tall {
+  width: 21rem;
+}
+
+.lp-mobile-points {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--base-size-16);
+  text-align: left;
+}
+
+@media (max-width: 62.5rem) {
+  .lp-mobile-shots {
+    flex-wrap: wrap;
+    min-height: 0;
+    gap: var(--base-size-24);
+  }
+
+  /* No stage height to centre in, and captions may wrap to three lines:
+   * the phones line up by their tops. */
+  .lp-mobile-shots--iphone {
+    align-items: flex-start;
+  }
+
+  .lp-mobile-shots--duo .lp-mobile-shot--wide,
+  .lp-mobile-shots--ipad .lp-mobile-shot--wide {
+    width: 100%;
+    max-width: 42rem;
+  }
+
+  .lp-mobile-shots--duo .lp-mobile-shot--tall,
+  .lp-mobile-shots--ipad .lp-mobile-shot--tall {
+    width: 60%;
+    max-width: 22rem;
+  }
+
+  .lp-mobile-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Too narrow for five in a row without scrolling sideways: three, then
+ * two, centred. */
+@media (max-width: 40rem) {
+  .lp-mobile-shot--phone {
+    width: calc((100% - 2 * var(--base-size-24)) / 3);
+  }
+}
+
+@media (max-width: 32.5rem) {
+  .lp-mobile-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── igni's chat in your product (ChatEmbed.tsx) ─────────────────── */
+
+.lp-embed {
+  max-width: 70rem;
+  margin: var(--base-size-32) auto 0;
+  text-align: left;
+}
+
+.lp-embed-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--base-size-48);
+  align-items: center;
+}
+
+/* The host's page, with the panel floating in its bottom right corner and
+   the launcher under it, as the widget sits on a real site. */
+.lp-embed-stage {
+  position: relative;
+  padding: 0 var(--base-size-24) var(--base-size-80) 0;
+}
+
+.lp-embed-host {
+  height: 34rem;
+  overflow: hidden;
+  border: var(--borderWidth-thin) solid var(--borderColor-muted);
+  border-radius: var(--borderRadius-large);
+  background-color: var(--bgColor-muted);
+}
+
+.lp-embed-host-bar {
+  padding: var(--base-size-12) var(--base-size-16);
+  background-color: var(--bgColor-emphasis);
+  color: var(--fgColor-onEmphasis);
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.lp-embed-host-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--base-size-12);
+  padding: var(--base-size-16);
+}
+
+.lp-embed-host-tile {
+  display: grid;
+  gap: var(--base-size-4);
+  padding: var(--base-size-12);
+  border: var(--borderWidth-thin) solid var(--borderColor-muted);
+  border-radius: var(--borderRadius-medium);
+  background-color: var(--bgColor-default);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+
+.lp-embed-host-tile strong {
+  color: var(--fgColor-default);
+  font-size: var(--text-title-size-medium);
+}
+
+/* The panel at the widget's own 400 × 640, a little under its real size. */
+.lp-embed-panel {
+  position: absolute;
+  right: 0;
+  bottom: var(--base-size-64);
+  width: min(22rem, 72%);
+}
+
+.lp-embed-panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 400 / 640;
+  border: var(--borderWidth-thin) solid var(--borderColor-muted);
+  border-radius: var(--borderRadius-large);
+  box-shadow: var(--shadow-floating-large);
+}
+
+.lp-embed-launcher {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--base-size-48);
+  height: var(--base-size-48);
+  display: grid;
+  place-items: center;
+  border-radius: var(--borderRadius-full);
+  background-color: var(--fgColor-default);
+  color: var(--bgColor-default);
+  box-shadow: var(--shadow-floating-medium);
+}
+
+.lp-embed-side {
+  display: grid;
+  gap: var(--base-size-16);
+}
+
+.lp-embed-side .lp-scn-tabs {
+  justify-content: flex-start;
+}
+
+.lp-embed-caption {
+  margin: 0;
+  color: var(--fgColor-muted);
+}
+
+.lp-embed-points {
+  display: grid;
+  gap: var(--base-size-12);
+}
+
+.lp-embed-code {
+  display: grid;
+  gap: var(--base-size-12);
+  max-width: 46rem;
+  margin: var(--base-size-48) auto 0;
+  min-width: 0;
+}
+
+/* A link on its own line, not in a sentence: a finger-sized target
+   (2.5rem tall), as the phone layout check asks. */
+.lp-embed-docs {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 62.5rem) {
+  .lp-embed-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a phone the panel is the stage: the host's page would only shrink
+   it. */
+@media (max-width: 40rem) {
+  .lp-embed-stage {
+    padding: 0;
+  }
+
+  .lp-embed-host,
+  .lp-embed-launcher {
+    display: none;
+  }
+
+  .lp-embed-panel {
+    position: static;
+    width: min(22rem, 100%);
+    margin: 0 auto;
+  }
+}

@@ -31,3 +31,9 @@ shots/
 # version control.
 test-results/
 playwright-report/
+
+# The films' web encodes (~9 MB each). Made from the final cuts by
+# scripts/encode-videos.sh and uploaded to the site's bucket by
+# scripts/deploy-site.sh; not in version control, as the films' own
+# repository keeps its 80 MB cuts out too.
+public/videos/*.mp4
