@@ -92,6 +92,9 @@ import { SiteFooter, SiteNav } from './site/SiteChrome'
 import { CodeWindow } from './site/CodeWindow'
 import { PillTabs, SectionHead, StatRow } from './site/Sections'
 import { Scenarios } from './site/Scenarios'
+import { VideoShelf } from './site/Videos'
+import { MobileApp } from './site/MobileApp'
+import { ChatEmbed } from './site/ChatEmbed'
 import './landing-shared.css'
 import './LandingPage.css'
 import claimsPlainLight from '../assets/igni-claims-plain-light.png'
@@ -1247,6 +1250,21 @@ export function LandingPage() {
         ]}
       />
 
+      {/* ── Videos ────────────────────────────────────────
+       *
+       * Right under the promises: a visitor who would rather watch than
+       * read gets each module in under four minutes before the detail
+       * starts. Explainers first; the developer cuts send newcomers back
+       * to them anyway.
+       */}
+      <section id="videos" className="landing-section lp-center">
+        <SectionHead label="Watch" title="DocChain and Fleet, each in under four minutes">
+          An explainer of each for leaders, compliance people and engineers, and a
+          developer cut that builds one real app on it, part by part.
+        </SectionHead>
+        <VideoShelf />
+      </section>
+
       {/* ── In practice ─────────────────────────────────── */}
       <section id="in-practice" className="landing-section lp-center">
         <SectionHead label="In practice" title="One installation, four departments">
@@ -1604,6 +1622,47 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* ── igni's chat in your product ───────────────────
+       *
+       * Right after the app section: an app that wants igni in its own
+       * pages, not only igni's window, embeds it (chat-react, in the SDK).
+       * What each user gets runs on Fleet, which the page marks in build.
+       */}
+      <section id="embed" className="landing-section lp-center">
+        <SectionHead label="In your product" title="Not a chatbot: an igni of their own for each of your users">
+          One React component puts igni in a corner of your product. Each person who opens
+          it gets a whole assistant app, like Claude, running in its own Fleet VM, isolated
+          from every other user, with its conversations encrypted under that VM&rsquo;s key.
+        </SectionHead>
+        <ChatEmbed />
+      </section>
+
+      {/* ── igni mobile ───────────────────────────────────
+       *
+       * After the app, because it is the same app in a person's pocket,
+       * and before the price list, because the reason a committee cares
+       * is the signed yes. Not in the stores yet, so the pill says so:
+       * "Where something is still on its way, this page says so."
+       */}
+      <div className="lp-band">
+      <section id="mobile" className="landing-section lp-center">
+        <SectionHead
+          label="On your phone"
+          title={
+            <>
+              Approve what agents do, from your phone{' '}
+              <em className="lp-pill lp-pill--build">Coming soon</em>
+            </>
+          }
+        >
+          When an agent needs a person&rsquo;s yes, the ask reaches their phone. The same
+          app carries their chats, files and terminal, on iPhone, on a foldable and on
+          iPad, and on Android too.
+        </SectionHead>
+        <MobileApp />
+      </section>
+      </div>
 
       {/* ── Pricing ─────────────────────────────────────── */}
       <section id="pricing" className="landing-section lp-center">

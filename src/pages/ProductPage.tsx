@@ -37,6 +37,8 @@ import { SiteFooter, SiteNav } from './site/SiteChrome'
 import { ScenarioMock } from './site/Scenarios'
 import { CodeIndexEval, FactoryEval } from './site/Evals'
 import { CodeWindow } from './site/CodeWindow'
+import { ProductVideos } from './site/Videos'
+import { ChatEmbed } from './site/ChatEmbed'
 import './landing-shared.css'
 import './LandingPage.css'
 
@@ -477,6 +479,18 @@ export function ProductPage({ slug }: { slug: string }) {
           ))}
         </div>
       </section>
+
+      {/* The module's explainer and developer films, where it has them. */}
+      <ProductVideos product={p.slug} />
+
+      {/* Fleet runs the igni behind a site's embedded chat. */}
+      {p.slug === 'fleet' && (
+        <section id="embed" className="landing-section lp-center">
+          <span className="landing-section-label">In your product</span>
+          <h3 className="lp-h3-tight">An igni of their own for each of your users, in your product</h3>
+          <ChatEmbed />
+        </section>
+      )}
 
       {p.ways && (
         <section className="landing-section lp-center">

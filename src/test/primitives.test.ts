@@ -48,6 +48,11 @@ const PX = /(?<![\w-])(\d+(?:\.\d+)?)px/g
  * lower.
  */
 const CEILINGS: Record<string, number> = {
+  // 2026-12-29: igni's palette (src/theme/igni.css), the warm neutrals of
+  // igni's desktop and mobile apps written onto Primer's roles, light and
+  // dark: eleven colours each. A palette is literals by definition, and
+  // this is the one file that holds them; every other sheet reads the roles.
+  'theme/igni.css': 22,
   // +1 on 2026-11-03: the phone breakpoint for the nav, menu and footer
   // tap targets. A `@media` condition cannot read a custom property.
   'pages/landing-shared.css': 512,

@@ -1,0 +1,50 @@
+/*
+ * igni's palette, on Primer's roles.
+ *
+ * The site wears the same warm neutrals as igni's desktop and mobile apps
+ * (igni-app, clients/web/src/theme.css: --bg, --bg-surface, --bg-raised,
+ * --fg, --fg-muted, --border, --border-soft), so a visitor who opens the
+ * app after the site sees one product. Primer keeps the roles; this sheet
+ * only changes what each role is. Loaded after Primer's themes, at the
+ * same specificity, so it wins in each mode and loses to nothing else.
+ *
+ * Only the neutrals change: the backgrounds, card surfaces, text and
+ * borders. The site's own orange (its buttons, the hero's accent, the
+ * section labels, the licensed-module accent) and Primer's success,
+ * attention, danger, violet and blue stay as they are.
+ *
+ * The literals here are the palette itself, the one place they belong;
+ * primitives.test.ts lists this file with that count.
+ */
+
+[data-color-mode="light"][data-light-theme="light"],
+[data-color-mode="auto"][data-light-theme="light"] {
+  --bgColor-default: #faf9f5;
+  --bgColor-muted: #f1efe9;
+  --bgColor-inset: #f1efe9;
+  --bgColor-emphasis: #1f1e1c;
+  --overlay-bgColor: #ffffff;
+  --fgColor-default: #1f1e1c;
+  --fgColor-muted: #64635d;
+  --borderColor-default: #dedcd3;
+  --borderColor-muted: #e9e7df;
+  --borderColor-emphasis: #64635d;
+  /* The app's --bg-surface: a card on the page. */
+  --igni-surface: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-mode][data-color-mode="auto"][data-dark-theme="dark"] {
+    --bgColor-default: #262624;
+    --bgColor-muted: #30302e;
+    --bgColor-inset: #1f1f1d;
+    --bgColor-emphasis: #3a3a37;
+    --overlay-bgColor: #30302e;
+    --fgColor-default: #f0efea;
+    --fgColor-muted: #b8b5ad;
+    --borderColor-default: #4a4a45;
+    --borderColor-muted: #3d3d39;
+    --borderColor-emphasis: #b8b5ad;
+    --igni-surface: #30302e;
+  }
+}

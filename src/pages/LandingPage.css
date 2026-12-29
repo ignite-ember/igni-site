@@ -1319,11 +1319,13 @@
   text-align: left;
 }
 
+/* A card is a surface on the page, as igni's app draws one: white (or
+   the raised dark) on the warm background, with a soft border. */
 .lp-sec-card {
   padding: 24px;
-  border: 1px solid var(--borderColor-default);
+  border: 1px solid var(--borderColor-muted);
   border-radius: var(--lp-radius);
-  background-color: var(--bgColor-muted);
+  background-color: var(--igni-surface, var(--bgColor-muted));
 }
 
 .lp-sec-card h4 {
