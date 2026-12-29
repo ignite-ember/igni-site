@@ -1629,7 +1629,7 @@ export function LandingPage() {
        *
        * Right after the app section: an app that wants igni in its own
        * pages, not only igni's window, embeds it (chat-react, in the SDK).
-       * What each user gets runs on Fleet, which the page marks in build.
+       * What each user gets runs on Fleet.
        */}
       <section id="embed" className="landing-section lp-center">
         <SectionHead label="In your product" title="Not a chatbot: an igni of their own for each of your users">

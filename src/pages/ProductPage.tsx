@@ -270,7 +270,6 @@ async with DocChain.as_app(app, DOCCHAIN_URL) as doc_chain:
     name: 'Fleet',
     icon: <ServerIcon size={20} />,
     tone: 'blue',
-    status: 'In build',
     title: 'A cloud agent for every person and every app, each in its own VM',
     lead: 'Fleet runs a cloud agent for each person, each app and each end user of an app, in an isolated microVM on your servers. It keeps working when a laptop is closed, and your systems can reach it. An idle agent is paused, then suspended to disk, and woken when a person, a command, a service or its own schedule needs it.',
     callout: (

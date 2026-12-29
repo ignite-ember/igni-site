@@ -131,6 +131,13 @@ describe('the Factory (igni 1.0 4B showcase)', () => {
 })
 
 describe('Fleet', () => {
+  test('is presented as shipped, with no in-build label', () => {
+    // Decided 2026-10-28 for the landing page; its own page says the same.
+    renderProduct('fleet')
+    expect(document.querySelector('.lp-pill--build')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/In build/i)
+  })
+
   test('quotes the wake times measured on bare metal through the real gateway', () => {
     renderProduct('fleet')
     const text = document.body.textContent ?? ''
