@@ -56,7 +56,7 @@ const SHOTS: Shot[] = [
 
 // Not a chatbot: what each of the host's users gets is a whole igni of
 // their own, in its own Fleet VM, its conversations sealed with that VM's
-// key. Fleet is marked in build wherever the site names it.
+// key.
 const POINTS = [
   {
     icon: <AppsIcon size={20} />,

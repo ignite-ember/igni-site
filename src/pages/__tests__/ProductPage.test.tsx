@@ -48,14 +48,14 @@ function renderProduct(slug: string) {
 }
 
 describe('every product page', () => {
-  test.each(SLUGS)('%s has a price, proof, a not-finished list and its docs', (slug) => {
+  test.each(SLUGS)('%s has a price, proof and its docs', (slug) => {
     renderProduct(slug)
 
     expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument()
     // Per-seat for the graduated modules ("€240 a developer a year"); flat for
     // the Factory ("€40k a year").
     expect(document.querySelector('.lp-hero-note')?.textContent).toMatch(/€[\d,]+k? a (?:developer|person|year)/)
-    expect(document.querySelector('.lp-prod-notyet li')).not.toBeNull()
+    // The not-finished list is per module: see Fleet's tests below.
     expect(document.querySelector('a[href^="/docs/"]')).not.toBeNull()
     expect(document.querySelectorAll('.lp-prod-other')).toHaveLength(SLUGS.length - 1)
   })
@@ -131,6 +131,28 @@ describe('the Factory (igni 1.0 4B showcase)', () => {
 })
 
 describe('Fleet', () => {
+  test('is presented as shipped, with no in-build label', () => {
+    // Decided 2026-10-28 for the landing page; its own page says the same.
+    renderProduct('fleet')
+    expect(document.querySelector('.lp-pill--build')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/In build/i)
+  })
+
+  test('lists nothing as not finished', () => {
+    renderProduct('fleet')
+    expect(document.querySelector('.lp-prod-notyet')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/Not finished yet/)
+  })
+
+  test('the other modules still list what is not finished', () => {
+    // Fleet's list was dropped on 2026-12-29; the rest keep theirs.
+    for (const slug of ['codeindex', 'docchain', 'factory']) {
+      renderProduct(slug)
+      expect(document.querySelector('.lp-prod-notyet h4')?.textContent).toBe('Not finished yet')
+      cleanup()
+    }
+  })
+
   test('quotes the wake times measured on bare metal through the real gateway', () => {
     renderProduct('fleet')
     const text = document.body.textContent ?? ''
