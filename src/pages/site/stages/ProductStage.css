@@ -1,0 +1,1099 @@
+/* ── A module at work, on black (ProductStage.tsx) ────────────────
+ *
+ * The drawings say what is on; everything between two states moves here.
+ * Lengths inside an SVG are its own units. No hex, no px.
+ */
+
+.ap .ps.landing-section {
+  --ps-flow: cubic-bezier(0.45, 0.05, 0.15, 1);
+
+  max-width: none;
+  padding-block: clamp(3.5rem, 6vw, 5rem) clamp(2rem, 3vw, 2.5rem);
+  padding-inline: 0;
+  overflow: hidden;
+}
+
+/* ── The words: one over the other, by opacity ── */
+
+.ps-words {
+  display: grid;
+  padding-inline: var(--ap-gutter);
+}
+
+.ps-word {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.25s ease-in,
+    visibility 0s 0.25s;
+}
+
+.ps-word[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.5s ease-out 0.2s;
+}
+
+.ap .ps-word h3 {
+  margin-bottom: var(--base-size-12);
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+}
+
+.ps-word p {
+  max-width: 40rem;
+  margin: 0 auto;
+  color: var(--fgColor-muted);
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* ── The drawing ── */
+
+.ps-stage {
+  position: relative;
+  max-width: 75rem;
+  height: min(27.5rem, 52vh);
+  min-height: 21rem;
+  margin: var(--base-size-24) auto;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.ps-note {
+  margin: var(--base-size-16) 0 0;
+  padding-inline: var(--ap-gutter);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  text-wrap: balance;
+}
+
+.ps-stage svg {
+  overflow: visible;
+}
+
+/* ── The card beside it ── */
+
+.ps-card {
+  position: absolute;
+  top: 50%;
+  left: var(--ap-gutter);
+  width: 21rem;
+  padding: var(--base-size-20) var(--base-size-24);
+  border-radius: 1.25rem;
+  background-color: var(--ap-card);
+  text-align: left;
+  font-size: var(--text-body-size-large);
+  line-height: 1.45;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -50%;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+
+.ps-card.is-on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.6s 0.3s;
+}
+
+.ps-card-head {
+  display: flex;
+  gap: var(--base-size-8);
+  align-items: center;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.ps-card svg {
+  flex: none;
+  color: var(--igni-orange-text);
+}
+
+.ps-row {
+  margin-top: var(--base-size-12);
+  color: var(--fgColor-muted);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.ps-row.is-on {
+  opacity: 1;
+}
+
+.ps-row b {
+  display: flex;
+  gap: var(--base-size-8);
+  align-items: center;
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-normal);
+}
+
+.ap .ps-row code {
+  display: block;
+  padding: 0;
+  background: none;
+  color: var(--igni-orange-text);
+  font-size: var(--text-body-size-medium);
+}
+
+/* ── CodeIndex ── */
+
+.ps-graph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ps-stage:has(.ps-graph) {
+  max-width: 90rem;
+}
+
+/* The graph runs off into the black on every side. */
+.ps-stage .ps-graph {
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(closest-side, black 78%, transparent);
+  mask-image: radial-gradient(closest-side, black 78%, transparent);
+}
+
+.ps-stage:has(.ps-graph) .ps-card {
+  left: max(var(--ap-gutter), 50% - 32rem);
+}
+
+.ps-camera {
+  --shift: calc(var(--beside) * 9.375rem);
+
+  transform: translate(calc(var(--x) + var(--shift)), var(--y)) scale(var(--z));
+  transition: transform 2.2s cubic-bezier(0.45, 0, 0.3, 1);
+}
+
+.ps-camera path {
+  fill: none;
+  stroke: color-mix(in srgb, white 11%, black);
+  stroke-width: 1.25;
+  transition: stroke 0.6s;
+}
+
+.ps-camera path.is-read {
+  stroke: color-mix(in srgb, white 26%, black);
+}
+
+.ps-camera circle {
+  fill: color-mix(in srgb, white 20%, black);
+  transition: fill 0.6s;
+}
+
+.ps-camera circle.is-read {
+  fill: color-mix(in srgb, white 56%, black);
+}
+
+.ps-camera path.is-lit {
+  stroke: var(--ap-bright);
+  stroke-width: 2.5;
+}
+
+.ps-camera circle.is-lit {
+  fill: var(--lp-orange);
+}
+
+.ps-camera text {
+  fill: white;
+  stroke: black;
+  stroke-width: 5;
+  paint-order: stroke;
+  font-family: var(--fontStack-monospace);
+  font-size: 0.9375rem;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.ps-camera text.is-on {
+  opacity: 1;
+}
+
+/* The race: the same question, two ways to answer it. */
+.ps-race {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--base-size-20);
+  max-width: 64rem;
+  margin: 0 auto;
+  padding-inline: var(--ap-gutter);
+  visibility: hidden;
+  opacity: 0;
+  text-align: left;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+
+.ps-graph {
+  transition: opacity 0.7s;
+}
+
+.ps-graph.is-away {
+  opacity: 0;
+}
+
+.ps-racer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: var(--base-size-12);
+  min-width: 0;
+  padding: var(--base-size-20) var(--base-size-24);
+  border-radius: 1.5rem;
+  background-color: color-mix(in srgb, white 13%, black);
+}
+
+.ps-racer-head {
+  font-size: 1.1875rem;
+}
+
+.ps-racer :is(.ps-racer-head, .ps-racer-tokens, .ps-racer-score) {
+  color: var(--fgColor-muted);
+}
+
+.ps-racer b {
+  color: white;
+  font-weight: var(--base-text-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-racer-art {
+  position: relative;
+  overflow: hidden;
+}
+
+.ps-racer-art ul {
+  display: grid;
+  align-content: space-between;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+}
+
+.ps-racer-art li {
+  overflow: hidden;
+  color: color-mix(in srgb, white 66%, black);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.16;
+  transition: opacity 0.4s;
+}
+
+.ps-racer-art li.is-on {
+  opacity: 1;
+}
+
+.ps-stage .ps-racer .ps-graph {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.ps-racer .ps-camera text {
+  stroke: color-mix(in srgb, white 13%, black);
+}
+
+.ps-camera--still {
+  transform: none;
+}
+
+.ps-racer .ps-meter i {
+  background-color: color-mix(in srgb, white 62%, black);
+  /* A beat long, so the bar runs on without a stop. */
+  transition: transform 0.5s linear;
+}
+
+.ps-racer--index .ps-meter i {
+  background-color: var(--lp-orange);
+}
+
+.ps-racer-score {
+  font-size: 1.1875rem;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.ps-racer-score.is-on {
+  opacity: 1;
+}
+
+.ps-racer-score b {
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.ps-racer--index .ps-racer-score b {
+  color: var(--lp-orange);
+}
+
+/* ── DocChain ── */
+
+.ps-chain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: var(--base-size-16);
+  align-content: center;
+  width: min(34rem, 100% - 2 * var(--ap-gutter));
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.ps-chain,
+.ps-records,
+.ps-examples,
+.ps-test,
+.ps-yours,
+.ps-learn {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+
+.ps-stage > .is-on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.7s 0.25s;
+}
+
+.ps-chain li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  gap: var(--base-size-12);
+  align-items: center;
+  min-height: 4.25rem;
+  padding: var(--base-size-8) var(--base-size-20);
+  border-radius: 1.125rem;
+  background-color: var(--ap-card);
+  opacity: 0.25;
+  transition:
+    opacity 0.7s,
+    background-color 0.7s;
+}
+
+.ps-chain li.is-in {
+  opacity: 1;
+}
+
+.ps-chain li:first-child.is-in {
+  background-color: var(--ap-bright);
+}
+
+/* Each version holds the one before it. */
+.ps-chain li + li::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 2rem;
+  width: var(--borderWidth-thick);
+  height: var(--base-size-16);
+  background-color: color-mix(in srgb, white 45%, black);
+}
+
+.ps-chain small {
+  display: block;
+  font-size: var(--text-body-size-medium);
+  opacity: 0.72;
+}
+
+.ap .ps-chain code {
+  background: none;
+  color: inherit;
+  font-size: var(--text-body-size-medium);
+}
+
+.ps-records {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ps-records path {
+  fill: none;
+  stroke: color-mix(in srgb, white 24%, black);
+  stroke-width: 1.5;
+  transition:
+    stroke 0.6s,
+    opacity 0.7s;
+}
+
+.ps-records path.is-lit {
+  stroke: var(--lp-orange);
+  stroke-width: 2.25;
+}
+
+.ps-record,
+.ps-records path {
+  opacity: 1;
+}
+
+.ps-record {
+  transition: opacity 0.7s;
+}
+
+.ps-records .is-gone {
+  opacity: 0;
+}
+
+.ps-record rect {
+  fill: var(--ap-card);
+  stroke: transparent;
+  stroke-width: 2;
+  transition:
+    fill 0.6s,
+    stroke 0.6s;
+}
+
+.ps-record text {
+  fill: white;
+  font-size: 1rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.ps-record .ps-state {
+  fill: color-mix(in srgb, white 64%, black);
+  font-size: 0.8125rem;
+  font-weight: var(--base-text-weight-normal);
+}
+
+.ps-record.is-changed rect {
+  fill: var(--ap-bright);
+}
+
+.ps-record.is-changed .ps-state {
+  fill: white;
+}
+
+.ps-record.is-stale rect {
+  stroke: var(--lp-orange);
+}
+
+.ps-record.is-stale .ps-state {
+  fill: var(--igni-orange-text);
+}
+
+.ps-chips {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  justify-items: center;
+}
+
+.ps-chip {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: var(--base-size-8);
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: var(--base-size-20);
+  border-radius: var(--borderRadius-full);
+  background-color: var(--ap-card);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.ps-chip.is-on {
+  opacity: 1;
+  transition: opacity 0.5s 0.2s;
+}
+
+.ps-chip svg {
+  color: var(--igni-orange-text);
+}
+
+.ps-chip i {
+  display: flex;
+  gap: var(--base-size-4);
+  align-items: center;
+  margin-left: var(--base-size-8);
+  font-style: normal;
+  opacity: 0.4;
+  transition: opacity 0.5s;
+}
+
+.ps-chip i.is-on {
+  opacity: 1;
+}
+
+/* ── Fleet ── */
+
+.ps-fleet {
+  --cell: calc((min(27.5rem, max(52vh, 21rem)) - 5 * var(--base-size-12)) / 6);
+
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(16, var(--cell));
+  gap: var(--base-size-12);
+  align-content: center;
+  justify-content: center;
+}
+
+.ps-fleet span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, white 11%, black);
+  color: color-mix(in srgb, white 34%, black);
+  /* Off: it fades like a lamp. */
+  transition:
+    background-color 1.2s ease-out,
+    color 1.2s ease-out,
+    box-shadow 1.2s ease-out,
+    opacity 0.7s;
+}
+
+.ps-fleet span.is-on {
+  background-color: var(--ap-bright);
+  color: white;
+  box-shadow: 0 0 1.75rem color-mix(in srgb, var(--ap-bright) 55%, transparent);
+  transition-duration: 0.2s, 0.2s, 0.2s, 0.7s;
+}
+
+.ps-fleet span.is-one {
+  outline: var(--borderWidth-thick) solid white;
+  outline-offset: var(--base-size-4);
+}
+
+/* Those behind the card step back. */
+@media (min-width: 53.8rem) {
+  .ps-fleet[data-beside] span:nth-child(16n + 1),
+  .ps-fleet[data-beside] span:nth-child(16n + 2),
+  .ps-fleet[data-beside] span:nth-child(16n + 3),
+  .ps-fleet[data-beside] span:nth-child(16n + 4),
+  .ps-fleet[data-beside] span:nth-child(16n + 5) {
+    opacity: 0;
+  }
+}
+
+.ps-meter {
+  display: block;
+  overflow: hidden;
+  height: 0.5rem;
+  margin-top: var(--base-size-8);
+  border-radius: var(--borderRadius-full);
+  background-color: color-mix(in srgb, white 16%, transparent);
+}
+
+.ps-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--lp-orange);
+  transform-origin: left;
+  transition: transform 0.6s ease-out;
+}
+
+/* ── Factory ── */
+
+.ps-examples {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-16);
+  align-content: center;
+  justify-content: center;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding-inline: var(--ap-gutter);
+}
+
+.ps-examples span {
+  display: flex;
+  gap: var(--base-size-12);
+  align-items: center;
+  min-height: 3.5rem;
+  padding: var(--base-size-8) var(--base-size-24);
+  border-radius: 1.5rem;
+  background-color: var(--ap-card);
+  font-size: 1.1875rem;
+  transition:
+    opacity 0.6s,
+    background-color 0.6s;
+}
+
+.ps-examples i {
+  display: grid;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.ps-examples :is(.is-kept, .is-dropped) i {
+  opacity: 1;
+}
+
+.ps-examples .is-kept {
+  background-color: var(--ap-bright);
+}
+
+.ps-examples .is-dropped {
+  opacity: 0.4;
+}
+
+.ps-test {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: var(--base-size-32);
+  align-content: center;
+  padding-inline: var(--ap-gutter);
+}
+
+.ps-score {
+  display: grid;
+}
+
+.ps-score span {
+  grid-area: 1 / 1;
+  color: var(--fgColor-muted);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.ps-score span.is-on {
+  opacity: 1;
+}
+
+.ps-score b {
+  color: white;
+  font-size: clamp(4rem, 9vw, 6.5rem);
+  font-weight: var(--base-text-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.ps-dots {
+  display: grid;
+  grid-template-columns: repeat(49, minmax(0, 1fr));
+  gap: var(--base-size-8);
+}
+
+.ps-dots i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, white 16%, black);
+  transition: background-color 0.5s;
+}
+
+.ps-dots .is-base {
+  background-color: color-mix(in srgb, white 78%, black);
+}
+
+.ps-dots .is-tuned {
+  background-color: var(--lp-orange);
+}
+
+.ps-yours {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: var(--base-size-24);
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--ap-gutter);
+}
+
+.ps-yours span {
+  display: grid;
+  gap: var(--base-size-20);
+  align-content: center;
+  justify-items: center;
+  width: 16rem;
+  aspect-ratio: 1;
+  border-radius: 2rem;
+  background-color: var(--ap-card);
+  font-size: 1.375rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.02em;
+  opacity: 0.25;
+  transition:
+    opacity 0.7s,
+    background-color 0.7s;
+}
+
+.ps-yours svg {
+  color: var(--igni-orange-text);
+}
+
+.ps-yours span.is-on {
+  opacity: 1;
+}
+
+/* The loop: a conversation, what it adds, the version it makes. */
+.ps-learn {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr) 3rem minmax(0, 1fr);
+  align-items: center;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-inline: var(--ap-gutter);
+}
+
+.ps-learn-part {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 1.5rem;
+  gap: var(--base-size-16);
+  height: 20rem;
+  max-height: 100%;
+  padding: var(--base-size-24);
+  border-radius: 1.5rem;
+  background-color: color-mix(in srgb, white 13%, black);
+  text-align: left;
+}
+
+.ps-learn-part b {
+  font-size: 1.1875rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.ps-learn small {
+  color: var(--igni-orange-text);
+  font-size: var(--text-body-size-large);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.ps-learn small.is-on {
+  opacity: 1;
+}
+
+.ps-dialogue {
+  display: grid;
+  gap: var(--base-size-12);
+  align-content: center;
+  animation: ps-fade 0.6s;
+}
+
+@keyframes ps-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.ps-dialogue > * {
+  padding: var(--base-size-12) var(--base-size-16);
+  border-radius: 1.25rem;
+  background-color: color-mix(in srgb, white 24%, black);
+  font-size: 1.0625rem;
+  font-style: normal;
+}
+
+.ps-dialogue span {
+  justify-self: start;
+  border-bottom-left-radius: var(--borderRadius-medium);
+}
+
+.ps-dialogue i {
+  display: flex;
+  gap: var(--base-size-8);
+  align-items: center;
+  justify-self: end;
+  border-bottom-right-radius: var(--borderRadius-medium);
+  background-color: var(--ap-bright);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.ps-dialogue i.is-on {
+  opacity: 1;
+}
+
+.ps-flow {
+  position: relative;
+  overflow: hidden;
+  height: var(--borderWidth-thick);
+  margin-inline: var(--base-size-4);
+  background-color: color-mix(in srgb, white 20%, black);
+}
+
+.ps-flow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--lp-orange);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: opacity 0.4s, transform 0s 0.4s;
+}
+
+.ps-flow.is-on::after {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.5s var(--ps-flow);
+}
+
+.ps-learn-dots {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--base-size-8);
+  align-content: center;
+}
+
+.ps-learn-dots i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, white 22%, black);
+  transition: background-color 0.5s;
+}
+
+.ps-learn-dots .is-in {
+  background-color: color-mix(in srgb, white 72%, black);
+}
+
+.ps-learn-dots .is-new {
+  background-color: var(--lp-orange);
+}
+
+.ps-versions {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--base-size-12);
+}
+
+.ps-versions span {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--base-size-8);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-medium);
+  text-align: center;
+  opacity: 0.4;
+  transition:
+    opacity 0.5s,
+    color 0.5s;
+}
+
+.ps-versions span.is-in {
+  opacity: 1;
+}
+
+.ps-versions span.is-best {
+  color: white;
+}
+
+.ps-versions i {
+  border-radius: 0.5rem;
+  background-color: color-mix(in srgb, white 38%, black);
+  transform-origin: bottom;
+  transition:
+    transform 0.8s var(--ps-flow),
+    background-color 0.5s;
+}
+
+.ps-versions .is-best i {
+  background-color: var(--ap-bright);
+}
+
+/* ── Narrower: the card goes under the drawing ── */
+
+@media (max-width: 53.75rem) {
+  .ps-stage {
+    height: 27rem;
+  }
+
+  .ps-stage > .ps-graph {
+    -webkit-mask-image: linear-gradient(black 80%, transparent);
+    mask-image: linear-gradient(black 80%, transparent);
+  }
+
+  .ps-camera {
+    --shift: 0rem;
+  }
+
+  .ps-stage > .ps-graph {
+    height: 18rem;
+  }
+
+  .ps-records {
+    inset-block: 3.5rem auto;
+    height: 20rem;
+  }
+
+  .ps-card,
+  .ps-stage:has(.ps-graph) .ps-card {
+    top: auto;
+    bottom: 0;
+    left: 50%;
+    width: min(24rem, 100% - 2 * var(--ap-gutter));
+    padding: var(--base-size-16) var(--base-size-20);
+    font-size: var(--text-body-size-medium);
+    translate: -50%;
+  }
+
+  .ps-row {
+    margin-top: var(--base-size-8);
+  }
+
+  .ps-fleet {
+    --cell: minmax(0, 1fr);
+
+    inset-block: 0 auto;
+    grid-template-columns: repeat(14, var(--cell));
+    gap: var(--base-size-8);
+    padding-inline: var(--ap-gutter);
+  }
+
+  .ps-fleet span {
+    border-radius: 0.5rem;
+  }
+
+  .ps-fleet span:nth-child(n + 71) {
+    display: none;
+  }
+
+  .ps-fleet svg {
+    width: 50%;
+    height: auto;
+  }
+
+  .ps-dots {
+    grid-template-columns: repeat(23, minmax(0, 1fr));
+  }
+
+  .ps-learn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--base-size-8);
+    align-content: center;
+    max-width: 30rem;
+  }
+
+  .ps-flow {
+    display: none;
+  }
+
+  .ps-learn-part {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--base-size-8);
+    height: 7.75rem;
+    padding: var(--base-size-12) var(--base-size-16);
+  }
+
+  .ps-learn-part:last-child {
+    height: 10.5rem;
+  }
+
+  .ps-learn-part b {
+    font-size: var(--text-body-size-large);
+  }
+
+  .ps-learn small {
+    font-size: var(--text-body-size-medium);
+  }
+
+  .ps-dialogue {
+    gap: var(--base-size-4);
+  }
+
+  .ps-dialogue > * {
+    padding-block: var(--base-size-4);
+    font-size: var(--text-body-size-large);
+  }
+
+  .ps-learn-dots {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    gap: var(--base-size-4);
+  }
+
+  .ps-examples {
+    gap: var(--base-size-8);
+  }
+
+  .ps-examples span {
+    min-height: 2.75rem;
+    padding-inline: var(--base-size-16);
+    font-size: var(--text-body-size-large);
+  }
+}
+
+@media (max-width: 40rem) {
+  .ps-pan {
+    transform: translateX(var(--pan));
+    transition: transform 1s var(--ps-flow);
+  }
+
+  .ps .ms-step {
+    width: 1.25rem;
+  }
+
+  .ps .ms-step[data-on] {
+    width: 3.25rem;
+  }
+
+  .ps-race {
+    gap: var(--base-size-8);
+  }
+
+  .ps-racer {
+    padding: var(--base-size-16);
+  }
+
+  .ps-racer-head span {
+    display: block;
+    font-size: var(--text-body-size-medium);
+  }
+
+  .ps-racer .ps-camera text {
+    display: none;
+  }
+
+  .ps-record text {
+    font-size: 1.125rem;
+  }
+
+  .ps-record .ps-state {
+    font-size: 1rem;
+  }
+
+  .ps-fleet {
+    grid-template-columns: repeat(10, var(--cell));
+  }
+
+  .ps-yours {
+    flex-direction: column;
+    gap: var(--base-size-12);
+  }
+
+  .ps-yours span {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    padding: var(--base-size-24);
+    aspect-ratio: auto;
+    border-radius: 1.25rem;
+  }
+
+  .ps-chain li {
+    padding-inline: var(--base-size-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

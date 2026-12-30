@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronDownIcon, MarkGithubIcon } from '@primer/octicons-react'
+import { ChevronDownIcon, MarkGithubIcon, MoonIcon, SunIcon } from '@primer/octicons-react'
 import { CALENDLY_URL, COMPARE_AGENTCORE, CONTACT_EMAIL, GITHUB_REPO, PRODUCT_GROUPS, PRODUCTS, mailto } from './siteData'
 import { HeaderCat } from '../../components/HeaderCat'
+import { setTheme, useTheme } from '../../theme/theme'
 
 function productsIn(slugs: string[]) {
   return slugs.map((slug) => PRODUCTS.find((p) => p.slug === slug)!).filter(Boolean)
@@ -25,7 +26,20 @@ function sectionHref(id: string, home: boolean): string {
   return home ? `#${id}` : `/#${id}`
 }
 
-export function SiteNav({ home = false }: { home?: boolean }) {
+/** The other theme: an icon in the bar, with its words in the phone's menu. */
+export function ThemeSwitch({ words = false }: { words?: boolean }) {
+  const to = useTheme() === 'dark' ? 'light' : 'dark'
+  return (
+    <button type="button" className={`site-theme ${words ? 'site-theme--words' : ''}`} aria-label={`Switch to the ${to} theme`} onClick={() => setTheme(to)}>
+      {to === 'dark' ? <MoonIcon size={16} /> : <SunIcon size={16} />}
+      {words && <span>{to === 'dark' ? 'Dark' : 'Light'} theme</span>}
+    </button>
+  )
+}
+
+/** `titled`: the page has an h1 of its own, so the bar's name is not one. */
+export function SiteNav({ home = false, titled = false }: { home?: boolean; titled?: boolean }) {
+  const Name = titled ? 'span' : 'h1'
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const closeMobileNav = useCallback(() => setMobileNavOpen(false), [])
 
@@ -41,8 +55,8 @@ export function SiteNav({ home = false }: { home?: boolean }) {
       <nav className="landing-nav">
         <div className="landing-nav-inner">
           <a href="/" className="landing-nav-brand">
-            <HeaderCat />
-            <h1>igni</h1>
+            <HeaderCat fromHero={home && !mobileNavOpen} />
+            <Name className="landing-nav-name">igni</Name>
           </a>
           <ul className="landing-nav-links lp-nav-center">
             {/* Opens on hover and on keyboard focus; no state to get stuck. */}
@@ -94,6 +108,9 @@ export function SiteNav({ home = false }: { home?: boolean }) {
                 <MarkGithubIcon size={16} /> Source
               </a>
             </li>
+            <li>
+              <ThemeSwitch />
+            </li>
           </ul>
           <button
             className="landing-nav-hamburger"
@@ -121,6 +138,7 @@ export function SiteNav({ home = false }: { home?: boolean }) {
               <a key={n.id} href={sectionHref(n.id, home)} onClick={closeMobileNav}>{n.label}</a>
             ))}
             <a href="/docs" onClick={closeMobileNav}>Docs</a>
+            <ThemeSwitch words />
             <a
               href={CALENDLY_URL}
               onClick={closeMobileNav}

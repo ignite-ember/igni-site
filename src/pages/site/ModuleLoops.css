@@ -1,0 +1,429 @@
+/* ── The platform scene's four loops (ModuleLoops.tsx) ────────────
+ *
+ * The component counts steps; everything between two steps moves here.
+ * Colours come from the landing page (.ap). No hex, no px.
+ */
+
+.ml-docs,
+.ml-fleet,
+.ml-code,
+.ml-factory {
+  --ml-flow: cubic-bezier(0.45, 0.05, 0.15, 1);
+  --ml-spring: linear(0, 0.36 12%, 0.82 26%, 1.04 40%, 1.06 50%, 1.01 72%, 1);
+}
+
+/* ── DocChain ── */
+
+.ml-docs {
+  display: block;
+  height: auto;
+}
+
+.ml-wire {
+  fill: none;
+  stroke: var(--ap-hairline);
+  stroke-width: 1.5;
+}
+
+.ml-wire--on {
+  stroke: var(--igni-orange-text);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 1.05s var(--ml-flow),
+    opacity 0.45s;
+}
+
+.ml-wire--on.is-on {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.ml-doc rect {
+  fill: var(--ap-band);
+  stroke: transparent;
+  stroke-width: 1.5;
+  transition:
+    fill 0.675s,
+    stroke 0.675s;
+}
+
+.ml-doc {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ml-doc text {
+  fill: var(--fgColor-default);
+  font-size: 0.75rem;
+  font-weight: var(--base-text-weight-semibold);
+  transition: fill 0.675s;
+}
+
+.ml-doc .ml-doc-state {
+  fill: var(--fgColor-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--base-text-weight-normal);
+}
+
+.ml-doc--source.is-changed rect {
+  fill: var(--ap-accent);
+}
+
+.ml-doc--source.is-changed text {
+  fill: white;
+}
+
+.ml-doc.is-stale rect {
+  stroke: var(--igni-orange-text);
+}
+
+.ml-doc.is-stale {
+  animation: ml-nudge 0.75s var(--ml-spring);
+}
+
+.ml-doc .ml-doc-tag {
+  fill: var(--igni-orange-text);
+  font-size: 0.6875rem;
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+
+/* The versions behind the current one. */
+.ml-version {
+  transition:
+    transform 1.2s var(--ml-spring),
+    opacity 0.525s;
+}
+
+.ml-version rect {
+  fill: color-mix(in srgb, var(--ap-accent) 55%, var(--ap-band));
+  stroke: var(--ap-card);
+  stroke-width: 1.5;
+}
+
+.ml-version text {
+  fill: white;
+  font-size: 0.625rem;
+}
+
+.ml-stamp {
+  opacity: 0;
+  transform: scale(0.6);
+  transform-box: fill-box;
+  transform-origin: center;
+  color: var(--igni-orange-text);
+  transition:
+    transform 0.825s var(--ml-spring),
+    opacity 0.375s;
+}
+
+.ml-stamp.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.ml-stamp rect {
+  fill: none;
+  stroke: currentcolor;
+}
+
+.ml-stamp text {
+  fill: var(--fgColor-default);
+  font-size: 0.625rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.ml-gone {
+  transition: opacity 0.9s;
+}
+
+.ml-gone.is-gone {
+  opacity: 0;
+}
+
+.ml-says {
+  fill: var(--fgColor-muted);
+  font-size: 0.6875rem;
+  animation: ml-fade 0.75s both;
+}
+
+@keyframes ml-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.ml-doc-ok {
+  color: var(--fgColor-muted);
+  transition: opacity 0.45s;
+}
+
+.is-stale .ml-doc-tag {
+  opacity: 1;
+}
+
+.is-stale .ml-doc-ok {
+  opacity: 0;
+}
+
+@keyframes ml-nudge {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+/* ── Fleet ── */
+
+.ml-fleet {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--base-size-6);
+  width: 100%;
+  max-width: 16.5rem;
+  margin-inline: auto;
+}
+
+.ml-agent {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  background-color: var(--ap-band);
+  color: color-mix(in srgb, var(--fgColor-muted) 55%, transparent);
+  /* Off: it fades like a lamp. */
+  transition:
+    background-color 1.5s ease-out,
+    color 1.5s ease-out,
+    box-shadow 1.5s ease-out;
+}
+
+.ml-agent.is-on {
+  background-color: var(--ap-accent);
+  color: white;
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--ap-accent) 55%, transparent);
+  animation: ml-wake 0.825s var(--ml-spring);
+  transition-duration: 0.27s;
+}
+
+@keyframes ml-wake {
+  from {
+    transform: scale(0.82);
+  }
+}
+
+/* ── CodeIndex ── */
+
+.ml-code {
+  position: relative;
+  align-self: stretch;
+}
+
+.ml-code svg {
+  display: block;
+}
+
+.ml-code > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75rem;
+  background-color: var(--ap-band);
+}
+
+.ml-camera {
+  transition: transform 3s cubic-bezier(0.45, 0, 0.3, 1);
+}
+
+.ml-camera path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--fgColor-muted) 38%, transparent);
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+  transition:
+    stroke 0.525s,
+    stroke-width 0.525s;
+}
+
+.ml-camera path.is-lit {
+  stroke: var(--igni-orange-text);
+  stroke-width: 1.75;
+}
+
+.ml-camera circle {
+  fill: color-mix(in srgb, var(--fgColor-muted) 65%, var(--ap-band));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 0.525s,
+    transform 0.9s var(--ml-spring);
+}
+
+.ml-camera circle.is-lit {
+  fill: var(--ap-accent);
+}
+
+.ml-name {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+
+.ml-name.is-in {
+  opacity: 1;
+  transition-delay: 1.2s;
+}
+
+.ml-name text {
+  fill: var(--fgColor-default);
+  stroke: var(--ap-band);
+  stroke-width: 3;
+  paint-order: stroke;
+  font-family: var(--fontStack-monospace);
+  font-size: 0.6875rem;
+}
+
+.ml-name .ml-name-note {
+  fill: var(--igni-orange-text);
+}
+
+.ml-search {
+  position: absolute;
+  inset: var(--base-size-8) var(--base-size-8) auto;
+  display: flex;
+  gap: var(--base-size-6);
+  align-items: center;
+  height: 1.75rem;
+  padding-inline: var(--base-size-12);
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, var(--ap-card) 88%, transparent);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  white-space: nowrap;
+}
+
+.ml-search svg {
+  flex: none;
+}
+
+.ml-search span {
+  color: var(--fgColor-default);
+  animation: ml-type 1.35s steps(var(--n)) both;
+}
+
+@keyframes ml-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ── Factory ── */
+
+.ml-factory {
+  display: grid;
+  gap: var(--base-size-8);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+
+.ml-said {
+  display: flex;
+  gap: var(--base-size-8);
+  align-items: center;
+  justify-self: start;
+  height: 1.75rem;
+  margin-bottom: var(--base-size-4);
+  white-space: nowrap;
+  animation: ml-say 0.75s var(--ml-spring) both;
+}
+
+.ml-said span {
+  padding: var(--base-size-4) var(--base-size-8);
+  border-radius: 0.75rem 0.75rem 0.75rem 0.25rem;
+  background-color: var(--ap-band);
+  color: var(--fgColor-default);
+}
+
+.ml-said b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  scale: 0;
+  transition: scale 0.75s var(--ml-spring);
+}
+
+.ml-said b.is-in {
+  scale: 1;
+}
+
+.ml-said .is-good {
+  background-color: var(--ap-accent);
+  color: white;
+}
+
+.ml-said .is-bad {
+  background-color: var(--fgColor-muted);
+  color: var(--ap-card);
+}
+
+/* Taken in: the message sinks into the model below it. */
+.ml-said.is-learned {
+  opacity: 0;
+  transform: translateY(3.5rem) scale(0.6);
+  transform-origin: left center;
+  animation: ml-learn 1.125s var(--ml-flow);
+}
+
+@keyframes ml-say {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.9);
+  }
+}
+
+@keyframes ml-learn {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ml-bar i {
+  display: block;
+  height: 0.5rem;
+  margin-top: var(--base-size-4);
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, var(--fgColor-muted) 35%, transparent);
+  transition: width 1.2s var(--ml-spring) 0.45s;
+}
+
+.ml-bar--ours i {
+  background-color: var(--ap-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-search span,
+  .ml-says,
+  .ml-agent.is-on {
+    animation: none;
+  }
+
+  .ml-said.is-learned {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .ml-said {
+    animation: none;
+  }
+}

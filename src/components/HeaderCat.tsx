@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useRef } from 'react'
+import { useHeroCat } from './heroCat'
 import type { AvatarDefinition } from 'open-bot-avatar'
 import { mountAvatar, type MountedAvatar } from 'open-bot-avatar/dom'
 
@@ -38,13 +39,18 @@ function hasHardwareWebGL(): boolean {
   }
 }
 
-export function HeaderCat({ size = 30 }: { size?: number }) {
+/** `fromHero`: it starts out big, on the hero, and scrolls into the header. */
+export function HeaderCat({ size = 30, fromHero = false }: { size?: number; fromHero?: boolean }) {
+  const slot = useRef<HTMLSpanElement>(null)
   const host = useRef<HTMLSpanElement>(null)
+  useHeroCat(slot, host, fromHero)
 
   useEffect(() => {
     if (!host.current) return
     let avatar: MountedAvatar | null = null
+    let calm: IntersectionObserver | null = null
     try {
+      const live = hasHardwareWebGL()
       avatar = mountAvatar(host.current, {
         definition: CAT,
         color: CAT_COLOR,
@@ -52,13 +58,32 @@ export function HeaderCat({ size = 30 }: { size?: number }) {
         state: 'idle',
         // Decorative: the link already says "igni".
         label: '',
-        ...(hasHardwareWebGL() ? { followPointer: true } : { still: true }),
+        ...(live ? { followPointer: true } : { still: true }),
       })
+      // From the hero it brings a canvas of that size, and its fur takes longer
+      // to draw than the 3D phone. While the phone is on screen it sits still.
+      const phone = document.querySelector('.ms-stage')
+      if (live && phone && typeof IntersectionObserver !== 'undefined') {
+        let still = false
+        calm = new IntersectionObserver(([e]) => {
+          if (e.isIntersecting === still) return
+          still = e.isIntersecting
+          avatar?.update(still ? { reducedMotion: true, followPointer: false } : { reducedMotion: 'system', followPointer: true })
+        })
+        calm.observe(phone)
+      }
     } catch {
       // No canvas here (a test DOM): the header works without the cat.
     }
-    return () => avatar?.destroy()
+    return () => {
+      calm?.disconnect()
+      avatar?.destroy()
+    }
   }, [])
 
-  return <span ref={host} className="landing-nav-cat" aria-hidden="true" style={{ width: size, height: size }} />
+  return (
+    <span ref={slot} className="landing-nav-cat" aria-hidden="true" style={{ width: size, height: size }}>
+      <span ref={host} />
+    </span>
+  )
 }

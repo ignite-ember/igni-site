@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { PillTabs } from './Sections'
 import {
   AlertIcon,
@@ -13,7 +13,7 @@ import {
   ServerIcon,
   SyncIcon,
 } from '@primer/octicons-react'
-import { CODEINDEX_PRICES, DOCCHAIN_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, SHOW_PRICE_ESTIMATOR, eurK, eurSeat, marginalRates, perSeatLine } from './siteData'
+import { CODEINDEX_PRICES, DOCCHAIN_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, SHOW_PRICE_ESTIMATOR, eurK, eurSeat, marginalRates, perSeatLine, factoryLine } from './siteData'
 
 /* ── Fleet, drawn ─────────────────────────────────────────────────
  *
@@ -50,12 +50,16 @@ function useReducedMotion(): boolean {
   return reduced
 }
 
+/** False in a department that is not the one shown: what is in it stops. */
+const Shown = createContext(true)
+
 export function FleetGrid() {
   const reduced = useReducedMotion()
+  const shown = useContext(Shown)
   const [awake, setAwake] = useState<number[]>([2, 9, 17, 22, 30, 39])
 
   useEffect(() => {
-    if (reduced) return
+    if (reduced || !shown) return
     const t = window.setInterval(() => {
       setAwake((prev) => {
         // Put one to sleep, wake another: the count stays steady, which
@@ -67,7 +71,7 @@ export function FleetGrid() {
       })
     }, 900)
     return () => window.clearInterval(t)
-  }, [reduced])
+  }, [reduced, shown])
 
   return (
     <div className="lp-fleet" aria-hidden>
@@ -244,14 +248,14 @@ const SCENARIOS: Scenario[] = [
     module: 'Factory',
     title: 'A contract-review model trained on your legal team\u2019s material',
     body: 'Your lawyers freeze an evaluation set and guide the factory as it builds a dataset from your legal material and tunes a model, inside your network. A model is accepted only if it beats the base model on that set.',
-    outcome: 'An accepted model is yours, with no licence key and no expiry.',
+    outcome: 'An accepted model has no licence key and no expiry.',
     stat: {
-      value: eurK(FACTORY_PER_YEAR),
-      label: 'a year for the Factory, for as many domain models as you build.',
+      value: 'Yours',
+      label: 'to keep: the model, its dataset and its evaluation set, built from your own data.',
     },
     price: SHOW_PRICE_ESTIMATOR
       ? `${eurK(FACTORY_PER_YEAR)} a year; Autopilot from ${eurSeat(marginalRates(AUTOPILOT_PRICES)[0])} a person a year`
-      : `${eurK(FACTORY_PER_YEAR)} a year; Autopilot priced on the people it learns from`,
+      : factoryLine(),
     mock: (
       <div className="lp-mock lp-mock-eval">
         <div className="lp-mock-bar">
@@ -301,9 +305,44 @@ export function ScenarioMock({ id }: { id: string }) {
   )
 }
 
+/** One department: its drawing and its words. */
+function Department({ s }: { s: (typeof SCENARIOS)[number] }) {
+  return (
+    <>
+      <div className="lp-scn-visual">
+        <span className="lp-illustrative">Illustration</span>
+        {s.mock}
+      </div>
+      <div className="lp-scn-text">
+        <span className="lp-scn-module">
+          {s.module}
+          {s.status && <em className="lp-pill lp-pill--build">{s.status}</em>}
+        </span>
+        <h4>{s.title}</h4>
+        {s.stat && (
+          <div className="lp-scn-stat">
+            <strong>{s.stat.value}</strong>
+            <span>{s.stat.label}</span>
+          </div>
+        )}
+        <p>{s.body}</p>
+        <p className="lp-scn-outcome">
+          <CheckIcon size={16} /> {s.outcome}
+        </p>
+        <p className="lp-scn-price">{s.price}</p>
+        <a className="lp-scn-more" href={`/${moduleSlug(s.module)}`}>
+          More about {s.module} <ArrowRightIcon size={14} />
+        </a>
+        {s.stat?.source && <p className="lp-scn-source">{s.stat.source}</p>}
+      </div>
+    </>
+  )
+}
+
+/* Every department is there at once, one over the other, so the card keeps
+ * one size and a change of tab is only a change of opacity. */
 export function Scenarios() {
   const [active, setActive] = useState(SCENARIOS[0].id)
-  const s = SCENARIOS.find((x) => x.id === active) ?? SCENARIOS[0]
 
   return (
     <div className="lp-scn">
@@ -315,40 +354,15 @@ export function Scenarios() {
         idPrefix="lp-scn-tab"
         panelId="lp-scn-panel"
       />
-      <div
-        className="lp-scn-panel"
-        role="tabpanel"
-        id="lp-scn-panel"
-        aria-labelledby={`lp-scn-tab-${s.id}`}
-      >
-        <div className="lp-scn-visual">
-          <span className="lp-illustrative">Illustration</span>
-          {s.mock}
-        </div>
-        <div className="lp-scn-text">
-          <span className="lp-scn-module">
-            {s.module}
-            {s.status && <em className="lp-pill lp-pill--build">{s.status}</em>}
-          </span>
-          <h4>{s.title}</h4>
-          {s.stat && (
-            <div className="lp-scn-stat">
-              <strong>{s.stat.value}</strong>
-              <span>{s.stat.label}</span>
-            </div>
-          )}
-          <p>{s.body}</p>
-          <p className="lp-scn-outcome">
-            <CheckIcon size={16} /> {s.outcome}
-          </p>
-          <p className="lp-scn-price">{s.price}</p>
-          <a className="lp-scn-more" href={`/${moduleSlug(s.module)}`}>
-            More about {s.module} <ArrowRightIcon size={14} />
-          </a>
-          {s.stat?.source && <p className="lp-scn-source">{s.stat.source}</p>}
-        </div>
+      <div className="lp-scn-panel" role="tabpanel" id="lp-scn-panel" aria-labelledby={`lp-scn-tab-${active}`}>
+        {SCENARIOS.map((s) => (
+          <div key={s.id} className="lp-scn-page" hidden={s.id !== active}>
+            <Shown.Provider value={s.id === active}>
+              <Department s={s} />
+            </Shown.Provider>
+          </div>
+        ))}
       </div>
     </div>
   )
 }
-

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   BrowserIcon,
   ChevronDownIcon,
@@ -35,6 +35,7 @@ import {
   type UsageInputs,
 } from './agentcoreData'
 import { PillTabs } from '../site/Sections'
+import { darkOnly, useTheme } from '../../theme/theme'
 
 /* ── The comparison page's figures ────────────────────────────────
  *
@@ -386,10 +387,27 @@ export function ExtensionFlow() {
 
 /**
  * Detail that would make a section very long, behind a button. The
- * content stays in the page (hidden), so search and tests still find it.
+ * content stays in the page (hidden), so search and tests still find it,
+ * and a link to something inside opens it.
  */
 export function Disclosure({ id, show, hide, children }: { id: string; show: string; hide: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const inside = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    let frame = 0
+    const follow = () => {
+      const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)))
+      if (!target || !inside.current?.contains(target)) return
+      setOpen(true)
+      frame = requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }))
+    }
+    frame = requestAnimationFrame(follow)
+    window.addEventListener('hashchange', follow)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', follow)
+    }
+  }, [])
   return (
     <div className={`cmp-disclosure${open ? ' cmp-disclosure--open' : ''}`}>
       <button
@@ -401,7 +419,7 @@ export function Disclosure({ id, show, hide, children }: { id: string; show: str
       >
         <ChevronDownIcon size={16} /> {open ? hide : show}
       </button>
-      <div id={id} hidden={!open}>
+      <div id={id} ref={inside} hidden={!open}>
         {children}
       </div>
     </div>
@@ -410,10 +428,11 @@ export function Disclosure({ id, show, hide, children }: { id: string; show: str
 
 /** A screenshot in the reader's theme. */
 export function Shot({ light, dark, alt, children }: { light: string; dark: string; alt: string; children: ReactNode }) {
+  const theme = useTheme()
   return (
     <figure className="cmp-shot">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcSet={dark} />
+        <source media={darkOnly(theme)} srcSet={dark} />
         <img src={light} alt={alt} width={1920} height={1080} loading="lazy" decoding="async" />
       </picture>
       <figcaption>{children}</figcaption>
@@ -633,8 +652,8 @@ function UsageDrawing({ g, className }: { g: Geometry; className: string }) {
         </g>
       ))}
 
-      <text x={x(last.people) - 8} y={y(last.aws) - 10} textAnchor="end" className="cmp-chart-label--aws">AgentCore €{kf(last.aws)}k</text>
-      <text x={x(last.people) - 8} y={y(mid(last.first)) + 44} textAnchor="end" className="cmp-chart-label--igni">igni, first year €{kf(last.first[0])}–{kf(last.first[1])}k</text>
+      <text x={x(last.people) - 8} y={y(last.aws) + (W < 400 ? 110 : 62)} textAnchor="end" className="cmp-chart-label--aws">AgentCore €{kf(last.aws)}k</text>
+      <text x={x(last.people) - 8} y={y(mid(last.first)) - 14} textAnchor="end" className="cmp-chart-label--igni">igni, first year €{kf(last.first[0])}–{kf(last.first[1])}k</text>
       <text x={x(last.people) - 8} y={y(last.after[1]) - 12} textAnchor="end" className="cmp-chart-label--igni">igni, each year after €{kf(last.after[0])}–{kf(last.after[1])}k</text>
     </svg>
   )

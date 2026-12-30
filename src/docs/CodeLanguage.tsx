@@ -9,14 +9,14 @@
  * remembered across pages and reloads in `localStorage`, defaulting to
  * Python.
  *
- * Nothing here hardcodes a colour: the toggle is Primer's `SegmentedControl`,
- * and the one spacing value is a Primer size token.
+ * The toggle is the landing page's switch: a track, and a pill that glides to
+ * the language that was picked (`.dx-switch` in DocsPage.css).
  */
 
-import { Children, isValidElement, useCallback, useMemo, useState } from 'react'
+import { Children, isValidElement, useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { SegmentedControl } from '@primer/react'
 
+import { useGlidingPill } from '../pages/site/tabMotion'
 import {
   CodeLanguageContext,
   rememberLanguage,
@@ -66,6 +66,8 @@ function preLanguage(pre: HastElement): string | null {
  */
 export function CodeGroup({ node, children }: { node?: unknown; children: ReactNode }) {
   const { language, setLanguage } = useCodeLanguage()
+  const row = useRef<HTMLDivElement>(null)
+  useGlidingPill(row, language)
   const element = node as HastElement | undefined
   const languages = (element?.children ?? [])
     .filter((child) => child.tagName === 'pre')
@@ -82,20 +84,12 @@ export function CodeGroup({ node, children }: { node?: unknown; children: ReactN
   const activeLanguage = languages[activeIndex]
   return (
     <div className="code-group">
-      <div className="code-group-toggle" style={{ marginBottom: 'var(--base-size-8)' }}>
-        {/* `onChange` makes the control controlled: without it Primer keeps
-            its own selection, and only the toggle clicked would move. */}
-        <SegmentedControl
-          aria-label="Code language"
-          size="small"
-          onChange={(index) => setLanguage(languages[index])}
-        >
-          {languages.map((lang) => (
-            <SegmentedControl.Button key={lang} selected={lang === activeLanguage}>
-              {LANGUAGE_LABEL[lang] ?? lang}
-            </SegmentedControl.Button>
-          ))}
-        </SegmentedControl>
+      <div className="dx-switch" role="group" aria-label="Code language" ref={row}>
+        {languages.map((lang) => (
+          <button key={lang} type="button" aria-pressed={lang === activeLanguage} onClick={() => setLanguage(lang)}>
+            {LANGUAGE_LABEL[lang] ?? lang}
+          </button>
+        ))}
       </div>
       {blocks[activeIndex]}
     </div>

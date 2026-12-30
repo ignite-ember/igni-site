@@ -1,140 +1,513 @@
-/* ── Public docs wrapper ── */
+/* ── The documentation ────────────────────────────────────────────
+ *
+ * The landing page's look (LandingApple.css) on the pages people read:
+ * large quiet headlines, surfaces instead of borders, one accent. The
+ * frame is docs/DocsLayout.tsx. No hex, no px; breakpoints are rem.
+ */
+
+.dx {
+  /* What sticks beside an article stops under the bar. */
+  --dx-under-nav: 5.5rem;
+  --dx-blue: var(--fgColor-accent);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.dx-page {
+  /* The article's pieces read Primer's roles; here those are the site's. */
+  --fgColor-accent: var(--igni-orange-text);
+  --bgColor-accent-muted: color-mix(in srgb, var(--ap-bright) 9%, transparent);
+  --bgColor-muted: var(--ap-band);
+
+  flex: 1 0 auto;
+}
+
 .docs-public-wrapper {
-  max-width: 1080px;
+  max-width: 75rem;
   margin: 0 auto;
-  padding: 48px 48px;
-}
-
-/* ── Docs card grid (dashboard) ── */
-.docs-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-}
-
-.doc-card {
-  padding: 16px;
-  border: var(--borderWidth-thin, 1px) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium, 6px);
-  cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.doc-card:hover {
-  border-color: var(--fgColor-accent, #1f6feb);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-}
-
-.doc-card-arrow {
-  color: var(--fgColor-muted);
-  transition: transform 0.15s;
-}
-
-.doc-card:hover .doc-card-arrow {
-  transform: translateX(3px);
-  color: var(--fgColor-accent, #1f6feb);
+  padding: var(--base-size-40) var(--ap-gutter) clamp(4rem, 8vw, 7rem);
 }
 
 .docs-muted {
   color: var(--fgColor-muted);
 }
 
+/* ── The top of an index ── */
 
-
-.doc-card-title {
-  font-size: var(--text-body-size-medium, 14px) !important;
+.docs-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3rem, 6vw, 5rem);
+  text-align: center;
 }
 
-/* Product cards on the /docs grid: a touch larger than an article card,
-   and with room for the version Label beside the title. */
+.docs-home .docs-hero {
+  padding-inline: var(--ap-gutter);
+}
+
+.docs-hero .doc-breadcrumbs {
+  margin-bottom: var(--base-size-24);
+}
+
+.docs-hero h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.docs-hero > p {
+  max-width: 42rem;
+  margin: var(--base-size-20) 0 0;
+  color: var(--fgColor-muted);
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.docs-hero > :is(.doc-version-selector, [class*='Label']) {
+  margin-top: var(--base-size-24);
+}
+
+.dx .docs-search.docs-search {
+  width: 100%;
+  max-width: 36rem;
+  min-height: 3.5rem;
+  margin-top: var(--base-size-40);
+  padding-inline: var(--base-size-12);
+  border-color: transparent;
+  border-radius: var(--borderRadius-full);
+  background-color: var(--ap-band);
+  box-shadow: none;
+  font-size: 1.0625rem;
+  transition: box-shadow 0.28s ease-out;
+}
+
+.dx .docs-search.docs-search:focus-within {
+  outline: none;
+  box-shadow: 0 0 0 var(--borderWidth-thick) var(--igni-orange-text);
+}
+
+/* ── The products: tiles on a band ── */
+
+.docs-shelf {
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--ap-gutter) clamp(4rem, 8vw, 7rem);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--base-size-20);
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 15rem;
+  padding: var(--base-size-32);
+  border-radius: var(--ap-radius);
+  background-color: var(--ap-card);
+  color: var(--fgColor-default);
+  text-decoration: none;
+}
+
 .product-card-title {
-  font-size: var(--text-body-size-large, 16px) !important;
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+}
+
+.product-card p {
+  margin: var(--base-size-12) 0 var(--base-size-24);
+  color: var(--fgColor-muted);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.product-card-foot {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  justify-content: space-between;
+  margin-top: auto;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-medium);
+}
+
+.product-card-foot svg,
+.doc-card-arrow {
+  transition: translate 0.28s ease-out, color 0.28s ease-out, opacity 0.28s ease-out;
+}
+
+.product-card:hover .product-card-foot svg,
+.doc-card:hover .doc-card-arrow {
+  color: var(--igni-orange-text);
+  translate: var(--base-size-4) 0;
+}
+
+.product-card--sdk {
+  --fgColor-muted: color-mix(in srgb, white 64%, black);
+  --igni-orange-text: color-mix(in srgb, var(--lp-orange) 82%, white);
+
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--base-size-48);
+  align-items: center;
+  min-height: 0;
+  padding: var(--base-size-40);
+  background-color: black;
+  color: white;
+}
+
+.product-card--sdk p {
+  max-width: 34rem;
+}
+
+.product-card--sdk code {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  padding: var(--base-size-16) var(--base-size-24);
+  border-radius: var(--borderRadius-full);
+  background-color: color-mix(in srgb, white 14%, black);
+  color: inherit;
+  font-family: var(--fontStack-monospace);
+  font-size: 1.0625rem;
+}
+
+.product-card--sdk .product-card-foot {
+  grid-column: 1 / -1;
+}
+
+/* ── A product's articles: a card each ── */
+
+.docs-category-section {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: var(--base-size-32) var(--base-size-48);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .doc-category-title {
-  font-size: var(--text-title-size-small, 20px) !important;
+  margin: 0 0 var(--base-size-8);
+  font-size: 1.75rem;
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.15;
+  letter-spacing: -0.022em;
 }
 
-.doc-article-title {
-  font-size: var(--text-title-size-large, 32px) !important;
+.docs-category-section .docs-muted {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
-/* ── Search ── */
-.docs-search {
-  max-width: 400px;
+.docs-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--base-size-16);
 }
 
-/* ── Article layout: main | toc ── */
+.doc-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--base-size-6) var(--base-size-12);
+  align-content: start;
+  padding: var(--base-size-24);
+  border-radius: 1.25rem;
+  background-color: var(--ap-raised);
+  color: var(--fgColor-default);
+  text-decoration: none;
+}
+
+.doc-card-title {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.014em;
+  transition: color 0.28s ease-out;
+}
+
+.doc-card:hover .doc-card-title {
+  color: var(--igni-orange-text);
+}
+
+/* Only on the line under the pointer: a list of them is noise. */
+.doc-card-arrow {
+  margin-top: var(--base-size-4);
+  opacity: 0;
+}
+
+.doc-card:is(:hover, :focus-visible) .doc-card-arrow {
+  opacity: 1;
+}
+
+.doc-card p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ── An article: the text, and its contents on the right ── */
+
 .doc-article-layout {
   display: grid;
-  grid-template-columns: 1fr 240px;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: clamp(3rem, 6vw, 6rem);
   align-items: start;
 }
 
+/* So a wide table or code block cannot widen the column. */
 .doc-article-main {
-  min-width: 0; /* prevent grid blowout from code blocks / tables */
+  min-width: 0;
 }
 
-@media (max-width: 900px) {
-  .doc-article-layout {
-    grid-template-columns: 1fr;
-  }
-  .doc-toc {
-    display: none;
-  }
+.doc-article-head {
+  margin-block: var(--base-size-24) var(--base-size-32);
 }
 
-/* ── Table of contents (right) ── */
+.doc-article-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.07;
+  letter-spacing: -0.032em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.doc-article-head > p {
+  max-width: 42rem;
+  margin: var(--base-size-16) 0 var(--base-size-24);
+  color: var(--fgColor-muted);
+  font-size: clamp(1.125rem, 1.7vw, 1.3125rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
 .doc-toc {
   position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 48px);
+  top: var(--dx-under-nav);
+  max-height: calc(100vh - var(--dx-under-nav) - var(--base-size-24));
   overflow-y: auto;
-  font-size: var(--text-body-size-small, 12px);
+  overscroll-behavior: contain;
 }
 
 .doc-toc-heading {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--fgColor-muted);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  display: block;
+  margin-bottom: var(--base-size-8);
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-medium);
+}
+
+.doc-toc-heading svg {
+  display: none;
 }
 
 .doc-toc-link {
   display: block;
-  padding: 3px 0;
+  padding-block: var(--base-size-6);
   color: var(--fgColor-muted);
+  font-size: var(--text-body-size-medium);
+  line-height: 1.35;
   text-decoration: none;
-  border-left: 2px solid transparent;
-  padding-left: 10px;
-  transition: color 0.1s, border-color 0.1s;
+  overflow-wrap: anywhere;
 }
 
 .doc-toc-link:hover {
   color: var(--fgColor-default);
 }
 
-.doc-toc-link-active {
-  color: var(--fgColor-accent, #1f6feb);
-  border-left-color: var(--fgColor-accent, #1f6feb);
+.doc-toc-link-active,
+.doc-toc-link-active:hover {
+  color: var(--igni-orange-text);
 }
 
-/* ── Article body markdown styling ── */
+/* The same list, folded above the article, where there is no right side. */
+.doc-toc-mobile {
+  display: none;
+}
+
+.doc-toc-mobile,
+.sdk-sidebar-mobile {
+  border-radius: 1.125rem;
+  background-color: var(--ap-band);
+}
+
+.dx :is(.doc-toc-mobile, .sdk-sidebar-mobile) summary {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  min-height: 3rem;
+  padding: 0 var(--base-size-20);
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.dx :is(.doc-toc-mobile, .sdk-sidebar-mobile) summary::-webkit-details-marker {
+  display: none;
+}
+
+.dx :is(.doc-toc-mobile, .sdk-sidebar-mobile) summary::after {
+  content: '';
+  flex: none;
+  width: var(--base-size-8);
+  height: var(--base-size-8);
+  margin-left: auto;
+  border-right: var(--borderWidth-thick) solid currentcolor;
+  border-bottom: var(--borderWidth-thick) solid currentcolor;
+  transform: rotate(45deg) translateY(-0.125rem);
+  transition: transform 0.28s ease-out;
+}
+
+.dx :is(.doc-toc-mobile, .sdk-sidebar-mobile)[open] summary::after {
+  transform: rotate(-135deg) translateY(-0.125rem);
+}
+
+.doc-toc-mobile ol {
+  max-height: 60vh;
+  margin: 0;
+  padding: 0 0 var(--base-size-12);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.doc-toc-mobile a {
+  display: flex;
+  align-items: center;
+  min-height: var(--base-size-44);
+  padding: 0 var(--base-size-20);
+  color: var(--fgColor-default);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* ── The text ── */
+
+.doc-article-body {
+  max-width: 46rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.doc-article-body :is(h2, h3, h4) {
+  font-weight: var(--base-text-weight-semibold);
+  scroll-margin-top: var(--dx-under-nav);
+}
+
+.doc-article-body h2 {
+  margin: clamp(3rem, 6vw, 4.5rem) 0 var(--base-size-16);
+  font-size: clamp(1.625rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.024em;
+}
+
+.doc-article-body h3 {
+  margin: var(--base-size-40) 0 var(--base-size-12);
+  font-size: 1.3125rem;
+  line-height: 1.25;
+  letter-spacing: -0.016em;
+}
+
+.doc-article-body h4 {
+  margin: var(--base-size-32) 0 var(--base-size-8);
+  font-size: 1.0625rem;
+}
+
+.doc-article-body > :first-child {
+  margin-top: 0;
+}
+
+.doc-article-body p {
+  margin: var(--base-size-16) 0;
+}
+
+.doc-article-body :is(ul, ol) {
+  margin: var(--base-size-16) 0;
+  padding-left: var(--base-size-24);
+}
+
+.doc-article-body li {
+  margin: var(--base-size-8) 0;
+}
+
+.doc-article-body li::marker {
+  color: var(--fgColor-muted);
+}
+
+.doc-article-body a {
+  color: var(--igni-orange-text);
+  text-decoration: underline transparent;
+  text-underline-offset: 0.2em;
+}
+
+.doc-article-body a:hover {
+  text-decoration-color: currentcolor;
+}
+
+.doc-article-body img {
+  max-width: 100%;
+  border-radius: 1.125rem;
+}
+
+.doc-article-body hr {
+  margin: var(--base-size-48) 0;
+  border: 0;
+  border-top: var(--borderWidth-thin) solid var(--ap-hairline);
+}
+
+.doc-article-body blockquote {
+  margin: var(--base-size-24) 0;
+  padding-left: var(--base-size-20);
+  border-left: var(--borderWidth-thick) solid var(--ap-hairline);
+  color: var(--fgColor-muted);
+}
+
+.doc-article-body code {
+  font-family: var(--fontStack-monospace);
+  font-size: 0.875em;
+}
+
+.doc-article-body :not(pre) > code {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.375rem;
+  background-color: var(--ap-band);
+  overflow-wrap: anywhere;
+}
+
 .doc-article-body pre {
-  background-color: var(--bgColor-muted) !important;
-  border: var(--borderWidth-thin, 1px) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium, 6px);
-  padding: 12px 16px;
+  margin: var(--base-size-24) 0;
+  padding: var(--base-size-20) var(--base-size-24);
   overflow-x: auto;
-  font-size: var(--text-body-size-small, 12px);
-  line-height: 1.5;
+  border-radius: 1.125rem;
+  background-color: var(--ap-band);
+  font-size: var(--text-body-size-medium);
+  line-height: 1.6;
+}
+
+.doc-article-body pre code {
+  font-size: inherit;
+}
+
+/* In code the accent is Primer's blue again, for the strings. */
+.dx .doc-article-body pre {
+  --fgColor-accent: var(--dx-blue);
 }
 
 /* ── The code palette ──
@@ -244,96 +617,48 @@
   color: var(--hl-keyword);
 }
 
-.doc-article-body code {
-  font-family: var(--fontStack-monospace);
-  font-size: 0.9em;
-}
-
-.doc-article-body :not(pre) > code {
-  background-color: var(--bgColor-neutral-muted, rgba(175,184,193,0.2));
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
+/* Lines between the rows, and nothing around them. */
 .doc-article-body table {
   width: 100%;
+  margin: var(--base-size-24) 0;
   border-collapse: collapse;
-  font-size: var(--text-body-size-small, 12px);
-  margin: 12px 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
-.doc-article-body th,
-.doc-article-body td {
-  padding: 6px 12px;
-  border: var(--borderWidth-thin, 1px) solid var(--borderColor-default);
+.doc-article-body :is(th, td) {
+  padding: var(--base-size-12) var(--base-size-24) var(--base-size-12) 0;
+  border-bottom: var(--borderWidth-thin) solid var(--ap-hairline);
   text-align: left;
+  vertical-align: top;
+}
+
+/* A name in the first column stays whole. */
+.doc-article-body td:first-child code {
+  overflow-wrap: break-word;
 }
 
 .doc-article-body th {
-  background-color: var(--bgColor-muted);
-  font-weight: 600;
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-normal);
 }
 
-.doc-article-body {
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--fgColor-default);
-}
+/* ── Callouts: a surface, and the colour in the icon ── */
 
-.doc-article-body h2 {
-  font-size: 1.35em;
-  font-weight: 600;
-  margin: 32px 0 12px;
-  padding-bottom: 8px;
-  border-bottom: var(--borderWidth-thin, 1px) solid var(--borderColor-muted);
-}
-
-.doc-article-body h3 {
-  font-size: 1.1em;
-  font-weight: 600;
-  margin: 24px 0 8px;
-}
-
-.doc-article-body h4 {
-  font-size: 1em;
-  font-weight: 600;
-  margin: 16px 0 6px;
-}
-
-.doc-article-body p {
-  margin: 10px 0;
-  line-height: 1.7;
-}
-
-.doc-article-body ul,
-.doc-article-body ol {
-  padding-left: 24px;
-  margin: 10px 0;
-}
-
-.doc-article-body li {
-  margin: 6px 0;
-  line-height: 1.6;
-}
-
-.doc-article-body li + li {
-  margin-top: 4px;
-}
-
-/* ── Callout blocks ── */
 .doc-callout {
   display: flex;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--borderRadius-medium, 6px);
-  margin: 16px 0;
-  font-size: var(--text-body-size-small, 13px);
+  gap: var(--base-size-16);
+  margin: var(--base-size-24) 0;
+  padding: var(--base-size-20) var(--base-size-24);
+  border-radius: 1.125rem;
+  background-color: var(--ap-band);
+  font-size: 1rem;
   line-height: 1.5;
 }
 
 .doc-callout strong {
   display: block;
-  margin-bottom: 2px;
+  margin-bottom: var(--base-size-4);
 }
 
 .doc-callout p {
@@ -341,494 +666,311 @@
 }
 
 .doc-callout-icon {
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.doc-callout-tip {
-  background-color: var(--bgColor-success-muted, #dafbe1);
-  border: 1px solid var(--borderColor-success-muted, #aceebb);
-  color: var(--fgColor-default);
+  flex: none;
+  margin-top: 0.1875rem;
 }
 
 .doc-callout-tip .doc-callout-icon {
-  color: var(--fgColor-success, #1a7f37);
-}
-
-.doc-callout-note {
-  background-color: var(--bgColor-accent-muted, #ddf4ff);
-  border: 1px solid var(--borderColor-accent-muted, #b6e3ff);
-  color: var(--fgColor-default);
+  color: var(--fgColor-success);
 }
 
 .doc-callout-note .doc-callout-icon {
-  color: var(--fgColor-accent, #0969da);
-}
-
-.doc-callout-important {
-  background-color: var(--bgColor-attention-muted, #fff8c5);
-  border: 1px solid var(--borderColor-attention-muted, #f5e0a0);
-  color: var(--fgColor-default);
+  color: var(--dx-blue);
 }
 
 .doc-callout-important .doc-callout-icon {
-  color: var(--fgColor-attention, #9a6700);
+  color: var(--fgColor-attention);
 }
 
-.doc-article-body blockquote {
-  border-left: 3px solid var(--borderColor-default);
-  padding-left: 12px;
-  color: var(--fgColor-muted);
-  margin: 12px 0;
+.dx .dd-scroll {
+  border: 0;
+  border-radius: 1.125rem;
 }
 
-.doc-article-body a {
-  color: var(--fgColor-accent, #1f6feb);
+/* ── Previous and next ── */
+
+.doc-prev-next {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--base-size-20);
+  max-width: 46rem;
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+
+.doc-prev-next a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-4);
+  padding: var(--base-size-20) var(--base-size-24);
+  border-radius: 1.125rem;
+  background-color: var(--ap-band);
+  color: var(--fgColor-default);
   text-decoration: none;
 }
 
-.doc-article-body a:hover {
-  text-decoration: underline;
+.doc-prev-next a:hover {
+  color: var(--igni-orange-text);
 }
 
-.doc-article-body img {
-  max-width: 100%;
-  border-radius: var(--borderRadius-medium, 6px);
+.doc-prev-next .doc-next {
+  grid-column: 2;
+  text-align: right;
 }
 
-.doc-article-body hr {
-  border: none;
-  border-top: var(--borderWidth-thin, 1px) solid var(--borderColor-default);
-  margin: 16px 0;
-}
-
-/* ── Previous / Next navigation ── */
-.doc-prev-next {
+.doc-prev-next span {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: var(--borderWidth-thin, 1px) solid var(--borderColor-muted);
+  gap: var(--base-size-8);
+  align-items: center;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-medium);
 }
 
-/* ── Responsive: tablet (docs) ── */
-
-@media (max-width: 768px) {
-  .doc-article-body table {
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+.doc-prev-next .doc-next span {
+  justify-content: flex-end;
 }
 
-/* ── Docs page layout (desktop defaults) ── */
-
-.docs-page-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+/* The arrow goes a little ahead, the way it points. */
+.doc-prev-next svg {
+  transition: translate 0.28s ease-out;
 }
 
-.docs-page-header {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.doc-prev-next a:hover svg {
+  translate: calc(-1 * var(--base-size-4)) 0;
 }
 
-.docs-categories-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+.doc-prev-next .doc-next:hover svg {
+  translate: var(--base-size-4) 0;
 }
 
-.docs-category-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.doc-prev-next strong {
+  font-size: 1.0625rem;
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.3;
 }
 
-/* ── Responsive: mobile (docs) ── */
-
-@media (max-width: 640px) {
-  /* Tighter wrapper padding — override the desktop 48px */
-  .docs-public-wrapper {
-    padding: 12px 16px;
-  }
-
-  /* Prevent article body children from causing horizontal scroll */
-  .doc-article-body {
-    overflow-wrap: break-word;
-    word-break: break-word;
-  }
-
-  .doc-article-body pre {
-    max-width: calc(100vw - 32px); /* 16px padding each side */
-  }
-
-  .doc-article-body table {
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    max-width: calc(100vw - 32px);
-  }
-
-  /* Compress main page stack gap */
-  .docs-page-stack {
-    gap: 16px;
-  }
-
-  /* Compact header area */
-  .docs-page-header {
-    gap: 8px;
-  }
-
-  /* Tighter category spacing */
-  .docs-categories-stack {
-    gap: 20px;
-  }
-
-  .docs-category-section {
-    gap: 8px;
-  }
-
-  /* Category title */
-  .doc-category-title {
-    font-size: 16px !important;
-    margin-bottom: 0;
-  }
-
-  /* Card grid: single column, tighter */
-  .docs-card-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .doc-card {
-    padding: 12px;
-  }
-
-  /* Search full width */
-  .docs-search {
-    max-width: 100%;
-  }
-
-  /* Article wrapper */
-  .doc-article-layout {
-    gap: 16px;
-  }
-
-  /* Article title */
-  .doc-article-title {
-    font-size: var(--text-title-size-medium, 24px) !important;
-  }
-
-
-  /* Article body adjustments */
-  .doc-article-body {
-    font-size: 14px;
-  }
-
-  .doc-article-body pre {
-    font-size: 11px;
-    padding: 10px 12px;
-  }
-
-  .doc-article-body h2 {
-    font-size: 1.2em;
-    margin: 20px 0 8px;
-  }
-
-  /* Inline code: prevent long identifiers from breaking layout */
-  .doc-article-body :not(pre) > code {
-    word-break: break-all;
-  }
-
-  /* Callouts: tighter on mobile */
-  .doc-callout {
-    padding: 10px 12px;
-    font-size: 12px;
-  }
-}
-
-/* ── Previous / next: never wider than the column ──
- * A long title on a nowrap button pushed the page sideways below
- * ~900px (the layout viewport grew to fit, so a phone zoomed out).
- * Below the two-column breakpoint the buttons stack, full width, and
- * their labels wrap. */
-@media (max-width: 900px) {
-  .doc-prev-next {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .doc-prev-next > span:empty {
-    display: none;
-  }
-
-  .doc-prev-next button {
-    width: 100%;
-    min-width: 0;
-    height: auto;
-    min-height: var(--base-size-44);
-    padding-block: var(--base-size-8);
-  }
-
-  .doc-prev-next button:last-child:not(:first-child) {
-    justify-content: flex-end;
-  }
-
-  .doc-prev-next button [class*="ButtonContent"] {
-    flex: 1 1 auto;
-    min-width: 0;
-    grid-template-columns: min-content minmax(0, 1fr) min-content;
-  }
-
-  .doc-prev-next button [class*="Label"] {
-    white-space: normal;
-    text-align: left;
-  }
-
-  .doc-prev-next button:last-child:not(:first-child) [class*="Label"] {
-    text-align: right;
-  }
-}
-
-/* ── On this page, for narrow screens ──
- * The right-hand table of contents is hidden below 900px; this is the
- * same list as a collapsed disclosure above the article. */
-.doc-toc-mobile {
-  display: none;
-}
-
-@media (max-width: 900px) {
-  .doc-toc-mobile {
-    display: block;
-    border: var(--borderWidth-thin, 0.0625rem) solid var(--borderColor-default);
-    border-radius: var(--borderRadius-medium, var(--base-size-6));
-  }
-
-  .doc-toc-mobile summary {
-    display: flex;
-    align-items: center;
-    gap: var(--base-size-8);
-    min-height: var(--base-size-44);
-    padding: 0 var(--base-size-12);
-    cursor: pointer;
-    list-style: none;
-    font-size: var(--text-body-size-medium);
-    font-weight: 600;
-    color: var(--fgColor-muted);
-  }
-
-  /* The version selector is a finger-sized tap target on a phone. The
-     descendant selector outranks the base `.doc-version-select` rule,
-     which is declared later in the file. */
-  .doc-version-selector .doc-version-select {
-    min-height: var(--base-size-44);
-  }
-
-  /* And the not-found page's way back, which an old version's link to an
-     article it did not have lands on. */
-  .doc-not-found a {
-    min-height: var(--base-size-44);
-  }
-
-  /* So is the old-version banner's link to the latest docs. */
-  .doc-version-banner a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--base-size-44);
-  }
-
-  .doc-toc-mobile summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .doc-toc-mobile summary::after {
-    content: '';
-    margin-left: auto;
-    width: var(--base-size-8);
-    height: var(--base-size-8);
-    border-right: var(--borderWidth-thick) solid currentColor;
-    border-bottom: var(--borderWidth-thick) solid currentColor;
-    transform: rotate(45deg) translateY(-0.125rem);
-    transition: transform 0.15s;
-  }
-
-  .doc-toc-mobile[open] summary::after {
-    transform: rotate(-135deg) translateY(-0.125rem);
-  }
-
-  .doc-toc-mobile ol {
-    list-style: none;
-    margin: 0;
-    padding: 0 0 var(--base-size-6);
-    border-top: var(--borderWidth-thin, 0.0625rem) solid var(--borderColor-muted);
-  }
-
-  .doc-toc-mobile a {
-    display: flex;
-    align-items: center;
-    min-height: var(--base-size-44);
-    padding: 0 var(--base-size-12);
-    font-size: 0.9375rem;
-    color: var(--fgColor-default);
-    text-decoration: none;
-  }
-}
-
-/* ── Phones (docs) ──
- * Readable sizes, tables that scroll inside their own box with a
- * shadow at the edge that still has more, and tap targets of 44px. */
-@media (max-width: 640px) {
-  .docs-public-wrapper {
-    padding: var(--base-size-8) var(--base-size-16) var(--base-size-32);
-  }
-
-  .doc-article-body {
-    font-size: 0.9375rem;
-  }
-
-  .doc-callout {
-    font-size: var(--text-body-size-medium);
-  }
-
-  .doc-article-body pre,
-  .doc-article-body pre code {
-    font-size: 0.8125rem;
-  }
-
-  /* Break a long identifier only when it cannot fit on a line of its
-     own, instead of at every line end. */
-  .doc-article-body :not(pre) > code {
-    word-break: normal;
-    overflow-wrap: anywhere;
-  }
-
-  /* The table scrolls; its cells keep whole words. */
-  .doc-article-body table {
-    width: max-content;
-    max-width: 100%;
-    font-size: var(--text-body-size-medium);
-    background:
-      linear-gradient(to right, var(--bgColor-default) 30%, transparent) left / var(--base-size-24) 100% no-repeat local,
-      linear-gradient(to left, var(--bgColor-default) 30%, transparent) right / var(--base-size-24) 100% no-repeat local,
-      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.18), transparent) left / var(--base-size-12) 100% no-repeat scroll,
-      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.18), transparent) right / var(--base-size-12) 100% no-repeat scroll;
-  }
-
-  .doc-article-body th,
-  .doc-article-body td {
-    min-width: 7em;
-    max-width: 24em;
-    word-break: normal;
-    overflow-wrap: normal;
-    vertical-align: top;
-  }
-
-  /* An identifier in a table stays on one line; the table scrolls. */
-  .doc-article-body td code,
-  .doc-article-body th code {
-    white-space: nowrap;
-    overflow-wrap: normal;
-  }
-
-  .doc-breadcrumbs a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--base-size-44);
-    min-width: var(--base-size-44);
-  }
-
-  .docs-search,
-  .docs-search input {
-    min-height: var(--base-size-44);
-  }
-}
-
-/* ── Version selector and "not latest" banner (Phase 2) ───────────── */
+/* ── The version: a pill, and a line when it is an old one ── */
 
 .doc-version-selector {
   display: inline-flex;
   align-items: center;
-  gap: var(--base-size-8, 8px);
   white-space: nowrap;
 }
 
+/* The pill says it; the select keeps its name for screen readers. */
 .doc-version-selector-label {
-  font-size: var(--text-body-size-small, 12px);
-  color: var(--fgColor-muted);
+  display: none;
 }
 
 .doc-version-select {
-  min-height: var(--base-size-32, 32px);
-  /* The native select arrow sits flush to the border and ignores padding, so
-     draw our own chevron and leave real room to its right. */
-  padding: var(--base-size-4, 4px) var(--base-size-28, 28px) var(--base-size-4, 4px) var(--base-size-8, 8px);
-  font: inherit;
-  font-size: var(--text-body-size-small, 12px);
-  color: var(--fgColor-default);
-  background-color: var(--bgColor-default, #fff);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%238b949e' d='M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--base-size-8, 8px) center;
-  background-size: var(--base-size-16, 16px);
-  border: var(--borderWidth-thin, 1px) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium, 6px);
-  cursor: pointer;
+  min-height: 2.5rem;
+  /* The native arrow ignores padding, so the chevron is drawn here. */
+  padding: 0 var(--base-size-40) 0 var(--base-size-16);
   appearance: none;
   -webkit-appearance: none;
+  border: 0;
+  border-radius: var(--borderRadius-full);
+  background: var(--ap-band)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%238b949e' d='M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E")
+    no-repeat right var(--base-size-16) center / var(--base-size-16);
+  color: var(--fgColor-default);
+  font: inherit;
+  font-size: var(--text-body-size-medium);
+  cursor: pointer;
 }
 
 .doc-version-banner {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--base-size-4) var(--base-size-16);
   align-items: center;
-  gap: var(--base-size-8, 8px) var(--base-size-16, 16px);
-  padding: var(--base-size-12, 12px) var(--base-size-16, 16px);
-  font-size: var(--text-body-size-small, 13px);
-  color: var(--fgColor-default);
-  background-color: var(--bgColor-attention-muted, #fff8c5);
-  border: var(--borderWidth-thin, 1px) solid var(--borderColor-attention-emphasis, #d4a72c);
-  border-radius: var(--borderRadius-medium, 6px);
+  padding: var(--base-size-8) var(--base-size-24);
+  border-radius: 1.125rem;
+  background-color: var(--bgColor-attention-muted);
+  text-align: left;
+}
+
+.docs-hero .doc-version-banner {
+  margin-top: var(--base-size-24);
 }
 
 .doc-version-banner a {
-  color: var(--fgColor-accent, #1f6feb);
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--igni-orange-text);
 }
 
-/*
- * The Python | TypeScript switcher's toggle, over a paired code example.
- * Primer draws it as a list, so the article's list indent and spacing are
- * taken back off it. On a phone its buttons are a tap target, each at least
- * the 40px minimum the mobile-layout test enforces, and the control grows
- * with them rather than letting the selected one spill out — written as
- * size tokens, not literals, so the primitives budget stays at zero.
- */
-.code-group {
-  margin-block: var(--base-size-16) 0;
+.dx .doc-breadcrumbs {
+  color: var(--fgColor-muted);
 }
 
-.code-group-toggle ul {
-  padding-inline-start: 0;
-  margin: 0;
-  list-style: none;
+.dx .doc-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--fgColor-muted);
+  text-decoration: none;
 }
 
-.code-group-toggle li,
-.code-group-toggle li + li {
-  margin-block: 0;
+.dx .doc-breadcrumbs a:hover {
+  color: var(--igni-orange-text);
+}
+
+.docs-hero .doc-breadcrumbs,
+.docs-hero .doc-breadcrumbs ol {
+  display: flex;
+  justify-content: center;
+}
+
+.doc-not-found a {
+  min-height: var(--base-size-44);
+}
+
+/* ── Narrower ── */
+
+/* Between the text and its contents there is no room for a long name. */
+@media (max-width: 75rem) {
+  .doc-article-layout .doc-article-body td:first-child code {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 56.25rem) {
+  .doc-article-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .doc-toc {
+    display: none;
+  }
+
+  .doc-toc-mobile {
+    display: block;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .docs-category-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 48rem) {
-  .code-group-toggle ul {
-    block-size: auto;
+  /* A table scrolls in its own box, with a shadow at the edge that has more. */
+  .doc-article-body table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    background:
+      linear-gradient(to right, var(--ap-page) 30%, transparent) left / var(--base-size-24) 100% no-repeat local,
+      linear-gradient(to left, var(--ap-page) 30%, transparent) right / var(--base-size-24) 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.18), transparent) left / var(--base-size-12) 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.18), transparent) right / var(--base-size-12) 100% no-repeat scroll;
   }
 
-  .code-group-toggle button {
-    min-block-size: var(--base-size-40);
-    min-inline-size: var(--base-size-40);
+  .doc-article-body :is(th, td) {
+    min-width: 7em;
+    max-width: 24em;
   }
+
+  /* An identifier stays on one line; the table scrolls. */
+  .doc-article-body :is(th, td) code {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 40rem) {
+  .dx .doc-breadcrumbs a {
+    justify-content: center;
+    min-width: 2.5rem;
+  }
+
+  .dx {
+    --ap-gutter: var(--base-size-16);
+  }
+
+  .docs-public-wrapper {
+    padding-top: var(--base-size-16);
+  }
+
+  .product-grid,
+  .docs-card-grid,
+  .doc-prev-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-card {
+    min-height: 0;
+    padding: var(--base-size-24);
+  }
+
+  .product-card--sdk {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .product-card--sdk code {
+    align-self: flex-start;
+    margin-bottom: var(--base-size-24);
+    padding: var(--base-size-12) var(--base-size-20);
+    font-size: 0.9375rem;
+  }
+
+  .doc-prev-next .doc-next {
+    grid-column: auto;
+  }
+
+  .doc-article-body pre {
+    padding: var(--base-size-16);
+    font-size: 0.8125rem;
+  }
+}
+
+/* ── Python or TypeScript: the landing page's switch ── */
+
+.code-group {
+  margin-block: var(--base-size-24);
+}
+
+.code-group pre {
+  margin-block: var(--base-size-12) 0;
+}
+
+.dx-switch {
+  display: flex;
+  isolation: isolate;
+  width: fit-content;
+  padding: var(--base-size-4);
+  border-radius: var(--borderRadius-full);
+  background-color: color-mix(in srgb, var(--fgColor-default) 8%, transparent);
+}
+
+.dx-switch button {
+  position: relative;
+  min-height: 2.5rem;
+  padding: 0 var(--base-size-20);
+  border: 0;
+  background: none;
+  color: var(--fgColor-default);
+  font: inherit;
+  font-size: var(--text-body-size-medium);
+  cursor: pointer;
+}
+
+.dx-switch button[aria-pressed='true'] {
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* It glides from the one to the other (tabMotion.ts). */
+.dx-switch button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--borderRadius-full);
+  background-color: var(--ap-picked);
+  box-shadow: var(--shadow-resting-small);
 }

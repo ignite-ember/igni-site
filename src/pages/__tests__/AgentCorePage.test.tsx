@@ -169,7 +169,7 @@ describe('it stays honest', () => {
       expect(img.getAttribute('src')).toMatch(/igni-claims-/)
       expect(img.getAttribute('alt')?.length).toBeGreaterThan(40)
       // Each comes in the reader's theme.
-      expect(img.parentElement?.querySelector('source[media*="dark"]')?.getAttribute('srcset')).toMatch(/-dark/)
+      expect(img.parentElement?.querySelector('source')?.getAttribute('srcset')).toMatch(/-dark/)
     }
   })
 })
@@ -248,7 +248,7 @@ describe('it is built from the landing page’s pieces', () => {
   test('the four key figures sit in the landing’s stat row', () => {
     renderPage()
     const values = Array.from(document.querySelectorAll('.landing-stats .landing-stat-value')).map((e) => e.textContent)
-    expect(values).toEqual(['10–50 GiB', 'Until erased', '≈65%', '~30 ms'])
+    expect(values).toEqual(['10–50 GiB', 'Until erased', '~30 ms', '≈65%'])
   })
 
   test('the hero’s second line is the landing’s gradient', () => {
@@ -261,8 +261,32 @@ describe('it is built from the landing page’s pieces', () => {
     const sections = Array.from(document.querySelectorAll('section.cmp-section'))
     expect(sections).toHaveLength(12)
     sections.forEach((sec, i) => {
-      expect(sec.parentElement?.classList.contains('lp-band'), sec.id).toBe(i % 2 === 1)
+      expect(sec.parentElement?.classList.contains('ap-band'), sec.id).toBe(i >= 2 && i % 2 === 0)
     })
+  })
+})
+
+describe('it opens with the difference, not the money', () => {
+  test('no amount stands above the first section', () => {
+    renderPage()
+    const model = document.getElementById('model')!
+    const before = Array.from(document.querySelectorAll('main > *')).filter((e) => !e.contains(model) && e.compareDocumentPosition(model) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(before.length).toBeGreaterThan(1)
+    for (const e of before) expect(e.textContent).not.toMatch(/€/)
+  })
+
+  test('the stage says which figures are measured and which are AWS’s', () => {
+    renderPage()
+    const stage = document.querySelector('.ps')!
+    expect(stage.textContent).toMatch(/~30 ms/)
+    expect(stage.textContent).toMatch(/~2 s/)
+    expect(stage.querySelector('.ps-note')?.textContent).toBe('Illustration')
+  })
+
+  test('what counts against igni is not folded away', () => {
+    renderPage()
+    for (const id of ['aws-wins', 'choose', 'security']) expect(document.querySelector(`#${id} .cmp-disclosure`), id).toBeNull()
+    expect(document.querySelector('#model a[href="#aws-wins"]')).not.toBeNull()
   })
 })
 
@@ -426,6 +450,7 @@ describe('cost by usage', () => {
   test('the calculator recomputes both quotes as the inputs move, and fetches nothing', async () => {
     const user = userEvent.setup()
     renderPage()
+    await user.click(screen.getByRole('button', { name: 'Work it out for your own load' }))
     const total = (sel: string) => document.querySelector(sel)?.textContent
     expect(total('.cmp-calc-aws-total')).toBe('€107.9k')
     expect(total('.cmp-calc-igni-total')).toBe('€154–157k')
@@ -470,6 +495,7 @@ describe('cost by usage', () => {
     const user = userEvent.setup()
     renderPage()
     const q = (sel: string) => document.querySelector(sel)?.textContent
+    await user.click(screen.getByRole('button', { name: 'Work it out for your own load' }))
     const toggle = screen.getByRole('switch', { name: /Servers already bought/ })
     expect(toggle).toHaveAttribute('aria-checked', 'false')
     await user.click(toggle)
@@ -544,8 +570,8 @@ describe('the 200-person case buys its hardware once', () => {
     expect(t).toMatch(/GPU: 1 × GH200 \(Supermicro ARS-111GL-NHR\), bought once42\.4k–/)
     expect(t).toMatch(/a second, for GPU failover, is optional\s+\(\+€42\.4k once, then \+3\.4–7\.4k a year\)/)
     expect(t).toMatch(/igni: Fleet \+ servers \+ 1 GH200, first year \(hardware bought\)/)
-    expect(t).toMatch(/bought once \(≈€83\.7k\); after that igni costs about half of\s+AgentCore’s bill a year, and it has cost less in total from about month\s+17–26/)
-    expect(t).toMatch(/Usage above which igni costs less than AgentCore over 4 years, its hardware bought once/)
+    expect(t).toMatch(/igni costs about half of AgentCore’s bill each year after the first, and less in total from about month 17–26\. Its servers and GPU are bought once, for about €83\.7k/)
+    expect(t).toMatch(/Usage above which igni costs less than AgentCore over 4 years, hardware included/)
     expect(document.querySelector('#sources')?.textContent).toMatch(/Supermicro ARS-111GL-NHR with one GH200, €42,430 \(aiserver\.eu listing, checked 7 Nov 2026; VAT not stated\)/)
     expect(document.querySelector('#sources')?.textContent).not.toMatch(/does not convert/)
   })

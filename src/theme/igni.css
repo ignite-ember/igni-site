@@ -17,8 +17,7 @@
  * primitives.test.ts lists this file with that count.
  */
 
-[data-color-mode="light"][data-light-theme="light"],
-[data-color-mode="auto"][data-light-theme="light"] {
+[data-color-mode="light"][data-light-theme="light"] {
   --bgColor-default: #faf9f5;
   --bgColor-muted: #f1efe9;
   --bgColor-inset: #f1efe9;
@@ -33,18 +32,16 @@
   --igni-surface: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-color-mode][data-color-mode="auto"][data-dark-theme="dark"] {
-    --bgColor-default: #262624;
-    --bgColor-muted: #30302e;
-    --bgColor-inset: #1f1f1d;
-    --bgColor-emphasis: #3a3a37;
-    --overlay-bgColor: #30302e;
-    --fgColor-default: #f0efea;
-    --fgColor-muted: #b8b5ad;
-    --borderColor-default: #4a4a45;
-    --borderColor-muted: #3d3d39;
-    --borderColor-emphasis: #b8b5ad;
-    --igni-surface: #30302e;
-  }
+[data-color-mode="dark"][data-dark-theme="dark"] {
+  --bgColor-default: #262624;
+  --bgColor-muted: #30302e;
+  --bgColor-inset: #1f1f1d;
+  --bgColor-emphasis: #3a3a37;
+  --overlay-bgColor: #30302e;
+  --fgColor-default: #f0efea;
+  --fgColor-muted: #b8b5ad;
+  --borderColor-default: #4a4a45;
+  --borderColor-muted: #3d3d39;
+  --borderColor-emphasis: #b8b5ad;
+  --igni-surface: #30302e;
 }

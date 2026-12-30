@@ -111,13 +111,13 @@ describe('the product grid', () => {
     expect(await screen.findByTestId('arrived')).toHaveTextContent('sdk')
   })
 
-  test('every card is a focusable link, so the grid can be traversed', () => {
+  test('every card is a link, so the grid can be traversed', () => {
     renderPage()
-    const cards = Array.from(document.querySelectorAll('.doc-card'))
+    const cards = Array.from(document.querySelectorAll('.product-card'))
     expect(cards.length).toBeGreaterThan(0)
     for (const card of cards) {
-      expect(card.getAttribute('tabindex')).toBe('0')
-      expect(card.getAttribute('role')).toBe('link')
+      expect(card.tagName).toBe('A')
+      expect(card.getAttribute('href')).toMatch(/^\/docs\//)
     }
   })
 })

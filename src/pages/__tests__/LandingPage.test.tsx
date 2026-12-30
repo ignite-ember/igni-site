@@ -590,24 +590,25 @@ describe('the scenarios', () => {
   })
 
   test('the Fleet animation stops when it leaves the screen', async () => {
-    // It only exists on the Operations tab; switching away must clear
-    // its interval, or every visit leaves a timer running.
+    // Every department stays on the page, hidden, so switching away from
+    // Operations must clear its interval, or it runs where nobody sees it.
     const user = userEvent.setup()
     renderLanding()
     const clear = vi.spyOn(window, 'clearInterval')
 
     await user.click(screen.getByRole('tab', { name: /Operations/ }))
-    expect(document.querySelector('.lp-fleet')).not.toBeNull()
+    expect(document.querySelector('#lp-scn-panel .lp-fleet')?.closest('[hidden]')).toBeNull()
+    clear.mockClear()
     await user.click(screen.getByRole('tab', { name: /Engineering/ }))
 
-    expect(document.querySelector('.lp-fleet')).toBeNull()
+    expect(document.querySelector('#lp-scn-panel .lp-fleet')?.closest('[hidden]')).not.toBeNull()
     expect(clear).toHaveBeenCalled()
   })
 })
 
 describe('what an app adds to igni', () => {
   const marks = () =>
-    Array.from(document.querySelectorAll('.lp-zones-layer .lp-zone-n')).map((n) => n.textContent)
+    Array.from(document.querySelectorAll('.lp-zones-view:not([hidden]) .lp-zone-n')).map((n) => n.textContent)
 
   test('the switch moves between plain igni, the app\u2019s page and the app in a chat', async () => {
     const user = userEvent.setup()

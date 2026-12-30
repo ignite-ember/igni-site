@@ -1,0 +1,582 @@
+/* ── The phone stage (MobileStage.tsx) ────────────────────────────
+ *
+ * deviceStage.ts writes every size, position and opacity on the stage;
+ * this sheet holds only what does not move. Sizes are rem: a new sheet
+ * may hold no hex or px (primitives.test.ts).
+ */
+
+.ms {
+  --ms-paper: color-mix(in srgb, floralwhite 55%, whitesmoke);
+
+  container-type: inline-size;
+  margin: var(--base-size-24) 0 var(--base-size-80);
+}
+
+.ms-frame {
+  --ms-size: 0.965;
+
+  position: relative;
+  width: calc(100% * var(--ms-size));
+  margin-inline: auto;
+}
+
+.ms-stage {
+  position: relative;
+  aspect-ratio: 1120 / 640;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Up and down scroll the page; sideways is the stage's. */
+  touch-action: pan-y;
+}
+
+.ms-stage[data-held] {
+  cursor: grabbing;
+}
+
+.ms-stage {
+  isolation: isolate;
+}
+
+/* The device and its pages, which lean towards the pointer as one. */
+.ms-rig {
+  position: absolute;
+  inset: 0;
+}
+
+.ms-stage img {
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.ms-device,
+.ms-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  visibility: hidden;
+  will-change: translate;
+}
+
+.ms-device,
+.ms-leaf {
+  background-color: black;
+  box-shadow:
+    inset 0 0 0 var(--borderWidth-thick) color-mix(in srgb, white 30%, black),
+    0 0 0 var(--borderWidth-thin) color-mix(in srgb, white 12%, black);
+}
+
+/* A screen of the app. Aside, it casts the app's own shadow. */
+.ms-page {
+  overflow: hidden;
+  background-color: var(--ms-paper);
+  box-shadow: 0 0 2rem rgb(0 0 0 / calc(var(--ms-lift, 0) * 26%));
+}
+
+/* Ink over whatever page is beneath. */
+.ms-status {
+  z-index: 5;
+  background: none;
+  box-shadow: none;
+  mix-blend-mode: multiply;
+}
+
+.ms-beyond {
+  position: absolute;
+  /* As wide as the window, no taller than the stage: the tabs stay bright. */
+  inset: 0 -50vw;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ms-rim {
+  position: absolute;
+  top: 0;
+  left: 50vw;
+  box-sizing: border-box;
+  visibility: hidden;
+  border: var(--ms-edge, 0) solid black;
+  box-shadow:
+    inset 0 0 0 var(--borderWidth-thin) black,
+    0 0 0 var(--borderWidth-thick) color-mix(in srgb, white 30%, black),
+    0 0 0 200vmax rgb(0 0 0 / 58%);
+  will-change: translate;
+}
+
+/* The ask, cut from its screen: 10, 342 and 373 points across. */
+.ms-ask {
+  position: absolute;
+  top: calc(342 * var(--ms-point, 0rem));
+  left: calc(10 * var(--ms-point, 0rem));
+  overflow: hidden;
+  width: calc(373 * var(--ms-point, 0rem));
+  height: calc(370 * var(--ms-point, 0rem));
+  border-radius: calc(20 * var(--ms-point, 0rem));
+  box-shadow: 0 0 calc(30 * var(--ms-point, 0rem)) rgb(0 0 0 / 22%);
+  will-change: translate;
+}
+
+.ms-ask img {
+  position: absolute;
+  top: calc(-342 / 370 * 100%);
+  left: calc(-10 / 373 * 100%);
+  width: calc(393 / 373 * 100%);
+}
+
+/* In the capture the app's cat sits on this edge: cover its feet. */
+.ms-ask::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(312 * var(--ms-point, 0rem));
+  width: calc(38 * var(--ms-point, 0rem));
+  height: calc(4 * var(--ms-point, 0rem));
+  border-top: calc(0.75 * var(--ms-point, 0rem)) solid color-mix(in srgb, white 88%, black);
+  background-color: white;
+}
+
+/* The Duo in 3D. */
+.ms-duo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Files, over the terminal: a tap on its tab swaps them, as in the app. */
+.ms-files {
+  position: absolute;
+  inset: 0;
+}
+
+.ms-files[data-at='terminal'] {
+  visibility: hidden;
+}
+
+/* The right half, above the bar at its foot. In points: 446, 556, 444. */
+.ms-files-pages {
+  position: absolute;
+  top: 0;
+  left: calc(446 * var(--ms-point, 0rem));
+  overflow: hidden;
+  width: calc(444 * var(--ms-point, 0rem));
+  height: calc(556 * var(--ms-point, 0rem));
+}
+
+.ms-files-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--ms-paper);
+}
+
+.ms-files-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The app's own push: 340 ms, on its own curve. */
+.ms-files-page[data-in] {
+  translate: 100% 0;
+  transition: translate 340ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ms-files-page[data-in='true'] {
+  translate: 0 0;
+}
+
+.ms-files-page--read > div:first-child {
+  transition: translate 850ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* The file's name stays, and what is read goes under it. */
+.ms-files-title {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  height: calc(86 * var(--ms-point, 0rem));
+}
+
+.ms-files-status {
+  position: absolute;
+  top: calc(20.2 * var(--ms-point, 0rem));
+  left: calc(818.4 * var(--ms-point, 0rem));
+  width: calc(56 * var(--ms-point, 0rem));
+  mix-blend-mode: multiply;
+}
+
+.ms-files-status img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A finger. */
+.ms-finger {
+  position: absolute;
+  top: calc(-19 * var(--ms-point, 0rem));
+  left: calc(-19 * var(--ms-point, 0rem));
+  box-sizing: border-box;
+  width: calc(38 * var(--ms-point, 0rem));
+  height: calc(38 * var(--ms-point, 0rem));
+  border: var(--borderWidth-thin) solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  background-color: rgb(60 60 60 / 28%);
+  box-shadow: 0 0.1rem 0.6rem rgb(0 0 0 / 22%);
+  transition: translate 560ms cubic-bezier(0.3, 0, 0.2, 1), scale 160ms ease-out, opacity 260ms;
+}
+
+.ms-finger[data-touch='away'] {
+  opacity: 0;
+}
+
+.ms-finger[data-touch='down'] {
+  scale: 0.78;
+  background-color: rgb(60 60 60 / 46%);
+}
+
+.ms-terminal {
+  position: absolute;
+  top: 14.8%;
+  left: 51.4%;
+  overflow: hidden;
+  width: 47.6%;
+  color: color-mix(in srgb, black 84%, white);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: calc(13 * var(--ms-point, 0rem));
+  line-height: calc(19 * var(--ms-point, 0rem));
+  text-align: left;
+}
+
+.ms-line {
+  min-height: calc(19 * var(--ms-point, 0rem));
+  white-space: pre;
+}
+
+.ms-line--command::before {
+  content: 'payments-service % ';
+}
+
+/* The cursor, after the last thing written. */
+.ms-line--command:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background-color: color-mix(in srgb, orangered 80%, black);
+  vertical-align: text-bottom;
+}
+
+.ms-line--added::before {
+  content: ' + ';
+}
+
+.ms-line--added,
+.ms-line--good {
+  color: color-mix(in srgb, forestgreen 85%, black);
+}
+
+/* The camera on the Duo's cover. */
+.ms-leaf--front > div::after {
+  content: '';
+  position: absolute;
+  top: calc(28 * var(--ms-lock-point, 0rem));
+  right: calc(27 * var(--ms-lock-point, 0rem));
+  width: calc(34 * var(--ms-lock-point, 0rem));
+  height: calc(34 * var(--ms-lock-point, 0rem));
+  border-radius: 50%;
+  background-color: black;
+}
+
+.ms-lock-ask {
+  position: absolute;
+  top: calc(408 * var(--ms-lock-point, 0rem));
+  left: calc(18 * var(--ms-lock-point, 0rem));
+  width: calc(396 * var(--ms-lock-point, 0rem));
+}
+
+/* ── The foldable, opening ── */
+
+.ms-book {
+  z-index: 7;
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  perspective: 140rem;
+  perspective-origin: 50% 34%;
+}
+
+.ms-leaf {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: var(--ms-bezel);
+  border-radius: var(--ms-round);
+  /* No ring outside: it would draw a line across the other half. */
+  box-shadow: inset 0 0 0 var(--borderWidth-thick) color-mix(in srgb, white 30%, black);
+}
+
+.ms-leaf > div {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  border-radius: var(--ms-inner);
+}
+
+.ms-leaf--right {
+  transform: translateZ(0.02rem);
+  padding-left: 0;
+  border-top-left-radius: var(--ms-spine);
+  border-bottom-left-radius: var(--ms-spine);
+}
+
+.ms-leaf--right > div {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.ms-body,
+.ms-slab,
+.ms-spine {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.ms-body {
+  inset: 0;
+}
+
+/* Each half: metal from its inner face (0) to its outer one. */
+.ms-slab {
+  inset: 0 0 0 50%;
+  transform-origin: left center;
+}
+
+.ms-metal {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ms-spine) var(--ms-round) var(--ms-round) var(--ms-spine);
+  background-color: color-mix(in srgb, white 21%, black);
+}
+
+/* The ground edge catches the light. */
+.ms-metal:first-child,
+.ms-metal:nth-child(14) {
+  background-color: color-mix(in srgb, white 42%, black);
+}
+
+/* The half that stays lies the other way: its inner face is on top. */
+.ms-slab--base > .ms-metal {
+  translate: 0 0 calc(-1 * var(--ms-thick));
+}
+
+/* Folded, the spine stands beside both halves; open, it is behind them. */
+.ms-spine {
+  top: 0.8%;
+  right: 50%;
+  bottom: 0.8%;
+  width: calc(var(--ms-thick) * 0.42);
+  transform-origin: right center;
+}
+
+.ms-spine > .ms-metal {
+  border-radius: calc(var(--ms-thick) * 0.2) 0 0 calc(var(--ms-thick) * 0.2);
+  background-color: color-mix(in srgb, white 17%, black);
+}
+
+.ms-spine > .ms-metal:nth-child(n + 15) {
+  translate: 0 0 calc(-1 * var(--ms-thick));
+}
+
+.ms-leaf--front,
+.ms-leaf--left {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Along the hinge the cover is as square as the half beneath it. */
+.ms-leaf--front,
+.ms-leaf--front > div {
+  border-top-left-radius: var(--ms-spine);
+  border-bottom-left-radius: var(--ms-spine);
+}
+
+.ms-leaf--left {
+  /* Over the hinge by a hair, so no metal shows between the halves. */
+  left: -0.07rem;
+  padding-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  transform: translateZ(-0.02rem) rotateY(180deg);
+}
+
+.ms-leaf--left > div {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.ms-leaf--front {
+  transform: translateZ(calc(var(--ms-thick) + 0.02rem));
+}
+
+/* A screen that is out is black. */
+.ms-leaf > div {
+  background-color: black;
+}
+
+.ms-leaf--front > div {
+  opacity: var(--ms-outer, 1);
+}
+
+.ms-leaf--right .ms-both {
+  opacity: var(--ms-inner-lit, 1);
+}
+
+.ms-leaf--left .ms-both {
+  opacity: var(--ms-turned-lit, 1);
+}
+
+/* Out of focus, most of all at the edge that has furthest to go. */
+.ms-leaf--left .ms-blurred {
+  opacity: calc(var(--ms-turned-lit, 1) * (1 - var(--ms-focus, 1)));
+  mask-image: linear-gradient(to right, black 18%, transparent 50%);
+}
+
+.ms-blurred img {
+  filter: blur(0.6rem);
+}
+
+/* Each half shows its half of the open screen. */
+.ms-both {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  height: 100%;
+}
+
+.ms-leaf--left .ms-both {
+  left: 0;
+}
+
+.ms-leaf--right .ms-both {
+  right: 0;
+}
+
+/* Pages slide past the phone's edge, not past the section's: there they
+   fade out, or on a phone reach the edge of its screen. */
+.ms {
+  overflow-x: clip;
+}
+
+@media (min-width: 64rem) {
+  .ms {
+    margin-inline: calc(-1 * var(--base-size-40));
+    padding-inline: var(--base-size-40);
+    mask-image: linear-gradient(to right, transparent, black var(--base-size-40), black calc(100% - var(--base-size-40)), transparent);
+  }
+}
+
+.ms-notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ms-notes ul {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-notes li {
+  position: absolute;
+  color: var(--fgColor-muted);
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.ms-notes strong {
+  display: block;
+  margin-bottom: var(--base-size-4);
+  color: var(--fgColor-default);
+  font-size: 1.375rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+.ms-titles {
+  display: grid;
+  margin: var(--base-size-24) 0 var(--base-size-20);
+}
+
+.ms-notes ul,
+.ms-titles h4 {
+  visibility: hidden;
+}
+
+.ms-titles h4 {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+/* On a phone the parts lie over the device, and their words go below. */
+@container (max-width: 39.99rem) {
+  .ms-stage {
+    aspect-ratio: 360 / 530;
+  }
+
+  .ms-frame {
+    --ms-size: 1;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ms-titles {
+    margin-bottom: var(--base-size-4);
+  }
+
+  .ms-notes {
+    position: static;
+    order: 1;
+    display: grid;
+    margin-bottom: var(--base-size-20);
+  }
+
+  .ms-notes ul {
+    position: static;
+    grid-area: 1 / 1;
+  }
+
+  .ms-notes li {
+    position: static;
+    width: auto !important;
+    padding-top: var(--base-size-4);
+    text-align: center;
+  }
+
+  .ms-notes strong {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .ms-notes strong::after {
+    content: '.';
+  }
+}

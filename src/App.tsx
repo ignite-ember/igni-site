@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { BaseStyles, ThemeProvider } from "@primer/react";
+import { useTheme } from "./theme/theme";
 import { LandingPage } from "./pages/LandingPage";
 import { ProductPage } from "./pages/ProductPage";
 import { DownloadPage } from "./pages/DownloadPage";
@@ -11,6 +13,7 @@ import { AgentCorePage } from "./pages/AgentCorePage";
 import { SdkLandingPage } from "./pages/SdkLandingPage";
 import { SdkArticlePage } from "./pages/SdkArticlePage";
 import { SdkFirstSegment, SdkSecondSegment } from "./pages/SdkRoutes";
+import { DocsLayout } from "./docs/DocsLayout";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { LEGACY_REDIRECTS, docPackage, isKnownVersion } from "./docs/docsManifest";
 
@@ -39,6 +42,11 @@ function DocSecondSegment() {
   return <DocArticlePage package={pkg} slug={seg} />;
 }
 
+/** Primer in the page's theme (src/theme/theme.ts). */
+function Themed({ children }: { children: ReactNode }) {
+  return <ThemeProvider colorMode={useTheme() === 'dark' ? 'night' : 'day'}>{children}</ThemeProvider>
+}
+
 /**
  * The public site — what igni.sh (and ignite-ember.sh) serves.
  *
@@ -55,7 +63,7 @@ function DocSecondSegment() {
  */
 export default function App() {
   return (
-    <ThemeProvider colorMode="auto">
+    <Themed>
       <BaseStyles>
         <BrowserRouter>
           {/* A new page opens at its own top, not where the last one
@@ -75,6 +83,7 @@ export default function App() {
             {/* The documentation, per package (Phase 1 of the docs
             versioning plan): a product grid at /docs, then each
             package's own index and its articles. */}
+            <Route element={<DocsLayout />}>
             <Route path="docs" element={<DocsPage />} />
             {/* The SDKs' documentation, generated in igni-sdk and
             copied into src/docs/sdk/<version>/ (scripts/sync-docs.mjs
@@ -109,6 +118,7 @@ export default function App() {
             <Route path="docs/:package" element={<DocPackagePage />} />
             <Route path="docs/:package/:seg" element={<DocSecondSegment />} />
             <Route path="docs/:package/:version/:slug" element={<DocArticlePage />} />
+            </Route>
             {/* Unlisted: nothing links here, it is absent from
             the sitemap and disallowed in robots.txt. A
             finished page waiting on the decision to launch
@@ -137,6 +147,6 @@ export default function App() {
           </Routes>
         </BrowserRouter>
       </BaseStyles>
-    </ThemeProvider>
+    </Themed>
   );
 }

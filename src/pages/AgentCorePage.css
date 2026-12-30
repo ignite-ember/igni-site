@@ -1,27 +1,28 @@
 /* ── The AgentCore comparison page ────────────────────────────────
  *
- * Built from the landing page's own pieces — the hero with its gradient
- * line, the stat row, centred section heads, tinted bands alternating
- * with white, `lp-sec-card` cards, `lp-subhead`, `lp-note` — so it reads
- * as the same site. What is here is only what a comparison adds: its
- * figures, its tables and the two side colours.
- *
- * Every colour is a Primer token or one of those two: orange is igni, as
- * everywhere on the site; AgentCore is neutral grey, the colour the
- * landing page gives the thing igni is measured against.
+ * The landing page's look (LandingApple.css, ProductPage.css). What is here
+ * is only what a comparison adds: its figures, its tables and the two side
+ * colours. Orange is igni, as everywhere on the site; AgentCore is grey, the
+ * colour the site gives the thing igni is measured against.
  *
  * Every figure reflows to a phone; the wide text tables turn into
  * labelled blocks.
  */
 
 .lp-cmp {
-  --cmp-aws: var(--fgColor-muted);
-  --cmp-aws-soft: var(--bgColor-neutral-muted);
-  --cmp-igni: var(--lp-orange);
-  --cmp-igni-soft: var(--lp-orange-soft);
-  --cmp-igni-mid: color-mix(in srgb, var(--lp-orange) 45%, transparent);
-  /* The landing's big panels (the scenario and evaluation panels). */
-  --cmp-panel-radius: 1.25rem;
+  --cmp-aws: color-mix(in srgb, var(--fgColor-muted) 72%, transparent);
+  --cmp-aws-soft: color-mix(in srgb, var(--fgColor-default) 7%, transparent);
+  --cmp-igni: var(--ap-bright);
+  --cmp-igni-soft: color-mix(in srgb, var(--ap-bright) 10%, transparent);
+  --cmp-igni-mid: color-mix(in srgb, var(--ap-bright) 42%, transparent);
+  --cmp-panel-radius: var(--ap-radius);
+  /* What a panel stands on: raised from the page, white on the band. */
+  --cmp-surface: var(--ap-raised);
+  --borderColor-default: var(--ap-hairline);
+}
+
+.lp-cmp .ap-band {
+  --cmp-surface: var(--ap-card);
 }
 
 .lp-cmp code {
@@ -49,27 +50,95 @@
   font-weight: var(--base-text-weight-semibold);
 }
 
-/* ── Contents: the landing's pill tabs, as links ──────────────── */
+/* ── Contents: a quiet line of links under the figures ────────── */
 
 .cmp-toc {
-  max-width: 67.5rem;
-  margin: var(--base-size-48) auto 0;
-  padding: 0 var(--base-size-24);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--base-size-24);
+  justify-content: center;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 var(--ap-gutter) clamp(3rem, 6vw, 5rem);
 }
 
-.cmp-toc .lp-scn-tab {
+.cmp-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--fgColor-muted);
   text-decoration: none;
 }
 
-.cmp-toc .lp-scn-tab:hover {
-  border-color: var(--lp-orange);
+.cmp-toc a:hover {
+  color: var(--igni-orange-text);
+}
+
+/* ── The differences, a few words each ────────────────────────── */
+
+.cmp-diff {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(1.0625rem, 1.7vw, 1.3125rem);
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+
+.cmp-diff :is(th, td) {
+  width: 36%;
+  padding: var(--base-size-24) var(--base-size-24) var(--base-size-24) 0;
+  border-bottom: var(--borderWidth-thin) solid var(--ap-hairline);
+  text-align: left;
+  vertical-align: baseline;
+  text-wrap: balance;
+}
+
+.cmp-diff thead th {
+  padding-top: 0;
+  font-size: 1.375rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.cmp-diff thead th:last-child {
+  color: var(--igni-orange-text);
+}
+
+.cmp-diff tbody th,
+.cmp-diff tbody td:nth-child(2) {
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-normal);
+}
+
+.cmp-diff :is(tbody th, thead td) {
+  width: 28%;
+}
+
+.cmp-diff tbody td:last-child {
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* "Until erased" is long for a figure: all four a size smaller. */
+.lp-cmp .lp-stats .landing-stat-value {
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+}
+
+.cmp-toc {
+  margin-top: var(--base-size-48);
+}
+
+.lp-cmp .pp-aside {
+  text-align: center;
+}
+
+.lp-cmp :is(.pp-aside, .cmp-wrap, .cmp-close p) a:not([class]) {
+  color: var(--igni-orange-text);
 }
 
 /* ── Sections ─────────────────────────────────────────────────── */
 
 .lp-cmp .cmp-section {
   /* Clear the sticky nav when a contents link scrolls here. */
-  scroll-margin-top: var(--base-size-16);
+  scroll-margin-top: var(--base-size-32);
 }
 
 /* The heading is centred like the landing's; what follows reads
@@ -80,22 +149,16 @@
   text-align: left;
 }
 
-.cmp-wrap > .lp-subhead,
-.cmp-wrap > .cmp-desc {
+.cmp-wrap .lp-subhead,
+.cmp-wrap .cmp-desc {
   text-align: center;
 }
 
-.cmp-wrap > .lp-subhead {
+.cmp-wrap .lp-subhead {
   scroll-margin-top: var(--base-size-80);
 }
 
-/* A section with no intro leaves the same space under its heading as
-   an intro leaves under itself. */
-.lp-cmp .cmp-section .lp-h3-tight {
-  margin-bottom: var(--base-size-48) !important;
-}
-
-.landing--main .cmp-wrap > .cmp-desc {
+.lp-cmp .cmp-desc {
   margin-bottom: var(--base-size-32);
 }
 
@@ -110,14 +173,18 @@
   margin: 0 0 var(--base-size-16);
 }
 
+.cmp-note--center {
+  text-align: center;
+}
+
 .cmp-gap {
   margin-top: var(--base-size-24);
 }
 
 .cmp-inshort {
   max-width: 47.5rem;
-  margin: var(--base-size-40) auto 0;
-  font-size: var(--text-body-size-large);
+  margin: clamp(3rem, 6vw, 5rem) auto 0;
+  font-size: 1.1875rem;
   line-height: 1.65;
   text-align: center;
   color: var(--fgColor-muted);
@@ -127,15 +194,22 @@
   color: var(--fgColor-default);
 }
 
-/* ── Cards: the landing's lp-sec-card, one level deep ─────────── */
+/* ── Words side by side, no boxes ─────────────────────────────── */
 
 .cmp-grid {
   display: grid;
-  gap: var(--base-size-16);
+  gap: var(--base-size-48) clamp(2rem, 5vw, 4rem);
+  margin-block: var(--base-size-48);
 }
 
 .cmp-grid--2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* The two bills, one under the other: their lines need the width. */
+.cmp-cost-tables {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--base-size-24);
 }
 
 .cmp-grid--3 {
@@ -152,14 +226,15 @@
 
 .lp-cmp .lp-sec-card h4 {
   margin: 0 0 var(--base-size-12);
-  font-size: var(--text-body-size-large);
+  font-size: 1.375rem;
+  letter-spacing: -0.018em;
 }
 
 .lp-cmp .lp-sec-card p,
 .lp-cmp .lp-sec-card ul {
   margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.55;
   color: var(--fgColor-muted);
 }
 
@@ -183,12 +258,12 @@
   color: var(--igni-orange-text);
 }
 
-.cmp-card--aws {
-  border-top: var(--borderWidth-thicker) solid var(--cmp-aws);
-}
-
-.cmp-card--igni {
-  border-top: var(--borderWidth-thicker) solid var(--cmp-igni);
+/* Two sides that face each other: a line under each name. */
+.lp-cmp :is(.cmp-card--aws, .cmp-card--igni) h4 {
+  margin-bottom: var(--base-size-20);
+  padding-bottom: var(--base-size-16);
+  border-bottom: var(--borderWidth-thin) solid var(--ap-hairline);
+  font-size: 1.5rem;
 }
 
 .cmp-card-label {
@@ -196,8 +271,6 @@
   margin: 0 0 var(--base-size-8);
   font-size: var(--text-body-size-small);
   font-weight: var(--base-text-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--fgColor-muted);
 }
 
@@ -213,8 +286,6 @@
   margin-bottom: var(--base-size-4);
   font-size: var(--text-body-size-small);
   font-weight: var(--base-text-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .cmp-who--aws {
@@ -229,19 +300,21 @@
 
 .cmp-panel {
   margin: var(--base-size-24) 0;
-  padding: var(--base-size-32);
-  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  padding: clamp(1.5rem, 4vw, 3rem);
   border-radius: var(--cmp-panel-radius);
-  background-color: var(--bgColor-muted);
-}
-
-.lp-band .cmp-panel {
-  background-color: var(--bgColor-default);
+  background-color: var(--cmp-surface);
 }
 
 .cmp-panel > h4 {
   margin: 0 0 var(--base-size-8);
-  font-size: var(--text-title-size-medium);
+  font-size: 1.5rem;
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.cmp-panel > h4 + :is(.cmp-bars, .cmp-steps, .cmp-flow, .cmp-table-wrap) {
+  margin-top: var(--base-size-24);
 }
 
 .cmp-cap {
@@ -428,6 +501,15 @@
   color: var(--fgColor-muted);
 }
 
+.lp-cmp :is(.cmp-arch-box, .cmp-arch-services li, .cmp-flow-item) {
+  border-color: transparent;
+}
+
+.lp-cmp .cmp-flow-box:not(.cmp-flow-box--ext) {
+  border-color: transparent;
+  background-color: var(--cmp-aws-soft);
+}
+
 /* A week of one person's agent. */
 .cmp-week {
   display: flex;
@@ -602,7 +684,7 @@
 .cmp-bar-fill {
   display: block;
   height: 100%;
-  border-radius: var(--borderRadius-medium);
+  border-radius: var(--borderRadius-full);
 }
 
 .cmp-bar-fill--aws {
@@ -845,13 +927,15 @@
   display: block;
   width: 100%;
   height: auto;
-  border: var(--borderWidth-thin) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium);
+  border-radius: 1.125rem;
+  box-shadow: var(--ap-shadow);
 }
 
 .cmp-shot figcaption {
-  margin-top: var(--base-size-8);
-  font-size: var(--text-body-size-medium);
+  max-width: 44rem;
+  margin: var(--base-size-32) auto 0;
+  font-size: 1.0625rem;
+  text-align: center;
   line-height: 1.55;
   color: var(--fgColor-muted);
 }
@@ -1032,9 +1116,6 @@
 .cmp-steps li {
   display: flex;
   gap: var(--base-size-12);
-  padding: var(--base-size-12);
-  border: var(--borderWidth-thin) solid var(--cmp-igni-mid);
-  border-radius: var(--borderRadius-medium);
 }
 
 .cmp-steps li > div {
@@ -1046,7 +1127,7 @@
 
 .cmp-steps .lp-step-n {
   flex-shrink: 0;
-  background-color: var(--lp-orange);
+  background-color: var(--ap-bright);
 }
 
 /* A detail cell's status, in the at-a-glance dots. */
@@ -1065,12 +1146,19 @@
 
 /* Detail behind a button. */
 .cmp-disclosure {
-  margin-top: var(--base-size-24);
+  margin-top: var(--base-size-40);
+}
+
+.cmp-disclosure + .cmp-disclosure {
+  margin-top: var(--base-size-16);
+}
+
+.cmp-disclosure {
   text-align: center;
 }
 
 .cmp-disclosure > div {
-  margin-top: var(--base-size-24);
+  margin-block: var(--base-size-48);
   text-align: left;
 }
 
@@ -1090,9 +1178,6 @@
 /* ── Tables ───────────────────────────────────────────────────── */
 
 .cmp-table-wrap {
-  border: var(--borderWidth-thin) solid var(--borderColor-default);
-  border-radius: var(--lp-radius);
-  background-color: var(--bgColor-default);
   overflow-x: auto;
 }
 
@@ -1105,16 +1190,15 @@
 
 .cmp-table th,
 .cmp-table td {
-  padding: var(--base-size-12) var(--base-size-16);
+  padding: var(--base-size-16) var(--base-size-24) var(--base-size-16) 0;
   border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
   text-align: left;
   vertical-align: top;
 }
 
 .cmp-table thead th {
-  background-color: var(--bgColor-muted);
-  font-size: var(--text-body-size-small);
-  font-weight: var(--base-text-weight-semibold);
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-normal);
   color: var(--fgColor-muted);
 }
 
@@ -1122,14 +1206,19 @@
   border-bottom: 0;
 }
 
+.cmp-table .cmp-num + :is(th, td):not(.cmp-num) {
+  padding-left: var(--base-size-32);
+}
+
 .cmp-table .cmp-num {
+  padding-right: 0;
+  padding-left: var(--base-size-16);
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .cmp-total td {
-  background-color: var(--bgColor-muted);
   font-weight: var(--base-text-weight-semibold);
 }
 
@@ -1187,7 +1276,7 @@
 
 /* ── Narrower screens ─────────────────────────────────────────── */
 
-@media (max-width: 960px) {
+@media (max-width: 60rem) {
   .cmp-grid--3,
   .cmp-arch,
   .cmp-gpu {
@@ -1216,7 +1305,7 @@
 }
 
 /* A phone: one column, and every table as labelled blocks. */
-@media (max-width: 700px) {
+@media (max-width: 43.75rem) {
   .cmp-toc {
     padding: 0 var(--base-size-16);
   }
@@ -1228,7 +1317,41 @@
   }
 
   .cmp-panel {
-    padding: var(--base-size-16);
+    padding: var(--base-size-20);
+  }
+
+  /* The question over its two answers. */
+  .cmp-diff tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: var(--base-size-16);
+    border-bottom: var(--borderWidth-thin) solid var(--ap-hairline);
+  }
+
+  .cmp-diff thead tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cmp-diff thead td {
+    display: none;
+  }
+
+  .cmp-diff tbody :is(th, td) {
+    width: auto;
+    padding: 0 var(--base-size-12) 0 0;
+    border: 0;
+  }
+
+  .cmp-diff thead th {
+    width: auto;
+    padding-bottom: var(--base-size-12);
+  }
+
+  .cmp-diff tbody th {
+    grid-column: 1 / -1;
+    padding-bottom: var(--base-size-4);
+    font-size: var(--text-body-size-medium);
   }
 
   .cmp-week-row {
@@ -1318,8 +1441,8 @@
 
   .cmp-cov .cmp-has-label {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    width: var(--borderWidth-thin);
+    height: var(--borderWidth-thin);
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
@@ -1359,7 +1482,7 @@
 }
 
 /* ── Phones, 2026-11-03 ───────────────────────────────────────── */
-@media (max-width: 640px) {
+@media (max-width: 40rem) {
   /* "Software, not a service: CRA evidence in build" broke inside its
      words ("Softwar e") in a column var(--base-size-80) wide. The note now goes under
      its dot and keeps whole words. */
@@ -1396,15 +1519,60 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* AgentCore's quote in the page's neutral side colour, not igni's orange. */
-.cmp-calc-quote--aws {
-  border-color: var(--borderColor-default);
-  background: var(--bgColor-default);
+/* The estimator's controls without its boxes: one panel for what goes in,
+   one for each bill. */
+.lp-cmp .lp-est {
+  gap: var(--base-size-16);
+  max-width: none;
+}
+
+.lp-cmp :is(.lp-est-controls, .cmp-calc-quote) {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: 0;
+  border-radius: var(--ap-radius);
+  background: var(--cmp-surface);
   box-shadow: none;
 }
 
-.cmp-calc-quote--aws .lp-est-quote-kicker {
-  color: var(--cmp-aws);
+.lp-cmp .lp-est-field {
+  --est-accent: var(--ap-bright);
+}
+
+.lp-cmp .lp-est-big {
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.lp-cmp :is(.lp-est-preset, .lp-est-seg-btn) {
+  border: 0;
+  border-radius: 1.125rem;
+  background-color: var(--cmp-aws-soft);
+}
+
+.lp-cmp .lp-est-preset--on,
+.lp-cmp .lp-est-seg-btn--on {
+  background-color: var(--fgColor-default);
+  color: var(--bgColor-default);
+}
+
+.lp-cmp :is(.lp-est-preset--on, .lp-est-seg-btn--on) span {
+  color: inherit;
+}
+
+.lp-cmp .lp-est-seg-unit {
+  font-size: 1.0625rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.lp-cmp .lp-est-quote-kicker {
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lp-cmp .cmp-calc-quote--aws .lp-est-quote-kicker {
+  color: var(--fgColor-default);
 }
 
 .cmp-calc-quote--aws .lp-est-total strong {

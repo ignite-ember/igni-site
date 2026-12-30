@@ -1,8 +1,18 @@
 <!doctype html>
-<html lang="en" data-color-mode="auto" data-light-theme="light" data-dark-theme="dark">
+<html lang="en" data-color-mode="light" data-light-theme="light" data-dark-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Light or dark, before the first paint (src/theme/theme.ts). -->
+    <script>
+      (function () {
+        var kept = null;
+        try { kept = localStorage.getItem('igni-theme'); } catch (e) {}
+        var dark = kept === 'dark' || (kept !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.colorMode = dark ? 'dark' : 'light';
+      })();
+    </script>
 
     <!-- Google Analytics (prod only) -->
     <script>
@@ -18,8 +28,8 @@
       }
     </script>
 
-    <title>igni — AI agents that run inside your network</title>
-    <meta name="description" content="igni is AI agent software that runs inside your network, air-gapped or on dedicated GPUs you rent. Ignite Ember hosts nothing and has no route into your network. The base is free under Apache-2.0, and paid modules are sold separately from €8k a year with nothing metered." />
+    <title>igni — The agentic platform for AI-driven enterprises</title>
+    <meta name="description" content="igni is the agentic platform that runs inside your network, on your own servers and encrypted with your own keys, air-gapped if you want. Ignite Ember hosts nothing and has no route into your network. The base is free under Apache-2.0, and paid modules are annual licences with nothing metered." />
     <meta name="keywords" content="self-hosted AI agents, on-premise AI platform, air-gapped AI, regulated organisations, CodeIndex, DocChain, Fleet, domain model training, DORA exit plan" />
 
     <!-- Canonical -->
@@ -33,20 +43,20 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://igni.sh/" />
-    <meta property="og:title" content="igni — AI agents that run inside your network" />
-    <meta property="og:description" content="Agents for every team and models trained on your own data, inside your network. Ignite Ember hosts nothing. The base is free under Apache-2.0; paid modules from €8k a year, nothing metered." />
+    <meta property="og:title" content="igni — The agentic platform for AI-driven enterprises" />
+    <meta property="og:description" content="On your own servers, encrypted with your own keys. Agents for every team, and models trained on your data, which no AI vendor sees, Ignite Ember included." />
     <meta property="og:image" content="https://igni.sh/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="igni — AI agents that run inside your network. Air-gapped, or on dedicated GPUs you rent; Ignite Ember hosts nothing and has no route in. Free Apache-2.0 base, modules from €8k a year, nothing metered." />
+    <meta property="og:image:alt" content="igni, the agentic platform for AI-driven enterprises. On your own servers, encrypted with your own keys. Agents for every team, and models trained on your data, which no AI vendor sees, Ignite Ember included. Beside the words, igni’s orange cat on its pillow." />
     <meta property="og:site_name" content="igni" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="igni — AI agents that run inside your network" />
-    <meta name="twitter:description" content="Agents for every team and models trained on your own data, inside your network. The base is free under Apache-2.0; paid modules from €8k a year, nothing metered." />
+    <meta name="twitter:title" content="igni — The agentic platform for AI-driven enterprises" />
+    <meta name="twitter:description" content="On your own servers, encrypted with your own keys. Agents for every team, and models trained on your data, which no AI vendor sees, Ignite Ember included." />
     <meta name="twitter:image" content="https://igni.sh/og-image.png" />
-    <meta name="twitter:image:alt" content="igni — AI agents that run inside your network. Air-gapped, or on dedicated GPUs you rent; Ignite Ember hosts nothing and has no route in. Free Apache-2.0 base, modules from €8k a year, nothing metered." />
+    <meta name="twitter:image:alt" content="igni, the agentic platform for AI-driven enterprises. On your own servers, encrypted with your own keys. Agents for every team, and models trained on your data, which no AI vendor sees, Ignite Ember included. Beside the words, igni’s orange cat on its pillow." />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -57,7 +67,7 @@
       "url": "https://igni.sh",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "macOS, Windows, Linux",
-      "description": "AI agent software that runs inside your network, air-gapped or on dedicated GPUs you rent: agents for every team and models trained on your own data. Ignite Ember hosts nothing and has no route into your network.",
+      "description": "The agentic platform that runs inside your network, on your own servers, air-gapped or on dedicated GPUs you rent: agents for every team and models trained on your own data. Ignite Ember hosts nothing and has no route into your network.",
       "offers": [
         {
           "@type": "Offer",
@@ -69,9 +79,7 @@
         {
           "@type": "Offer",
           "name": "Paid modules",
-          "price": "8000",
-          "priceCurrency": "EUR",
-          "description": "CodeIndex, DocChain, Fleet, the Factory and Autopilot, each a flat annual licence set by how many people use it, from €8k a year excluding VAT. Nothing is metered."
+          "description": "CodeIndex, DocChain, Fleet, the Factory and Autopilot, each a flat annual licence set by how many people use it. Nothing is metered."
         }
       ]
     }
@@ -87,8 +95,8 @@
         describes a product you no longer sell is worse than none.
       -->
       <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">
-      <h1>igni — AI agents that run inside your network</h1>
-      <p>igni is the AI platform regulated organisations can actually run: agents for every team and models trained on your own data, while no AI vendor sees or holds your code, data or models, Ignite Ember included. The base is free under Apache-2.0. Paid modules start at €8k a year, and each can be evaluated free for 30 days, or 60 with your integrator.</p>
+      <h1>igni — The agentic platform for AI-driven enterprises</h1>
+      <p>igni is the AI platform regulated organisations can actually run: agents for every team and models trained on your own data, while no AI vendor sees or holds your code, data or models, Ignite Ember included. The base is free under Apache-2.0. Paid modules are annual licences, and each can be evaluated free for 30 days, or 60 with your integrator.</p>
 
       <h2>Inside your network</h2>
       <p>igni runs on GPUs you own, or dedicated GPUs you rent, and starts on one GPU. It runs air-gapped with no outbound connections of its own, and Ignite Ember has no route into your network. Models built from your data have no licence key and no expiry. One installation serves every person and every app.</p>
@@ -98,10 +106,10 @@
 
       <h2>Modules, each an annual licence</h2>
       <ul>
-        <li><a href="/codeindex">CodeIndex</a> — answers and reviews from a map of your code. €12k a year for up to 50 developers.</li>
-        <li><a href="/docchain">DocChain</a> — a document graph that rebuilds when a source changes. €8k a year for up to 50 people; readers are free.</li>
-        <li><a href="/fleet">Fleet</a> — a cloud agent in an isolated VM for every person and app. €10k a year for up to 50 people, with as many apps; local agents are free.</li>
-        <li><a href="/factory">Factory</a> — domain models trained on your data, and yours to keep. €40k a year for any number of models. Autopilot, on top, from €10k a year for up to 50 people.</li>
+        <li><a href="/codeindex">CodeIndex</a> — answers and reviews from a map of your code.</li>
+        <li><a href="/docchain">DocChain</a> — a document graph that rebuilds when a source changes. Readers are free.</li>
+        <li><a href="/fleet">Fleet</a> — a cloud agent in an isolated VM for every person and app. Local agents are free.</li>
+        <li><a href="/factory">Factory</a> — domain models trained on your data, and yours to keep. Autopilot, on top, improves them from your users' conversations.</li>
       </ul>
 
       <h2>One installation, four departments</h2>
@@ -114,7 +122,7 @@
       <p>Everyone works in the igni desktop app, and developers can also use a CLI. Your developers or your integrator can build apps into it with the igni SDKs, adding pages, tools, agents, commands and settings. Each app runs on your servers, and an administrator approves it before anyone receives it.</p>
 
       <h2>Pricing</h2>
-      <p>A flat annual fee per module, set by how many people use it: the price per person falls as you grow, and from 3,000 people it is one flat fee. People who only read a module's output are not counted, and neither are agents or tokens. Nothing is metered. List prices in EUR per year, excluding VAT; your integrator quotes the final price.</p>
+      <p>A flat annual fee per module, set by how many people use it: the price per person falls as you grow, and from 3,000 people it is one flat fee. People who only read a module's output are not counted, and neither are agents or tokens. Nothing is metered. Your integrator quotes the price.</p>
 
       <h2>How you buy</h2>
       <p>Try it free: the Apache-2.0 base and every paid module on evaluation, with nothing to sign. Pilot it in production for up to 90 days with no licence fee, against success criteria you agree in writing; the order lapses if they are not met. The annual licence starts only when the criteria are met.</p>

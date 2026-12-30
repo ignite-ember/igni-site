@@ -6,7 +6,7 @@ Every term igni uses, and what it means here. Where a word means more than one t
 
 **igni-core** — the Python package that holds the backend, the `igni` command and the decisions service. It is the package's canonical name. The monolith it came from was distributed as `ignite-ember` and imported as `ember_code`; the split renamed the distribution to `igni-core` and the module to `igni_core`, so every import says `igni_core` now. The rename landed in 1.0.4, the first post-split release; the current release is 1.0.21, on PyPI as `igni-core`.
 
-**ignite-ember** — the package's former name. Up to 1.0.3 it was the monolith whose module is `ember_code`. On PyPI it is now an alias package — metadata only, depending on `igni-core` at the same version — but it is published only at 1.0.4, so `pip install ignite-ember` gives you igni-core 1.0.4 and `igni-core` is the package to install for the current release. `ignite-ember` was also a command, an alias of `igni`; `igni-core` stopped installing it in 1.0.5. The Homebrew formula is called `igni-core`.
+**ignite-ember** — the package's former name. Up to 1.0.3 it was the monolith whose module is `ember_code`. On PyPI it is now an alias package — metadata only, depending on `igni-core` at the same version — but it is published only at 1.0.4, so `pip install ignite-ember` gives you igni-core 1.0.4 and `igni-core` is the package to install for the current release. `ignite-ember` was also a command, an alias of `igni`; `igni-core` stopped installing it in 1.0.5.
 
 **igni server** — the API, the portal and the migrations, deployed by an organisation and run by whoever owns the install. It serves sign-in, models, groups, extensions and the administration API. It is not igni itself: it is the part that is shared.
 

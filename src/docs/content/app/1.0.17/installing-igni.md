@@ -169,14 +169,6 @@ pip install igni-core
 
 The package is **`igni-core`** — the name igni's backend and CLI were renamed to when the monolith was split — and it is on PyPI, so install it directly. The `ignite-ember` name is an alias package that carries metadata and nothing else and depends on `igni-core` at the same version, but it is published only at 1.0.4, so `pip install ignite-ember` gives you igni-core 1.0.4; prefer `pip install igni-core`. It needs **Python 3.12** exactly. `igni-core` installs the command `igni`.
 
-There is also a Homebrew formula:
-
-```bash
-brew install ignite-ember/tap/igni-core
-```
-
-It installs `igni-core` and puts `igni` on your `PATH`, but the formula is still at **1.0.4**. For the current backend, use `pip install igni-core` instead.
-
 Optional extras:
 
 | Extra | Adds |

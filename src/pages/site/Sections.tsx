@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useGlidingPill } from './tabMotion'
 
 /* ── The landing page's section pieces ────────────────────────────
  *
@@ -86,8 +87,10 @@ export function PillTabs<T extends string>({
   idPrefix: string
   panelId: string
 }) {
+  const row = useRef<HTMLDivElement>(null)
+  useGlidingPill(row, active)
   return (
-    <div className="lp-scn-tabs" role="tablist" aria-label={label}>
+    <div ref={row} className="lp-scn-tabs" role="tablist" aria-label={label}>
       {tabs.map((t) => (
         <button
           key={t.id}

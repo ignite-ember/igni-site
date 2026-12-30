@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Breadcrumbs, Heading, Label, PageHeader, Stack, Text, TextInput } from '@primer/react'
-import { ArrowRightIcon, PackageIcon, SearchIcon } from '@primer/octicons-react'
+import { Breadcrumbs, Heading, Text, TextInput } from '@primer/react'
+import { ArrowRightIcon, SearchIcon } from '@primer/octicons-react'
 import { Blankslate } from '@primer/react/experimental'
 
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { SDK_ROLES, resolveSdkVersion, sdkLabel, sdkPagesOf, sdkPath, searchSdk } from '../docs/sdkManifest'
+import { useLean } from './site/lean'
 import { useSdkDocs } from '../docs/useSdkDocs'
 import { SdkVersionBanner, SdkVersionSelector } from '../docs/VersionSelector'
 import './DocsPage.css'
@@ -25,33 +26,24 @@ export function SdkLandingPage({ version: rawVersion }: { version?: string } = {
     'SDK documentation',
     'igni-client, igni-extension, igni-service, extension-bridge, ui-react and ui-css: guides and the complete API reference of all six.',
   )
+  useLean('.docs-public-wrapper')
   const [query, setQuery] = useState('')
   const hits = useMemo(() => (docs ? searchSdk(query, 30, docs) : []), [query, docs])
 
   return (
     <main className="docs-public-wrapper">
       <div className="docs-page-stack">
-        <div className="docs-page-header">
+        <header className="docs-hero">
           <Breadcrumbs className="doc-breadcrumbs">
             <Breadcrumbs.Item as={Link} to="/">igni</Breadcrumbs.Item>
             <Breadcrumbs.Item as={Link} to="/docs">Docs</Breadcrumbs.Item>
             <Breadcrumbs.Item selected>SDK</Breadcrumbs.Item>
           </Breadcrumbs>
-          <PageHeader>
-            <PageHeader.TitleArea>
-              <PageHeader.LeadingVisual><PackageIcon size={24} /></PageHeader.LeadingVisual>
-              <PageHeader.Title as="h1">SDK documentation</PageHeader.Title>
-            </PageHeader.TitleArea>
-            <PageHeader.Description>
-              <Stack direction="horizontal" align="center" justify="space-between" wrap="wrap">
-                <Text size="medium">
-                  Six packages, released together: three on PyPI, three on npm. Every method, model,
-                  event and component has its own entry, generated from the SDKs and igni’s contract.
-                </Text>
-                <SdkVersionSelector version={version} rawVersion={rawVersion} />
-              </Stack>
-            </PageHeader.Description>
-          </PageHeader>
+          <h1>SDK documentation</h1>
+          <p>
+            Six packages, released together: three on PyPI, three on npm. Every method, model,
+            event and component has its own entry, generated from the SDKs and igni’s contract.
+          </p>
           <SdkVersionBanner version={version} />
           <TextInput
             leadingVisual={SearchIcon}
@@ -61,7 +53,8 @@ export function SdkLandingPage({ version: rawVersion }: { version?: string } = {
             onChange={(e) => setQuery(e.target.value)}
             className="docs-search"
           />
-        </div>
+          <SdkVersionSelector version={version} rawVersion={rawVersion} />
+        </header>
 
         {query.trim() ? (
           hits.length === 0 ? (
@@ -89,17 +82,17 @@ export function SdkLandingPage({ version: rawVersion }: { version?: string } = {
               const quick = pages.find((p) => p.slug === 'quick-start')
               const reference = pages.find((p) => p.category === 'reference')
               return (
-                <section key={pkg.name} className="sdk-package-card" aria-labelledby={`sdk-${pkg.name}`}>
+                <section key={pkg.name} className="sdk-package-card dx-tile" aria-labelledby={`sdk-${pkg.name}`}>
                   <div className="sdk-package-head">
                     <Heading as="h2" id={`sdk-${pkg.name}`} className="sdk-package-title">
-                      <PackageIcon size={16} /> {sdkLabel(pkg)}
+                      {sdkLabel(pkg)}
                     </Heading>
-                    <Label>{pkg.version}</Label>
+                    <span className="docs-muted">{pkg.version}</span>
                   </div>
                   <Text as="p" className="sdk-package-for">{role?.forWhat ?? pkg.description}</Text>
                   {role && (
                     <Text as="p" size="small" className="docs-muted">
-                      <strong>Where it runs:</strong> {role.runsWhere}
+                      <strong>Where it runs:</strong> {role.runsWhere.replaceAll('`', '')}
                     </Text>
                   )}
                   <Text as="p" size="small" className="docs-muted">

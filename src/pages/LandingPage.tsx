@@ -12,11 +12,9 @@ import {
   TerminalIcon,
   ZapIcon,
   MailIcon,
-  AppsIcon,
   BookIcon,
   CheckIcon,
   CircleSlashIcon,
-  CpuIcon,
   FileDirectoryIcon,
   KeyIcon,
   LockIcon,
@@ -30,17 +28,22 @@ import {
   WorkflowIcon,
 } from '@primer/octicons-react'
 import { IgniLogo, IgniLogoImage } from '../components/IgniLogo'
-import { CALENDLY_URL, CONTACT_EMAIL, mailto, CODEINDEX_PRICES, DOCCHAIN_PRICES, FLEET_PRICES, FACTORY_PER_YEAR, AUTOPILOT_PRICES, MODULE_FROM_PER_SEAT, SEAT_MINIMUM, SHOW_PRICE_ESTIMATOR, perSeatLine, marginalRates, eurK, eurSeat } from './site/siteData'
+import { CALENDLY_URL, CONTACT_EMAIL, mailto, CODEINDEX_PRICES, DOCCHAIN_PRICES, FLEET_PRICES, AUTOPILOT_PRICES, MODULE_FROM_PER_SEAT, SEAT_MINIMUM, SHOW_PRICE_ESTIMATOR, perSeatLine, factoryLine, marginalRates, eurSeat } from './site/siteData'
 
 import { SiteFooter, SiteNav } from './site/SiteChrome'
 import { CodeWindow } from './site/CodeWindow'
 import { PillTabs, SectionHead, StatRow } from './site/Sections'
+import { useGlidingPill } from './site/tabMotion'
+import { useLean } from './site/lean'
+import { Story } from './site/Story'
 import { Scenarios } from './site/Scenarios'
 import { VideoShelf } from './site/Videos'
 import { MobileApp } from './site/MobileApp'
+import { CatPillow } from './site/CatPillow'
 import { ChatEmbed } from './site/ChatEmbed'
 import './landing-shared.css'
 import './LandingPage.css'
+import './LandingApple.css'
 import claimsPlainLight from '../assets/igni-claims-plain-light.png'
 import claimsPlainDark from '../assets/igni-claims-plain-dark.png'
 import claimsPlainMobileLight from '../assets/igni-claims-plain-mobile-light.png'
@@ -53,6 +56,7 @@ import claimsChatLight from '../assets/igni-claims-chat-light.png'
 import claimsChatDark from '../assets/igni-claims-chat-dark.png'
 import extensionZones from '../assets/extension-zones.json'
 import { DealEstimator, RateCard } from './site/Pricing'
+import { darkOnly, useTheme } from '../theme/theme'
 
 
 /* ── Static content ──────────────────────────────────────────────── */
@@ -100,7 +104,7 @@ const MODULES: {
     licensed: SHOW_PRICE_ESTIMATOR
       ? `Autopilot, on top: ${eurSeat(marginalRates(AUTOPILOT_PRICES)[0])} a person a year, less at scale.`
       : 'Autopilot, on top: priced on the people whose conversations it learns from.',
-    price: `${eurK(FACTORY_PER_YEAR)} a year for any number of models`,
+    price: factoryLine(),
     tone: 'factory',
   },
 ]
@@ -228,36 +232,46 @@ const APP_ADDS_UNSEEN: { title: string; desc: string }[] = [
 ]
 
 function AppZones() {
+  const theme = useTheme()
   const [shot, setShot] = useState<ShotId>('app')
-  const current = SHOTS[shot]
-  const shown = new Set(current.marks.map((m) => m.n))
+  const ids = Object.keys(SHOTS) as ShotId[]
+  const row = useRef<HTMLDivElement>(null)
+  useGlidingPill(row, shot)
+  const shown = new Set(SHOTS[shot].marks.map((m) => m.n))
   return (
     <div className="lp-zones">
-      <div className="lp-zones-switch" role="group" aria-label="Show igni">
-        {(Object.keys(SHOTS) as ShotId[]).map((id) => (
+      <div ref={row} className="lp-zones-switch" role="group" aria-label="Show igni">
+        {ids.map((id) => (
           <button key={id} type="button" aria-pressed={shot === id} onClick={() => setShot(id)}>
             {SHOTS[id].label}
           </button>
         ))}
       </div>
       <div className="lp-zones-shot">
-        <picture>
-          <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcSet={current.mobileDark} />
-          <source media="(max-width: 600px)" srcSet={current.mobileLight} />
-          <source media="(prefers-color-scheme: dark)" srcSet={current.dark} />
-          <img className="lp-zones-img" src={current.light} width={1920} height={1080} alt={current.alt} />
-        </picture>
-        <div className="lp-zones-layer" aria-hidden>
-          {current.marks.map((m) => (
-            <span
-              key={m.n}
-              className="lp-mark"
-              style={{ left: `${m.x}%`, top: `${m.y}%`, width: `${m.w}%`, height: `${m.h}%` }}
-            >
-              <span className="lp-zone-n">{m.n}</span>
-            </span>
-          ))}
-        </div>
+        {ids.map((id) => {
+          const s = SHOTS[id]
+          return (
+            <div key={id} className="lp-zones-view" hidden={id !== shot}>
+              <picture>
+                <source media={darkOnly(theme, '(max-width: 600px)')} srcSet={s.mobileDark} />
+                <source media="(max-width: 600px)" srcSet={s.mobileLight} />
+                <source media={darkOnly(theme)} srcSet={s.dark} />
+                <img className="lp-zones-img" src={s.light} width={1920} height={1080} alt={s.alt} loading="lazy" decoding="async" />
+              </picture>
+              <div className="lp-zones-layer" aria-hidden>
+                {s.marks.map((m) => (
+                  <span
+                    key={m.n}
+                    className="lp-mark"
+                    style={{ left: `${m.x}%`, top: `${m.y}%`, width: `${m.w}%`, height: `${m.h}%` }}
+                  >
+                    <span className="lp-zone-n">{m.n}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )
+        })}
       </div>
       <p className="lp-zones-caption">
         Real igni screens with sample data. The Claims desk is an example app.
@@ -633,25 +647,25 @@ const OBJECTIONS: { q: string; a: string }[] = [
 /* ── Component ───────────────────────────────────────────────────── */
 
 export function LandingPage() {
+  useLean('.ap')
   const [wire, setWire] = useState<WireLane>('host')
   useDocumentTitle(
-    'AI agents that run inside your network',
-    'igni is AI agent software that runs inside your network, air-gapped or on dedicated GPUs you rent. Ignite Ember hosts nothing and has no route into your network. The base is free under Apache-2.0, and paid modules are sold separately from €160 a person a year with nothing metered.',
+    'The agentic platform for AI-driven enterprises',
+    'igni is the agentic platform that runs inside your network, on your own servers and encrypted with your own keys, air-gapped if you want. Ignite Ember hosts nothing and has no route into your network. The base is free under Apache-2.0, and paid modules are annual licences with nothing metered.',
   )
   return (
-    <main className="landing landing--main lp">
+    <main className="landing landing--main lp ap">
       <SiteNav home />
 
       {/* ── Hero ────────────────────────────────────────── */}
       <section className="landing-hero lp-hero">
         <h2>
-          AI agents that run{' '}
-          <span className="landing-hero-gradient">inside your network</span>
+          The agentic platform&nbsp;for{' '}
+          <span className="landing-hero-gradient">AI-driven enterprises</span>
         </h2>
         <p className="landing-hero-sub">
-          igni is the AI platform regulated organisations can actually run: agents for
-          every team and models trained on your own data, while no AI vendor sees or
-          holds your code, data or models, Ignite Ember included.
+          On your own servers, encrypted with your own keys. Agents for every team, and
+          models trained on your data, which no AI vendor sees, Ignite Ember included.
         </p>
 
         <div className="lp-hero-cta">
@@ -663,136 +677,15 @@ export function LandingPage() {
           >
             Schedule a call
           </a>
-          <a href={mailto('igni')} className="landing-btn-secondary" title={CONTACT_EMAIL}>
-            <MailIcon size={16} /> Email us
+          <a href="#videos" className="landing-btn-secondary">
+            Watch the film
           </a>
         </div>
-        <p className="lp-hero-note">
-          {SHOW_PRICE_ESTIMATOR ? (
-            <>
-              The base is free under Apache-2.0. Paid modules start at{' '}
-              {eurSeat(MODULE_FROM_PER_SEAT)} a person a year, graduated by headcount, from a{' '}
-              {SEAT_MINIMUM}-seat minimum; each can be evaluated free for 30 days, or 60 with
-              your integrator.
-            </>
-          ) : (
-            <>
-              The base is free under Apache-2.0. Paid modules are licensed on the people who
-              use them; each can be evaluated free for 30 days, or 60 with your integrator.
-            </>
-          )}
-        </p>
-
-        {/* ── The boundary, drawn ─────────────────────────────
-         *
-         * The first visual proves the headline: everything inside the
-         * customer's network, Ignite Ember outside it with no route in.
-         * It replaced a screenshot of the desktop app patching Python,
-         * which five reviewers (manager, CISO, bank CTO, SI, designer)
-         * agreed read as "another coding assistant" under a line that
-         * promises agents for every team.
-         */}
-        <div id="platform" className="lp-hero-diagram">
-        {/* The architecture as a buyer reads it: what is free, what is
-            licensed, what is built by the customer, and what sits
-            outside the boundary, which is only Ignite Ember and the
-            signed updates the customer chooses to import. */}
-        <div className="lp-arch" role="img" aria-label="Diagram of igni inside your network, which needs no route out. Your people and apps use a free Apache-2.0 base of agents, models and MCP plugins. CodeIndex, DocChain and Fleet are separate annual licences. The Factory builds domain models from your data with your experts, and Autopilot improves them from your users' conversations; both are annual licences. Your extensions are built by your developers or your integrator and approved by your admin. Everything runs on GPUs you own or dedicated GPUs you rent, and igni starts on one GPU. Ignite Ember sits outside with no route in and publishes signed updates with an SBOM, which you import on your own schedule.">
-          <div className="lp-arch-net">
-            <span className="lp-arch-net-label">
-              <ShieldLockIcon size={14} /> Your network · no route out needed
-            </span>
-
-            <div className="lp-arch-users">
-              {['Engineering', 'Risk', 'Legal', 'Operations'].map((d) => (
-                <span key={d} className="lp-chip">
-                  <PeopleIcon size={12} /> {d}
-                </span>
-              ))}
-              <span className="lp-chip lp-chip--app">
-                <AppsIcon size={12} /> Your apps and pipelines
-              </span>
-            </div>
-
-            {/* Extensions (CodeIndex, DocChain, your own) run in the igni
-                app; Fleet and the Factory run as services on your servers.
-                One grid, so each bar sits under the two it describes. */}
-            <div className="lp-arch-row lp-arch-modules">
-              <div className="lp-arch-box lp-arch-box--paid lp-arch-at-ci">
-                <SearchIcon size={16} />
-                <strong>CodeIndex</strong>
-                <span>Maps every repository and reviews every PR</span>
-              </div>
-              <div className="lp-arch-box lp-arch-box--paid lp-arch-at-ar">
-                <BookIcon size={16} />
-                <strong>DocChain</strong>
-                <span>A document graph that rebuilds when a source changes</span>
-              </div>
-              <div className="lp-arch-box lp-arch-box--fleet lp-arch-at-fl">
-                <ServerIcon size={16} />
-                <strong>Fleet</strong>
-                <span>A cloud agent in an isolated VM for each person and app</span>
-              </div>
-              <div className="lp-arch-box lp-arch-box--factory lp-arch-at-fa">
-                <WorkflowIcon size={16} />
-                <strong>Factory</strong>
-                <span>Domain models from your data, improved by Autopilot</span>
-              </div>
-              <div className="lp-arch-box lp-arch-box--ext lp-arch-at-ext">
-                <PlugIcon size={16} />
-                <strong>Your extensions</strong>
-                <span>Apps built with the igni SDKs, approved by your admin</span>
-              </div>
-              <div className="lp-arch-box lp-arch-box--ext lp-arch-box--cloud lp-arch-at-cloud">
-                <ServerIcon size={16} />
-                <strong>On your servers</strong>
-                <span>Run as services in your cloud, not in the app</span>
-              </div>
-            </div>
-
-            <div className="lp-arch-box lp-arch-box--base">
-              <div className="lp-arch-base-head">
-                <CpuIcon size={16} />
-                <strong>igni base</strong>
-                <em className="lp-pill lp-pill--free">Free · Apache-2.0</em>
-              </div>
-              <div className="lp-arch-base-items">
-                <span>Agents and orchestration</span>
-                <span>Models 4B · 27B</span>
-                <span>MCP plugins into your systems</span>
-                <span>OIDC sign-in, SCIM, roles, audit trail</span>
-                <span>Desktop app and CLI</span>
-              </div>
-            </div>
-
-            <div className="lp-arch-hw">
-              <ServerIcon size={14} /> GPUs you own, or dedicated GPUs you rent. igni starts on one GPU.
-            </div>
-          </div>
-
-          <div className="lp-arch-outside">
-            <div className="lp-arch-link">
-              <span className="lp-arch-link-line" />
-            </div>
-            <div className="lp-arch-vendor">
-              <strong>Ignite Ember</strong>
-              <span>No route into your network</span>
-              <span className="lp-arch-vendor-updates">
-                <PackageIcon size={12} /> Signed updates with an SBOM, imported on your schedule
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="lp-legend">
-          <span><i className="lp-legend-swatch lp-legend-swatch--free" /> Free</span>
-          <span><i className="lp-legend-swatch lp-legend-swatch--paid" /> Modules, annual licence each</span>
-          <span><i className="lp-legend-swatch lp-legend-swatch--fleet" /> Fleet, the agent runtime, annual licence</span>
-          <span><i className="lp-legend-swatch lp-legend-swatch--factory" /> Factory and Autopilot, annual licences</span>
-          <span><i className="lp-legend-swatch lp-legend-swatch--ext" /> Built by you or your integrator</span>
-        </div>
-        </div>
+        <CatPillow />
       </section>
+
+      {/* ── What igni is: the cloud, then the clients ───── */}
+      <Story />
 
       {/* ── What it promises ──────────────────────────────
        *
@@ -818,32 +711,27 @@ export function LandingPage() {
        * anyway.
        */}
       <section id="videos" className="landing-section lp-center">
-        <SectionHead label="Watch" title="igni in three minutes, then DocChain and Fleet">
-          Start with the whole of igni. Then an explainer of DocChain and of Fleet for
-          leaders, compliance people and engineers, and a developer cut of each that
-          builds one real app on it, part by part.
+        <SectionHead label="Watch" title="igni in three minutes.">
+          Then DocChain and Fleet, each explained for leaders and for developers.
         </SectionHead>
         <VideoShelf />
       </section>
 
       {/* ── In practice ─────────────────────────────────── */}
+      <div className="ap-band">
       <section id="in-practice" className="landing-section lp-center">
-        <SectionHead label="In practice" title="One installation, four departments">
-          Start with one engineering team. Add risk, operations and legal to the same
-          installation later. The data, the agents and the results stay on your
-          servers.
+        <SectionHead label="In practice" title="One installation. Every team.">
+          Start with one engineering team. Add risk, operations and legal later. The data,
+          the agents and the results stay on your servers.
         </SectionHead>
         <Scenarios />
       </section>
+      </div>
 
       {/* ── Security & continuity ───────────────────────── */}
-      <div className="lp-band">
       <section id="security" className="landing-section lp-center">
-        <SectionHead label="Security & continuity" title="Built for isolated networks, and for your exit plan">
-          Before the first workshop, your security team receives a pack to check all of
-          this: the egress test, the SBOM, a network diagram, an exit-test runbook and
-          our compliance self-assessment. No DPA is needed, because Ignite Ember never
-          processes your data.
+        <SectionHead label="Security & continuity" title={<>Built for isolated networks.<br /> And for your exit plan.</>}>
+          Your security team receives a pack to check all of this before the first workshop.
         </SectionHead>
         <div className="lp-sec-grid">
           {SECURITY.map((s) => (
@@ -861,6 +749,11 @@ export function LandingPage() {
           inside your own certified estate. It is assessed as a product under the EU Cyber
           Resilience Act: SBOMs and vulnerability scanning today, signed images and build
           provenance in build, and ISO 27001 for the build and release process planned.
+        </p>
+        <p className="lp-note">
+          In the pack: the egress test, the SBOM, a network diagram, an exit-test runbook and
+          our compliance self-assessment. No DPA is needed, because Ignite Ember never
+          processes your data.
         </p>
         <div className="lp-hero-cta">
           <a href={mailto('Request: igni security pack')} className="landing-btn-secondary" title={CONTACT_EMAIL}>
@@ -883,19 +776,17 @@ export function LandingPage() {
           ))}
         </div>
       </section>
-      </div>
 
       {/* ── The app and its extensions ─────────────────── */}
       {/* One section, not two. The app had a section of its own with a
           coding screenshot, which made the page read as a developer tool
           again; the claims screens below show the same app, first on its
           own and then with an app built into it. */}
+      <div className="ap-band">
       <section id="extensions" className="landing-section lp-center">
-        <SectionHead label="The app" title="Where your people work, with your own apps inside it">
-          Everyone works in the igni desktop app, and developers can also use a CLI.
-          Your developers or your integrator can build apps into it, such as a claims
-          desk. Each app runs on your servers, and an administrator approves it before
-          anyone receives it.
+        <SectionHead label="The app" title={<>Where your people work.<br /> With your own apps inside.</>}>
+          Your developers or your integrator can build apps into igni, such as a claims
+          desk. An administrator approves each one before anyone receives it.
         </SectionHead>
 
         {/* The download page picks the latest release's installer for the
@@ -905,6 +796,10 @@ export function LandingPage() {
             <DesktopDownloadIcon size={16} /> Download the app
           </a>
         </div>
+        <p className="lp-note">
+          Everyone works in the igni desktop app, and developers can also use a CLI. Each
+          app you build runs on your servers.
+        </p>
 
         <AppZones />
 
@@ -957,6 +852,8 @@ export function LandingPage() {
             service handing an event to the extension, which acts through the
             host API (igni posts nothing on its own); and your own code
             driving an igni in Fleet from outside, through the gateway. */}
+        <details className="ap-more">
+          <summary>For developers: how an app talks to igni</summary>
         <div className="lp-wire">
           <h4>How an app talks to igni</h4>
           <p className="lp-wire-intro">
@@ -1182,7 +1079,9 @@ export function LandingPage() {
           </div>
           </div>
         </div>
+        </details>
       </section>
+      </div>
 
       {/* ── igni's chat in your product ───────────────────
        *
@@ -1191,10 +1090,9 @@ export function LandingPage() {
        * What each user gets runs on Fleet.
        */}
       <section id="embed" className="landing-section lp-center">
-        <SectionHead label="In your product" title="Not a chatbot: an igni of their own for each of your users">
-          One React component puts igni in a corner of your product. Each person who opens
-          it gets a whole assistant app, like Claude, running in its own Fleet VM, isolated
-          from every other user, with its conversations encrypted under that VM&rsquo;s key.
+        <SectionHead label="In your product" title="An igni for each of your users.">
+          Not a chatbot. One React component puts a whole assistant app in your product,
+          and each person who opens it gets their own, in an isolated Fleet VM.
         </SectionHead>
         <ChatEmbed />
       </section>
@@ -1202,24 +1100,24 @@ export function LandingPage() {
       {/* ── igni mobile ───────────────────────────────────
        *
        * After the app, because it is the same app in a person's pocket,
-       * and before the price list, because the reason a committee cares
-       * is the signed yes. Not in the stores yet, so the pill says so:
+       * and before the price list. The promise is help that is always
+       * there; approving is one of the things it does. Not in the stores yet, so the pill says so:
        * "Where something is still on its way, this page says so."
        */}
-      <div className="lp-band">
+      <div className="ap-band ap-band--dark">
       <section id="mobile" className="landing-section lp-center">
         <SectionHead
           label="On your phone"
           title={
             <>
-              Approve what agents do, from your phone{' '}
+              Your own intelligence.
+              <br /> Always in your pocket.{' '}
               <em className="lp-pill lp-pill--build">Coming soon</em>
             </>
           }
         >
-          When an agent needs a person&rsquo;s yes, the ask reaches their phone. The same
-          app carries their chats, files and terminal, on iPhone, on a foldable and on
-          iPad, and on Android too.
+          It knows your work and runs inside your own network. Whenever you need it, it is
+          there to answer, to act, and to ask first when it matters.
         </SectionHead>
         <MobileApp />
       </section>
@@ -1227,11 +1125,9 @@ export function LandingPage() {
 
       {/* ── Pricing ─────────────────────────────────────── */}
       <section id="pricing" className="landing-section lp-center">
-        <SectionHead label="Pricing" title="A flat annual fee per module. Nothing is metered.">
-          The igni base is free. Each paid module has a fixed yearly fee, set by how many
-          people use it: the price per person falls as you grow, and from 3,000 people it
-          is one flat fee. People who only read its output are not counted, and neither
-          are agents or tokens. Fleet includes as many apps as people.
+        <SectionHead label="Pricing" title={<>A flat annual fee per module.<br /> Nothing is metered.</>}>
+          The igni base is free. Paid modules are priced on the people who use them, never
+          on agents or tokens.
         </SectionHead>
 
         {/* What each module is, before the calculator asks which ones. */}
@@ -1260,6 +1156,28 @@ export function LandingPage() {
           </div>
         </div>
 
+        <p className="lp-note">
+          The price per person falls as you grow, and from 3,000 people it is one flat fee.
+          People who only read a module&rsquo;s output are not counted. Fleet includes as
+          many apps as people.
+        </p>
+
+        <p className="lp-hero-note">
+          {SHOW_PRICE_ESTIMATOR ? (
+            <>
+              The base is free under Apache-2.0. Paid modules start at{' '}
+              {eurSeat(MODULE_FROM_PER_SEAT)} a person a year, graduated by headcount, from a{' '}
+              {SEAT_MINIMUM}-seat minimum; each can be evaluated free for 30 days, or 60 with
+              your integrator.
+            </>
+          ) : (
+            <>
+              The base is free under Apache-2.0. Paid modules are licensed on the people who
+              use them; each can be evaluated free for 30 days, or 60 with your integrator.
+            </>
+          )}
+        </p>
+
         {SHOW_PRICE_ESTIMATOR ? (
           <>
           <DealEstimator />
@@ -1268,8 +1186,7 @@ export function LandingPage() {
         ) : (
           <div className="lp-price-ask">
             <p className="lp-note">
-              List prices in EUR per year, excluding VAT, set by how many people use each
-              module. Tell us your team and the modules you need, and we&rsquo;ll send a
+              Each licence is a yearly fee in EUR, excluding VAT. Tell us your team and the modules you need, and we&rsquo;ll send a
               quote; your integrator quotes the final price. No licence fee is due until a
               pilot meets the criteria you agree, as set out below.
             </p>
@@ -1291,11 +1208,11 @@ export function LandingPage() {
           integrator, editor, 2026-10-30) moved it here from before Pricing,
           where it followed SDK code with a promise about a fee not yet
           shown. The who-does-what cards moved to For integrators. */}
+      <div className="ap-band">
       <section id="start" className="landing-section lp-center">
-        <SectionHead label="How you buy" title="From first install to annual licence">
-          Try it free, pilot it in production with no licence fee, and pay only once
-          the pilot meets criteria you agreed in writing. Every clock starts when the
-          software runs, not when the paperwork is done.
+        <SectionHead label="How you buy" title={<>Try it. Pilot it.<br /> Pay once it works.</>}>
+          The licence starts only when the pilot meets criteria you agreed in writing. Every
+          clock starts when the software runs, not when the paperwork is done.
         </SectionHead>
 
         <ol className="lp-path">
@@ -1306,18 +1223,18 @@ export function LandingPage() {
             <p>The Apache-2.0 base with no contract, and every paid module on evaluation.</p>
             <ul className="lp-path-terms">
               <li>
-                <strong>How long:</strong> 30 days from a module&rsquo;s first run, or 60
+                <strong>How long</strong> 30 days from a module&rsquo;s first run, or 60
                 with your integrator.
               </li>
               <li>
-                <strong>Who:</strong> up to 25 users, outside production.
+                <strong>Who</strong> Up to 25 users, outside production.
               </li>
               <li>
-                <strong>If procurement is slow:</strong> a bridge of up to 60 days while
+                <strong>If procurement is slow</strong> A bridge of up to 60 days while
                 your order moves.
               </li>
               <li>
-                <strong>What you sign:</strong> nothing.
+                <strong>What you sign</strong> Nothing.
               </li>
             </ul>
           </li>
@@ -1328,20 +1245,20 @@ export function LandingPage() {
             <p>One department works in production, on your data.</p>
             <ul className="lp-path-terms">
               <li>
-                <strong>When it is judged:</strong> by day 60, which leaves time to
+                <strong>When it is judged</strong> By day 60, which leaves time to
                 object and switch over. The criteria count as met unless you object in
                 writing within 10 business days.
               </li>
               <li>
-                <strong>What you sign:</strong> written success criteria and the annual
+                <strong>What you sign</strong> Written success criteria and the annual
                 order, both at the start.
               </li>
               <li>
-                <strong>What you pay:</strong> no licence fee during the pilot. Your
+                <strong>What you pay</strong> No licence fee during the pilot. Your
                 integrator bills its work separately.
               </li>
               <li>
-                <strong>How you exit:</strong> the order lapses and you owe nothing for
+                <strong>How you exit</strong> The order lapses and you owe nothing for
                 the licence if the criteria are not met, production accreditation is
                 refused, or a serious security finding in igni is not fixed.
               </li>
@@ -1354,25 +1271,26 @@ export function LandingPage() {
             <p>The modules your pilot proved, for the whole department.</p>
             <ul className="lp-path-terms">
               <li>
-                <strong>When it starts:</strong> the licence year and the first invoice
+                <strong>When it starts</strong> The licence year and the first invoice
                 start when the criteria are met.
               </li>
               <li>
-                <strong>What you sign:</strong> nothing new. The annual order you signed
+                <strong>What you sign</strong> Nothing new. The annual order you signed
                 at the start takes effect.
               </li>
               <li>
-                <strong>Growing:</strong> add teams, modules and domain models when you
-                need them, at the bands in the price list above.
+                <strong>Growing</strong> Add teams, modules and domain models when you
+                need them. Your integrator quotes each addition.
               </li>
             </ul>
           </li>
         </ol>
       </section>
+      </div>
 
       {/* ── Objections ──────────────────────────────────── */}
       <section className="landing-section lp-center">
-        <SectionHead label="The obvious questions" title="What your committee will ask">
+        <SectionHead label="The obvious questions" title="What your committee will ask.">
           Where something is still on its way, this page says so.
         </SectionHead>
         <div className="alt-faq">
@@ -1390,6 +1308,7 @@ export function LandingPage() {
           pointed out that publishing the reseller margin next to the list
           price hands the client's procurement a lever against the
           integrator. */}
+      <div className="ap-band">
       <section id="partners" className="landing-section lp-partners">
         <div className="lp-partners-band">
           <div className="lp-partners-text">
@@ -1445,6 +1364,8 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+
+      </div>
 
       <SiteFooter home />
     </main>

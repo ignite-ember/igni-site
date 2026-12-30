@@ -1,0 +1,300 @@
+/* ── AgentCore and igni, side by side on black (CompareStage.tsx) ──
+ *
+ * Two panels that stay; what is in them dissolves from scene to scene.
+ * Grey is AgentCore, orange is igni. No hex, no px.
+ */
+
+.cs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--base-size-20);
+  max-width: 64rem;
+  height: 100%;
+  margin: 0 auto;
+  padding-inline: var(--ap-gutter);
+  text-align: left;
+}
+
+.cs-side {
+  --cs-on: color-mix(in srgb, white 62%, black);
+
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--base-size-16);
+  min-width: 0;
+  padding: var(--base-size-24) var(--base-size-28);
+  border-radius: var(--ap-radius);
+  background-color: color-mix(in srgb, white 13%, black);
+}
+
+.cs-side--igni {
+  --cs-on: var(--lp-orange);
+}
+
+.cs-name {
+  font-size: 1.375rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.018em;
+}
+
+.cs-side--igni .cs-name {
+  color: var(--igni-orange-text);
+}
+
+.cs-art,
+.cs-said {
+  display: grid;
+}
+
+.cs-layer {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: center;
+  gap: var(--base-size-20);
+  min-width: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+
+.cs-layer.is-on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.6s 0.2s;
+}
+
+.cs-said p {
+  grid-area: 1 / 1;
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cs-said p.is-on {
+  opacity: 1;
+  transition: opacity 0.5s 0.25s;
+}
+
+.cs-place,
+.cs-state {
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-medium);
+}
+
+/* ── Where it runs ── */
+
+.cs-held {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--base-size-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-held li {
+  display: flex;
+  gap: var(--base-size-12);
+  align-items: center;
+  min-height: 4rem;
+  padding: var(--base-size-8) var(--base-size-16);
+  border-radius: 1.125rem;
+  background-color: color-mix(in srgb, white 9%, black);
+  opacity: 0.3;
+  transition: opacity 0.5s;
+}
+
+.cs-held li.is-in {
+  opacity: 1;
+}
+
+.cs-held svg {
+  flex: none;
+  color: var(--cs-on);
+}
+
+/* ── A week of files ── */
+
+.cs-days {
+  display: flex;
+  justify-content: space-between;
+  color: color-mix(in srgb, white 40%, black);
+  font-size: var(--text-body-size-medium);
+}
+
+.cs-days span {
+  transition: color 0.3s;
+}
+
+.cs-days .is-now {
+  color: white;
+}
+
+.cs-files {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--base-size-12);
+}
+
+.cs-files span {
+  display: grid;
+  place-items: center;
+  height: clamp(2.75rem, 7vh, 4rem);
+  border-radius: var(--base-size-12);
+  background-color: color-mix(in srgb, white 9%, black);
+  color: transparent;
+  transition:
+    background-color 0.5s,
+    color 0.5s;
+}
+
+.cs-files .is-in {
+  background-color: var(--cs-on);
+  color: black;
+}
+
+.cs-update {
+  color: white;
+  font-size: var(--text-body-size-medium);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.cs-update.is-on {
+  opacity: 1;
+}
+
+/* ── The way back ── */
+
+.cs-time {
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  opacity: 0.18;
+  transition: opacity 0.2s;
+}
+
+.cs-time.is-in {
+  color: var(--cs-on);
+  opacity: 1;
+}
+
+.cs-wait {
+  overflow: hidden;
+  height: 0.75rem;
+  border-radius: var(--borderRadius-full);
+  background-color: color-mix(in srgb, white 9%, black);
+}
+
+.cs-wait i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--cs-on);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* As long as it really takes. */
+.cs-wait i.is-full {
+  transform: none;
+  transition: transform 2s linear;
+}
+
+/* 30 ms on the same scale as 2 s. */
+.cs-side--igni .cs-wait i {
+  width: 1.5%;
+  min-width: 0.75rem;
+}
+
+.cs-side--igni .cs-wait i.is-full {
+  transition-duration: 0.03s;
+}
+
+/* ── The bill ── */
+
+.cs-months {
+  display: flex;
+  gap: var(--base-size-8);
+  align-items: flex-end;
+  height: clamp(8rem, 24vh, 11rem);
+}
+
+.cs-months span {
+  flex: 1;
+  border-radius: 0.375rem;
+  background-color: var(--cs-on);
+  transform: scaleY(0.04);
+  transform-origin: bottom;
+  opacity: 0.4;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s;
+}
+
+.cs-months .is-in {
+  transform: none;
+  opacity: 1;
+}
+
+@media (max-width: 48rem) {
+  .ps-stage:has(.cs) {
+    height: 36rem;
+  }
+
+  .cs {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--base-size-12);
+  }
+
+  .cs-side {
+    gap: var(--base-size-8);
+    padding: var(--base-size-16) var(--base-size-20);
+  }
+
+  .cs-name {
+    font-size: 1.1875rem;
+  }
+
+  .cs-layer {
+    gap: var(--base-size-8);
+  }
+
+  .cs-held,
+  .cs-files {
+    gap: var(--base-size-8);
+  }
+
+  .cs-held li {
+    gap: var(--base-size-8);
+    min-height: 2.75rem;
+    padding: var(--base-size-4) var(--base-size-12);
+    font-size: var(--text-body-size-medium);
+  }
+
+  .cs-files span {
+    height: 2.25rem;
+  }
+
+  .cs-months {
+    height: 6.5rem;
+  }
+
+  .cs-said p {
+    font-size: var(--text-body-size-medium);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs * {
+    transition: none;
+  }
+}

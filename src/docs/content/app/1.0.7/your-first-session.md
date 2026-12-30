@@ -10,8 +10,6 @@ Python 3.12 exactly. The command it installs is `igni`. `igni-core` is on PyPI a
 
 **Use `igni-core`, not `ignite-ember`.** The `ignite-ember` name on PyPI is an alias of `igni-core`, but it is published only at **1.0.4** — so `pip install ignite-ember` gives you that older release, not the current one. `igni-core` puts `igni` on your `PATH`, so `igni --version` works straight away. [Changes and upgrades](/docs/core/changelog) has the version story.
 
-There is also a Homebrew formula, `brew install ignite-ember/tap/igni-core`. It puts `igni` on your `PATH`, but the formula is still at 1.0.4; use `pip install igni-core` for the current backend.
-
 Check it:
 
 ```bash

@@ -6,7 +6,7 @@
  * Factory page says that the customer's Factory makes no external calls.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { cleanup, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { renderWithProviders } from '../../test/render'
 
@@ -54,15 +54,35 @@ describe('every product page', () => {
     expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument()
     // Per-seat for the graduated modules ("€240 a developer a year"); flat for
     // the Factory ("€40k a year").
-    expect(document.querySelector('.lp-hero-note')?.textContent).toMatch(/€[\d,]+k? a (?:developer|person|year)/)
+    expect(document.querySelector('#price')?.textContent).toMatch(/€[\d,]+k? a (?:developer|person|year)/)
     // The not-finished list is per module: see Fleet's tests below.
     expect(document.querySelector('a[href^="/docs/"]')).not.toBeNull()
-    expect(document.querySelectorAll('.lp-prod-other')).toHaveLength(SLUGS.length - 1)
+    const others = Array.from(document.querySelectorAll('.pp-others h4 a')).map((a) => a.getAttribute('href'))
+    expect(others.sort()).toEqual(SLUGS.filter((s) => s !== slug).map((s) => `/${s}`).sort())
+  })
+
+  test.each(SLUGS)('%s does not open with the money', (slug) => {
+    renderProduct(slug)
+    expect(document.querySelector('.landing-hero')?.textContent).not.toMatch(/€|price|priced/i)
   })
 
   test.each(SLUGS)('%s labels its illustration as one', (slug) => {
     renderProduct(slug)
-    expect(document.querySelector('.lp-scn-visual .lp-illustrative')).not.toBeNull()
+    expect(document.querySelector('.ps .ps-note')?.textContent).toMatch(/illustration/i)
+  })
+
+  test.each(SLUGS)('%s goes through its scenes one at a time, and round', (slug) => {
+    renderProduct(slug)
+    const titles = Array.from(document.querySelectorAll('.ps-word h3')).map((h) => h.textContent)
+    const shown = () => Array.from(document.querySelectorAll('.ps-word[aria-hidden="false"] h3')).map((h) => h.textContent)
+    expect(titles.length).toBeGreaterThanOrEqual(4)
+    expect(screen.getByRole('button', { name: 'Previous screen' })).toBeDisabled()
+    for (const title of [...titles, titles[0]]) {
+      expect(shown()).toEqual([title])
+      fireEvent.click(screen.getByRole('button', { name: 'Next screen' }))
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Previous screen' }))
+    expect(shown()).toEqual([titles[0]])
   })
 
   test.each(SLUGS)('%s calls nothing on load', (slug) => {
@@ -72,6 +92,20 @@ describe('every product page', () => {
 })
 
 describe('CodeIndex', () => {
+  test('opens with the race against ripgrep, with the scores the proof prints', () => {
+    renderProduct('codeindex')
+    expect(document.querySelector('.ps-word[aria-hidden="false"]')?.textContent).toMatch(/ripgrep/)
+    const proof = document.querySelector('#proof')?.textContent ?? ''
+    for (const racer of ['grep', 'index']) {
+      const score = document.querySelector(`.ps-racer--${racer} .ps-racer-score b`)?.textContent ?? ''
+      const tokens = document.querySelector(`.ps-racer--${racer} .ps-racer-tokens b`)?.textContent ?? ''
+      expect(score).toMatch(/^[\d.]+%$/)
+      expect(proof).toContain(score)
+      expect(tokens).toMatch(/^\d+k$/)
+      expect(proof).toContain(tokens)
+    }
+  })
+
   test('each pair of bars is drawn to the value it prints', () => {
     renderProduct('codeindex')
 
@@ -121,6 +155,15 @@ describe('the Factory (igni 1.0 4B showcase)', () => {
     expect(text).toMatch(/MiniMax-M2\.7 judge/)
   })
 
+  test('shows that every conversation goes on teaching it, and that Autopilot is in build', () => {
+    renderProduct('factory')
+    const titles = Array.from(document.querySelectorAll('.ps-word h3')).map((h) => h.textContent)
+    expect(titles.slice(3)).toEqual(['It learns from every conversation.', 'And it is yours.'])
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Next screen' }))
+    expect(document.querySelector('.ps-word[aria-hidden="false"] h3')?.textContent).toMatch(/every conversation/)
+    expect(document.querySelector('.ps-note')?.textContent).toMatch(/in build/)
+  })
+
   test('the customer’s Factory makes no external calls, and is not sold as built', () => {
     renderProduct('factory')
     const text = document.body.textContent ?? ''
@@ -140,7 +183,7 @@ describe('Fleet', () => {
 
   test('lists nothing as not finished', () => {
     renderProduct('fleet')
-    expect(document.querySelector('.lp-prod-notyet')).toBeNull()
+    expect(document.querySelector('.pp-notyet')).toBeNull()
     expect(document.body.textContent).not.toMatch(/Not finished yet/)
   })
 
@@ -148,8 +191,24 @@ describe('Fleet', () => {
     // Fleet's list was dropped on 2026-12-29; the rest keep theirs.
     for (const slug of ['codeindex', 'docchain', 'factory']) {
       renderProduct(slug)
-      expect(document.querySelector('.lp-prod-notyet h4')?.textContent).toBe('Not finished yet')
+      expect(document.querySelector('.pp-notyet summary')?.textContent).toBe('Not finished yet')
       cleanup()
+    }
+  })
+
+  test('leaves the embedded chat to the landing page', () => {
+    renderProduct('fleet')
+    expect(document.querySelector('.lp-embed')).toBeNull()
+  })
+
+  test('draws each wake time to the value it prints', () => {
+    renderProduct('fleet')
+    const rows = Array.from(document.querySelectorAll('.pp-wakes li'))
+    expect(rows).toHaveLength(4)
+    for (const row of rows) {
+      const [slow, typical] = Array.from(row.querySelectorAll<HTMLElement>('.pp-wake-bar i')).map((i) => parseFloat(i.style.width))
+      const ms = (sel: string) => parseFloat(row.querySelector(sel)?.textContent ?? '')
+      expect(slow / typical).toBeCloseTo(ms('em') / ms('strong'), 5)
     }
   })
 
@@ -164,7 +223,7 @@ describe('Fleet', () => {
 
   test('links to the comparison with AWS Bedrock AgentCore', () => {
     renderProduct('fleet')
-    expect(document.querySelector('.lp-prod-docs a[href="/compare/agentcore"]')).not.toBeNull()
+    expect(document.querySelector('.pp-docs a[href="/compare/agentcore"]')).not.toBeNull()
   })
 })
 
@@ -172,9 +231,9 @@ describe('DocChain', () => {
   test('shows both ways to use it, with a real sample of the client', () => {
     renderProduct('docchain')
 
-    const ways = Array.from(document.querySelectorAll('.lp-prod-ways .lp-sec-card h4')).map((h) => h.textContent)
+    const ways = Array.from(document.querySelectorAll('.pp-ways li strong')).map((h) => h.textContent)
     expect(ways).toEqual(['With igni’s agent', 'As your app’s backend'])
-    const code = document.querySelector('.lp-prod-ways .lp-code')?.textContent ?? ''
+    const code = document.querySelector('.pp-ways .lp-code')?.textContent ?? ''
     expect(code).toContain('DocChain.as_app')
     expect(code).toContain('doc_chain.graph.cypher')
   })
@@ -182,7 +241,7 @@ describe('DocChain', () => {
   test('says deleting keeps history, and lists it as done, not as not finished', () => {
     renderProduct('docchain')
 
-    const notYet = document.querySelector('.lp-prod-notyet')?.textContent ?? ''
+    const notYet = document.querySelector('.pp-notyet')?.textContent ?? ''
     expect(notYet).not.toMatch(/delet/i)
     expect(document.body.textContent).toContain('so it can be undeleted')
   })
@@ -191,6 +250,6 @@ describe('DocChain', () => {
 describe('the other products', () => {
   test.each(['codeindex', 'fleet', 'factory'])('%s has no ways section', (slug) => {
     renderProduct(slug)
-    expect(document.querySelector('.lp-prod-ways')).toBeNull()
+    expect(document.querySelector('.pp-ways')).toBeNull()
   })
 })

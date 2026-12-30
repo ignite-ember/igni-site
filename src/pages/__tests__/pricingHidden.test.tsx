@@ -49,7 +49,8 @@ function render(path: string, element: React.ReactElement) {
   )
 }
 
-const PER_PERSON = /€[\d,]+ a (person|developer) a year/
+// Per person, or the Factory's flat fee, which the flag once missed.
+const PER_PERSON = /€[\d,]+k? a (person|developer|year)/
 
 describe('prices are not published', () => {
   test('the flag is off', () => {
