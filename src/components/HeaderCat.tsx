@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react'
 import { useHeroCat } from './heroCat'
 import type { AvatarDefinition } from 'open-bot-avatar'
 import { mountAvatar, type MountedAvatar } from 'open-bot-avatar/dom'
+import picture from '../assets/cat.webp'
 
 /** The gallery's cat, as published in open-bot-avatar's `gallery/cat.json`. */
 const CAT: AvatarDefinition = {
@@ -23,8 +24,9 @@ const CAT: AvatarDefinition = {
 const CAT_COLOR = '#f8a01c'
 
 /**
- * The fur is WebGL2. On a software renderer (no GPU, a headless browser) one
- * live cat keeps the main thread busy, so there the cat sits still.
+ * The fur is WebGL2. On a software renderer (no GPU, a headless browser)
+ * painting it once holds up the page for half a second, on every page, so
+ * there the cat is a picture of itself.
  */
 function hasHardwareWebGL(): boolean {
   try {
@@ -47,10 +49,13 @@ export function HeaderCat({ size = 30, fromHero = false }: { size?: number; from
 
   useEffect(() => {
     if (!host.current) return
+    if (!hasHardwareWebGL()) {
+      host.current.style.background = `center / contain no-repeat url("${picture}")`
+      return
+    }
     let avatar: MountedAvatar | null = null
     let calm: IntersectionObserver | null = null
     try {
-      const live = hasHardwareWebGL()
       avatar = mountAvatar(host.current, {
         definition: CAT,
         color: CAT_COLOR,
@@ -58,12 +63,12 @@ export function HeaderCat({ size = 30, fromHero = false }: { size?: number; from
         state: 'idle',
         // Decorative: the link already says "igni".
         label: '',
-        ...(live ? { followPointer: true } : { still: true }),
+        followPointer: true,
       })
       // From the hero it brings a canvas of that size, and its fur takes longer
       // to draw than the 3D phone. While the phone is on screen it sits still.
       const phone = document.querySelector('.ms-stage')
-      if (live && phone && typeof IntersectionObserver !== 'undefined') {
+      if (phone && typeof IntersectionObserver !== 'undefined') {
         let still = false
         calm = new IntersectionObserver(([e]) => {
           if (e.isIntersecting === still) return
