@@ -25,6 +25,17 @@ describe('the header cat', () => {
     expect(brand.querySelector('h1')?.textContent).toBe('igni')
   })
 
+  it('is a picture of itself where there is no GPU to paint its fur', () => {
+    render(
+      <MemoryRouter>
+        <SiteNav />
+      </MemoryRouter>,
+    )
+    const host = document.querySelector<HTMLElement>('.landing-nav-cat > span')
+    expect(host?.style.background).toMatch(/cat\.webp/)
+    expect(host?.childElementCount).toBe(0)
+  })
+
   const rest = { x: 249, y: 480, size: 200 }
   const slot = { x: 144, y: 12, size: 30 }
 
