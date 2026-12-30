@@ -3,6 +3,7 @@ import { BaseStyles, ThemeProvider } from "@primer/react";
 import { LandingPage } from "./pages/LandingPage";
 import { ProductPage } from "./pages/ProductPage";
 import { DownloadPage } from "./pages/DownloadPage";
+import { PricingInternalPage } from "./pages/PricingInternalPage";
 import { DocsPage } from "./pages/DocsPage";
 import { DocPackagePage } from "./pages/DocPackagePage";
 import { DocArticlePage } from "./pages/DocArticlePage";
@@ -113,6 +114,11 @@ export default function App() {
             finished page waiting on the decision to launch
             it, reachable by URL in the meantime. */}
             <Route path="download" element={<DownloadPage />} />
+            {/* Unlisted, for use inside Ignite Ember: the price
+            calculator and rate card while the public pages publish
+            no prices. Nothing links here, it is absent from the
+            sitemap and robots.txt, and it asks not to be indexed. */}
+            <Route path="igni-pricing-internal" element={<PricingInternalPage />} />
             {/* DEC-12. `/old` served the previous per-seat page:
             a "Public Beta" badge, a "Download Windows" button
             shown to macOS visitors, and a "Pricing" nav item —
