@@ -1,4 +1,4 @@
-import { EVAL_ROWS, FACTORY_EVAL, FACTORY_EVAL_ROWS } from './siteData'
+import { CODE_EVAL, EVAL_ROWS, FACTORY_EVAL, FACTORY_EVAL_ROWS } from './siteData'
 
 const evalMax = 100
 
@@ -16,14 +16,14 @@ export function CodeIndexEval() {
       </div>
       <div className="lp-eval-kpis">
         <div className="lp-eval-kpi">
-          <strong>90.5%</strong>
+          <strong>{CODE_EVAL.index.right}%</strong>
           <span>answered correctly with CodeIndex</span>
-          <em>69.5% with text search</em>
+          <em>{CODE_EVAL.grep.right}% with text search</em>
         </div>
         <div className="lp-eval-kpi">
-          <strong>176k</strong>
+          <strong>{CODE_EVAL.index.tokens}k</strong>
           <span>tokens per answer</span>
-          <em>436k with text search</em>
+          <em>{CODE_EVAL.grep.tokens}k with text search</em>
         </div>
       </div>
       <div className="lp-eval-bars">
@@ -116,6 +116,46 @@ export function FactoryEval() {
         Ignite Ember&rsquo;s test. Each scenario is scored by fixed rules, and where it
         has a rubric also by a MiniMax-M2.7 judge, three votes. The two that dropped:
         task tracking and following repository conventions.
+      </p>
+    </div>
+  )
+}
+
+/** Fleet's wake times, measured on bare metal through the real gateway. */
+const WAKES = [
+  { from: 'Paused, back within 10 minutes', p50: 31, p95: 41 },
+  { from: 'Paused for over 15 minutes', p50: 40, p95: 224 },
+  { from: 'Cold', p50: 135, p95: 285 },
+  { from: 'Suspended to disk', p50: 148, p95: 287 },
+]
+const SLOWEST = 300
+
+export function WakeTimes() {
+  return (
+    <div className="pp-wakes">
+      <ul>
+        {WAKES.map((w) => (
+          <li key={w.from}>
+            <span>{w.from}</span>
+            <strong>{w.p50} ms</strong>
+            <span className="pp-wake-bar" aria-hidden="true">
+              <i style={{ width: `${(w.p95 / SLOWEST) * 100}%` }} />
+              <i style={{ width: `${(w.p50 / SLOWEST) * 100}%` }} />
+            </span>
+            <em>{w.p95} ms</em>
+          </li>
+        ))}
+      </ul>
+      <div className="lp-legend">
+        <span><i className="lp-legend-swatch pp-swatch--p50" /> Typical (p50)</span>
+        <span><i className="lp-legend-swatch pp-swatch--p95" /> Slow (p95)</span>
+      </div>
+      <p className="lp-note">
+        Time to the first answer, from the real igni image doing real work through the
+        gateway: 100 agents on one bare-metal server (Google Cloud c3-highcpu-192-metal), volumes
+        on shared storage. At 200 and 300 agents the typical times stay within a few
+        milliseconds of these. The slow ones are rare wakes held up in the gateway, not in the
+        VM. Measure on your own hardware before you size a cluster.
       </p>
     </div>
   )

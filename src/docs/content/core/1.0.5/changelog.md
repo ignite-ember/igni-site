@@ -8,7 +8,7 @@ igni-core is the backend, the `igni` command and the decisions service. It is re
 |---|---|---|---|
 | igni-core | the backend, the `igni` command, the decisions service | `ignite-ember/igni-core` | 1.0.5 |
 
-**The old repository names still work.** `github.com/ignite-ember/igni` redirects to `github.com/ignite-ember/igni-app`, and Homebrew's `ignite-ember/tap` is the repository `ignite-ember/homebrew-tap`.
+**The old repository names still work.** `github.com/ignite-ember/igni` redirects to `github.com/ignite-ember/igni-app`.
 
 ## What is published, and what this documentation describes
 

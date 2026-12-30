@@ -1,0 +1,101 @@
+/* ── The row under a stage (StageControls.tsx) ── */
+
+.ms-controls {
+  display: flex;
+  gap: var(--base-size-12);
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-steps {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--base-size-8);
+}
+
+.ms-step {
+  overflow: hidden;
+  width: 2rem;
+  height: 0.3rem;
+  margin: 0 var(--base-size-4);
+  border-radius: var(--borderRadius-full);
+  background-color: color-mix(in srgb, white 26%, black);
+  transition: width 0.4s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.ms-step[data-on] {
+  width: 5.5rem;
+}
+
+.ms-step i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: white;
+  transform: translateX(-100%);
+}
+
+.ms-step i[data-begun] {
+  transform: none;
+  animation: ms-fill linear both;
+}
+
+.ms-steps[data-paused='true'] i,
+:has(> [data-stage] [data-held]) > .ms-controls .ms-step i {
+  animation-play-state: paused;
+}
+
+@keyframes ms-fill {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* Nothing moves by itself: the line only says where you are. */
+@media (prefers-reduced-motion: reduce) {
+  .ms-step {
+    transition: none;
+  }
+
+  .ms-step i,
+  .ms-step i[data-begun] {
+    transform: none;
+    animation: none;
+  }
+
+  .ms-pause {
+    display: none;
+  }
+}
+
+.ms-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, white 12%, black);
+  color: white;
+  cursor: pointer;
+}
+
+.ms-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ms-arrow:not(:disabled):hover {
+  background-color: color-mix(in srgb, white 20%, black);
+}
+
+@media (max-width: 40rem) {
+  .ms-controls {
+    gap: var(--base-size-4);
+  }
+
+  .ms-step[data-on] {
+    width: 3.5rem;
+  }
+}

@@ -1,0 +1,523 @@
+/* ── The product pages ────────────────────────────────────────────
+ *
+ * The landing page's look (LandingApple.css) and what only these pages
+ * have. No hex, no px.
+ */
+
+.ap .pp-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-12);
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 var(--base-size-16);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.015em;
+}
+
+.pp .pp-name .lp-pill {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--borderWidth-thin) var(--ap-hairline);
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-normal);
+}
+
+.pp .landing-hero {
+  padding-bottom: clamp(3rem, 5vw, 4.5rem);
+}
+
+.pp .landing-hero h2 {
+  max-width: 68rem;
+  margin-inline: auto;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  text-wrap: balance;
+}
+
+.pp .landing-section .lp-h3-tight {
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.pp .landing-section {
+  padding-block: clamp(4.5rem, 9vw, 7.5rem);
+}
+
+/* ── What it gives: words, no boxes ── */
+
+.pp-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--base-size-48) clamp(2rem, 4vw, 3.5rem);
+  max-width: 68rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.ap .pp-points .lp-sec-card h4 {
+  margin-top: 0;
+  font-size: 1.375rem;
+  letter-spacing: -0.018em;
+}
+
+.pp-points h4 a {
+  display: inline-flex;
+  gap: var(--base-size-8);
+  align-items: center;
+  min-height: 2.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ap .pp-points h4 a:hover,
+.pp-points h4 svg {
+  color: var(--igni-orange-text);
+}
+
+.ap .pp-points .lp-sec-card p {
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 1.0625rem;
+}
+
+.pp-aside {
+  max-width: 44rem;
+  margin: clamp(3rem, 6vw, 5rem) auto 0;
+  color: var(--fgColor-muted);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.pp-aside strong {
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* ── Measured ── */
+
+.pp .landing-section .landing-stats {
+  padding: 0;
+}
+
+.pp .lp-stats .landing-stat-value {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+}
+
+.pp .lp-eval {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+}
+
+.pp .lp-eval > * {
+  grid-row: auto;
+  grid-column: auto;
+}
+
+.pp .lp-eval-kpis {
+  order: -1;
+  gap: var(--base-size-32);
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.pp .lp-eval-kpi {
+  align-items: center;
+  padding: 0;
+  background: none;
+  text-align: center;
+}
+
+.pp .lp-eval-kpi strong {
+  color: var(--ap-bright);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.pp .lp-eval-kpi span,
+.pp .lp-eval-kpi em {
+  font-size: 1.0625rem;
+  font-weight: var(--base-text-weight-normal);
+}
+
+.pp .lp-eval-head {
+  order: 1;
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.pp .lp-eval-head h4 {
+  display: none;
+}
+
+.pp .lp-eval-head p,
+.pp .lp-eval-source {
+  font-size: var(--text-body-size-medium);
+  line-height: 1.6;
+}
+
+.pp .lp-eval-source {
+  order: 2;
+  max-width: 44rem;
+  margin: calc(-1 * var(--base-size-32)) auto 0;
+  text-align: center;
+}
+
+.pp .lp-eval-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--base-size-40) clamp(2rem, 5vw, 4rem);
+}
+
+.pp .lp-eval-row {
+  justify-content: space-between;
+}
+
+.pp .lp-eval-q {
+  margin-bottom: var(--base-size-4);
+  font-size: 1.1875rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.pp .lp-eval-bar,
+.pp .lp-eval-bar > span {
+  height: 0.75rem;
+  border-radius: var(--borderRadius-full);
+}
+
+.pp .lp-eval-bar {
+  background-color: color-mix(in srgb, var(--fgColor-default) 7%, transparent);
+}
+
+.pp .lp-eval-bar > span {
+  background: color-mix(in srgb, var(--fgColor-muted) 55%, transparent);
+}
+
+.pp .lp-eval-bar--ours > span,
+.pp .lp-legend-swatch--ours,
+.pp .lp-legend-swatch--factory {
+  background: var(--ap-bright);
+}
+
+.pp .lp-legend-swatch--grep {
+  background: color-mix(in srgb, var(--fgColor-muted) 55%, transparent);
+}
+
+.pp .lp-eval-line {
+  grid-template-columns: minmax(0, 1fr) 3.5rem;
+}
+
+.pp .lp-eval-line em {
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.pp .lp-eval--factory .lp-eval-line:first-child em {
+  color: var(--igni-orange-text);
+}
+
+.pp .lp-legend {
+  grid-column: 1 / -1;
+  justify-content: center;
+  font-size: var(--text-body-size-medium);
+}
+
+.pp-wakes {
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+.pp-wakes ul {
+  display: grid;
+  margin: 0 0 var(--base-size-32);
+  padding: 0;
+  list-style: none;
+}
+
+.pp-wakes li {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) 9rem minmax(0, 1fr) 4rem;
+  gap: var(--base-size-24);
+  align-items: center;
+  padding-block: var(--base-size-20);
+  border-top: var(--borderWidth-thin) solid var(--ap-hairline);
+  font-size: 1.1875rem;
+  text-align: left;
+}
+
+.pp-wakes li strong {
+  font-size: 2.25rem;
+  font-weight: var(--base-text-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.pp-wakes li em {
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-medium);
+  font-style: normal;
+  text-align: right;
+}
+
+.pp-wake-bar {
+  position: relative;
+  height: 0.75rem;
+}
+
+.pp-wake-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--borderRadius-full);
+}
+
+.pp-wake-bar i:first-child,
+.pp .pp-swatch--p95 {
+  background-color: color-mix(in srgb, var(--fgColor-muted) 28%, transparent);
+}
+
+.pp-wake-bar i:last-child,
+.pp .pp-swatch--p50 {
+  background-color: var(--ap-bright);
+}
+
+.pp .lp-note {
+  margin: var(--base-size-32) auto 0;
+}
+
+/* The bars grow to their length as they arrive; a print has them whole. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pp :is(.lp-eval-bar > span, .pp-wake-bar i) {
+      transform-origin: left;
+      animation: pp-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 38%;
+    }
+  }
+}
+
+@keyframes pp-grow {
+  from {
+    transform: scaleX(0.12);
+  }
+}
+
+.pp-measured {
+  max-width: 48rem;
+  margin: var(--base-size-24) auto 0;
+  color: var(--fgColor-muted);
+  text-align: left;
+}
+
+.pp-measured p {
+  margin: var(--base-size-24) 0 var(--base-size-16);
+  line-height: 1.6;
+}
+
+/* ── Two ways, with a sample ── */
+
+.pp-list,
+.pp-steps {
+  display: grid;
+  gap: var(--base-size-28);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.pp-list strong,
+.pp-steps strong {
+  font-size: 1.1875rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.012em;
+}
+
+.pp-list p,
+.pp-steps p {
+  margin: var(--base-size-4) 0 0;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-large);
+  line-height: 1.5;
+}
+
+.pp-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  text-align: left;
+}
+
+.pp-ways .lp-code {
+  margin: 0;
+}
+
+/* ── Running it ── */
+
+.pp-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 6vw, 5rem);
+  max-width: 62rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.pp-cols h4 {
+  margin: 0 0 var(--base-size-24);
+  padding-bottom: var(--base-size-16);
+  border-bottom: var(--borderWidth-thin) solid var(--ap-hairline);
+  font-size: 1.5rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+.pp-folds {
+  display: grid;
+  gap: var(--base-size-8);
+  max-width: 62rem;
+  margin: var(--base-size-48) auto 0;
+}
+
+.pp-folds .ap-more {
+  margin: 0;
+}
+
+.pp-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: var(--base-size-24) var(--base-size-40);
+  counter-reset: step;
+}
+
+.pp-steps li {
+  counter-increment: step;
+}
+
+.pp-steps li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: var(--base-size-8);
+  color: var(--igni-orange-text);
+  font-size: 1.1875rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.pp-notyet ul {
+  display: grid;
+  gap: var(--base-size-8);
+  max-width: 44rem;
+  margin: var(--base-size-16) auto 0;
+  padding-left: var(--base-size-20);
+  color: var(--fgColor-muted);
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* ── Price, and where to read on ── */
+
+.pp .pp-price .lp-h3-tight {
+  margin-bottom: var(--base-size-24);
+}
+
+.pp-flat {
+  max-width: 44rem;
+  margin: 0 auto;
+  color: var(--fgColor-muted);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.pp .pp-price .lp-note {
+  margin-top: var(--base-size-16);
+}
+
+.pp .lp-note a {
+  color: var(--igni-orange-text);
+}
+
+.pp-price .lp-hero-cta {
+  margin-top: var(--base-size-32);
+}
+
+.pp-table {
+  max-width: 40rem;
+  margin: var(--base-size-24) auto 0;
+}
+
+.pp-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--base-size-32);
+  justify-content: center;
+  max-width: 52rem;
+  margin: var(--base-size-40) auto 0;
+}
+
+.pp-docs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--igni-orange-text);
+  font-size: 1.0625rem;
+}
+
+.pp-others {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: left;
+}
+
+/* ── Narrower ── */
+
+@media (max-width: 53.75rem) {
+  .pp-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pp-ways,
+  .pp-others,
+  .pp .lp-eval-bars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pp-wakes li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--base-size-8) var(--base-size-16);
+  }
+
+  .pp-wake-bar {
+    grid-row: 2;
+  }
+
+  .pp-wakes li em {
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 40rem) {
+  .pp-points,
+  .pp-cols,
+  .pp-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-points {
+    gap: var(--base-size-32);
+  }
+}

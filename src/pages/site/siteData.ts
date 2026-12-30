@@ -142,6 +142,12 @@ export function perSeatLine(prices: readonly number[], unit: 'developer' | 'pers
   return `Priced on the ${unit === 'developer' ? 'developers' : 'people'} who use it. Ask us for a quote`
 }
 
+/** The Factory's headline price line: one flat fee, a figure only when prices are published. */
+export function factoryLine(): string {
+  if (SHOW_PRICE_ESTIMATOR) return `${eurK(FACTORY_PER_YEAR)} a year for any number of models`
+  return 'One flat annual fee for any number of models. Ask us for a quote'
+}
+
 export const eur = new Intl.NumberFormat('en-IE', {
   style: 'currency',
   currency: 'EUR',
@@ -187,6 +193,8 @@ export const FACTORY_EVAL_ROWS: { q: string; base: number; tuned: number; n: num
   { q: 'Watching long-running jobs to the end', base: 4, tuned: 10, n: 10 },
 ]
 
+/** The whole run: answers right, in per cent, and thousands of tokens an answer. */
+export const CODE_EVAL = { questions: 82, repositories: 18, index: { right: 90.5, tokens: 176 }, grep: { right: 69.5, tokens: 436 } }
 export const EVAL_ROWS: { q: string; index: number; grep: number }[] = [
   { q: 'Which files reach a dangerous sink', index: 90.6, grep: 61.7 },
   { q: 'What swallows errors', index: 93.4, grep: 73.1 },

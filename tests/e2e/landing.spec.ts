@@ -34,7 +34,7 @@ test.describe('the retired page stays retired', () => {
     await page.goto('/old')
 
     await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByRole('heading', { name: /inside your network/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /agentic platform/i })).toBeVisible()
   })
 
   test('/alt redirects too, because links to it were shared', async ({ page }) => {
@@ -58,17 +58,17 @@ test.describe('the landing page renders', () => {
   test('the hero states the offer', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { name: /inside your network/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /agentic platform/i })).toBeVisible()
     // The strip under it: where it runs, and what leaves.
     await expect(page.getByText('Air-gapped, or on dedicated GPUs you rent.')).toBeVisible()
     await expect(page.getByText('Outbound connections of its own in air-gap mode.')).toBeVisible()
   })
 
-  test('the hero says how modules are licensed, with no price while prices are unpublished', async ({ page }) => {
+  test('pricing says how modules are licensed, with no price while prices are unpublished', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.locator('.lp-hero-note')).toContainText('licensed on the people who use them')
-    await expect(page.locator('.lp-hero-note')).not.toContainText('a person a year')
+    await expect(page.locator('#pricing .lp-hero-note')).toContainText('licensed on the people who use them')
+    await expect(page.locator('#pricing .lp-hero-note')).not.toContainText('a person a year')
   })
 })
 

@@ -1,18 +1,15 @@
 import { useMemo } from 'react'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import 'highlight.js/styles/github.css'
 import {
   Breadcrumbs,
-  Heading,
-  PageHeader,
   Stack,
-  Text,
 } from '@primer/react'
-import { ArrowRightIcon, BookIcon } from '@primer/octicons-react'
+import { BookIcon } from '@primer/octicons-react'
 import { Blankslate } from '@primer/react/experimental'
 import {
   articleContent,
@@ -24,41 +21,20 @@ import {
   extractSections,
   overviewArticle,
   resolveVersion,
-  type DocArticle,
 } from '../docs/docsManifest'
 import { VersionBanner, VersionSelector } from '../docs/VersionSelector'
 import { markdownComponents } from '../docs/markdownComponents'
 import { CodeLanguageProvider } from '../docs/CodeLanguage'
 import { rehypeCodeGroups } from '../docs/rehypeCodeGroups'
 import { MobileTableOfContents, TableOfContents } from '../docs/DocToc'
+import { useLean } from './site/lean'
+import { ArticleCard } from '../docs/DocCards'
 import { useActiveSectionId } from '../docs/useActiveSectionId'
 import './DocsPage.css'
 
 /** Strip the H1 title line from markdown content. */
 function stripH1(content: string): string {
   return content.replace(/^# .+\n?/, '')
-}
-
-function ArticleCard({ article, version }: { article: DocArticle; version: string }) {
-  const navigate = useNavigate()
-  const to = docHrefAt(article, version)
-  return (
-    <div
-      className="doc-card"
-      onClick={() => navigate(to)}
-      role="link"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') navigate(to) }}
-    >
-      <Stack gap="condensed">
-        <Stack direction="horizontal" align="center" justify="space-between">
-          <Heading as="h3" className="doc-card-title">{article.title}</Heading>
-          <ArrowRightIcon size={16} className="doc-card-arrow" />
-        </Stack>
-        <Text size="small" className="docs-muted">{article.description}</Text>
-      </Stack>
-    </div>
-  )
 }
 
 /**
@@ -78,6 +54,7 @@ export function DocPackagePage(props?: { package?: string; version?: string }) {
   const pkg = docPackage(pkgSlug)
   const version = resolveVersion(pkg, rawVersion)
   const overview = overviewArticle(pkgSlug)
+  useLean('.docs-page-stack')
 
   // Hooks must run unconditionally, before the early return below. The
   // single-page body and its table of contents are derived in one memo
@@ -116,7 +93,7 @@ export function DocPackagePage(props?: { package?: string; version?: string }) {
   // ── Single-page package: render its one article inline ──────────────
   if (overview) {
     return (
-      <div className="docs-public-wrapper">
+      <main className="docs-public-wrapper">
         <div className="doc-article-layout">
           <div className="doc-article-main">
             <Stack gap="normal">
@@ -126,13 +103,11 @@ export function DocPackagePage(props?: { package?: string; version?: string }) {
                 <Breadcrumbs.Item selected>{pkg.title}</Breadcrumbs.Item>
               </Breadcrumbs>
 
-              <div>
-                <Stack direction="horizontal" align="center" justify="space-between" wrap="wrap">
-                  <Heading as="h1" className="doc-article-title">{overview.title}</Heading>
-                  <VersionSelector pkg={pkg} version={version} rawVersion={rawVersion} article={overview} />
-                </Stack>
-                <Text className="docs-muted">{overview.description}</Text>
-              </div>
+              <header className="doc-article-head">
+                <h1 className="doc-article-title">{overview.title}</h1>
+                <p>{overview.description}</p>
+                <VersionSelector pkg={pkg} version={version} rawVersion={rawVersion} article={overview} />
+              </header>
 
               <VersionBanner pkg={pkg} version={version} article={overview} />
 
@@ -150,7 +125,7 @@ export function DocPackagePage(props?: { package?: string; version?: string }) {
             <TableOfContents sections={toc} activeSectionId={activeSectionId} />
           )}
         </div>
-      </div>
+      </main>
     )
   }
 
@@ -158,26 +133,17 @@ export function DocPackagePage(props?: { package?: string; version?: string }) {
   return (
     <main className="docs-public-wrapper">
       <div className="docs-page-stack">
-        <div className="docs-page-header">
+        <header className="docs-hero">
           <Breadcrumbs className="doc-breadcrumbs">
             <Breadcrumbs.Item as={Link} to="/">igni</Breadcrumbs.Item>
             <Breadcrumbs.Item as={Link} to="/docs">Docs</Breadcrumbs.Item>
             <Breadcrumbs.Item selected>{pkg.title}</Breadcrumbs.Item>
           </Breadcrumbs>
-          <PageHeader>
-            <PageHeader.TitleArea>
-              <PageHeader.LeadingVisual><BookIcon size={24} /></PageHeader.LeadingVisual>
-              <PageHeader.Title as="h1">{pkg.title}</PageHeader.Title>
-            </PageHeader.TitleArea>
-            <PageHeader.Description>
-              <Stack direction="horizontal" align="center" justify="space-between" wrap="wrap">
-                <Text size="medium">{pkg.tagline}</Text>
-                <VersionSelector pkg={pkg} version={version} rawVersion={rawVersion} />
-              </Stack>
-            </PageHeader.Description>
-          </PageHeader>
+          <h1>{pkg.title}</h1>
+          <p>{pkg.tagline}</p>
+          <VersionSelector pkg={pkg} version={version} rawVersion={rawVersion} />
           <VersionBanner pkg={pkg} version={version} />
-        </div>
+        </header>
 
         <div className="docs-categories-stack">
           {CATEGORY_ORDER.map((catKey) => {
@@ -187,12 +153,14 @@ export function DocPackagePage(props?: { package?: string; version?: string }) {
             return (
               <div key={catKey} className="docs-category-section">
                 <div>
-                  <Heading as="h2" className="doc-category-title">{meta.label}</Heading>
-                  <Text size="small" className="docs-muted">{meta.description}</Text>
+                  <h2 className="doc-category-title">{meta.label}</h2>
+                  <p className="docs-muted">{meta.description}</p>
                 </div>
                 <div className="docs-card-grid">
                   {inCat.map((doc) => (
-                    <ArticleCard key={`${doc.package}/${doc.slug}`} article={doc} version={version} />
+                    <ArticleCard key={`${doc.package}/${doc.slug}`} to={docHrefAt(doc, version)} title={doc.title}>
+                      {doc.description}
+                    </ArticleCard>
                   ))}
                 </div>
               </div>

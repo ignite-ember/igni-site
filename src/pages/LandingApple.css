@@ -1,0 +1,1601 @@
+/* ── The landing page, quiet ──────────────────────────────────────
+ *
+ * The landing page's own look, over the sheets it shares with the product
+ * pages (landing-shared.css, LandingPage.css, site/media.css). Everything
+ * is scoped to `.ap`, the landing page's root, so no other page changes.
+ *
+ * The rules it keeps:
+ * - one idea a screen, under one large headline and one short line;
+ * - one accent, igni's orange, for links, buttons and the hero's claim;
+ * - surfaces instead of borders: page, band, and one black band;
+ * - the product large, the explanations small and lined up under it.
+ *
+ * Sizes are rem and Primer tokens (primitives.test.ts allows this file no
+ * hex or px). Breakpoints are rem because `@media` cannot read a property.
+ */
+
+.ap {
+  /* The band is the app's warm grey, lightened; cards on it are white. */
+  --ap-page: var(--igni-surface);
+  --ap-band: color-mix(in srgb, var(--bgColor-inset) 72%, var(--igni-surface));
+  --ap-card: var(--igni-surface);
+  /* A card on the page itself: darker than white, lighter than the dark. */
+  --ap-raised: var(--ap-band);
+  /* The picked side of a switch. */
+  --ap-picked: var(--ap-card);
+  --ap-accent: color-mix(in srgb, var(--lp-orange) 58%, darkred);
+  --igni-orange-text: var(--ap-accent);
+  /* For large words and for what white words stand on: as bright as white
+   * text on it stays readable (4.5 to 1). Small orange words keep the darker one. */
+  --ap-bright: rgb(220 58 0);
+  --ap-hairline: color-mix(in srgb, var(--fgColor-default) 14%, transparent);
+  --ap-radius: 1.75rem;
+  --ap-gutter: var(--base-size-24);
+  --ap-shadow: 0 2.5rem 5rem -2.5rem color-mix(in srgb, black 30%, transparent);
+
+  background-color: var(--ap-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where([data-color-mode='dark']) .ap {
+  --ap-page: var(--bgColor-inset);
+  --ap-band: color-mix(in srgb, var(--igni-surface) 45%, var(--bgColor-inset));
+  --ap-card: var(--igni-surface);
+  --ap-raised: var(--ap-card);
+  --ap-picked: color-mix(in srgb, white 16%, var(--ap-card));
+  --igni-orange-text: color-mix(in srgb, var(--lp-orange) 82%, white);
+}
+
+.ap-band {
+  background-color: var(--ap-band);
+}
+
+/* The one black band, for the phones, in both themes. */
+.ap-band--dark {
+  --fgColor-default: color-mix(in srgb, white 96%, black);
+  --fgColor-muted: color-mix(in srgb, white 64%, black);
+  --igni-orange-text: color-mix(in srgb, var(--lp-orange) 82%, white);
+  --ap-card: color-mix(in srgb, white 24%, black);
+  --ap-hairline: color-mix(in srgb, white 22%, transparent);
+  --ap-seg: color-mix(in srgb, white 12%, black);
+
+  background-color: black;
+  color: var(--fgColor-default);
+}
+
+/* ── Nav: a thin bar ── */
+
+.ap .landing-nav {
+  background-color: color-mix(in srgb, var(--ap-page) 82%, transparent);
+  border-bottom-color: transparent;
+  backdrop-filter: saturate(180%) blur(1.25rem);
+  -webkit-backdrop-filter: saturate(180%) blur(1.25rem);
+}
+
+@media (min-width: 66.25rem) {
+  .ap .landing-nav-inner {
+    padding-block: var(--base-size-4);
+  }
+
+  .ap .landing-nav-links a,
+  .ap .lp-nav-products-btn {
+    font-size: 0.8125rem;
+    font-weight: var(--base-text-weight-normal);
+    color: var(--fgColor-default);
+  }
+
+  .ap .landing-nav-links a.lp-nav-cta {
+    height: 2rem;
+    min-height: 0;
+    padding: 0 var(--base-size-16);
+    border-radius: var(--borderRadius-full);
+    color: white;
+  }
+
+  .ap .landing-nav-links a.landing-nav-github {
+    border-color: transparent;
+    padding-inline: 0;
+  }
+}
+
+/* ── Buttons: pills ── */
+
+.ap .landing-btn-primary,
+.ap .landing-btn-secondary {
+  min-height: 2.75rem;
+  padding: 0 1.375rem;
+  border-radius: var(--borderRadius-full);
+  font-size: 1.0625rem;
+  font-weight: var(--base-text-weight-normal);
+}
+
+.ap .landing-btn-primary {
+  background: var(--ap-bright);
+  color: white;
+}
+
+.ap .landing-btn-primary:hover {
+  background: color-mix(in srgb, var(--ap-bright) 88%, black);
+  box-shadow: none;
+  transform: none;
+}
+
+.ap .landing-btn-secondary {
+  border-color: currentcolor;
+  background: transparent;
+  color: var(--igni-orange-text);
+}
+
+.ap .landing-btn-secondary:hover {
+  border-color: var(--ap-accent);
+  background: var(--ap-accent);
+  color: white;
+}
+
+/* Whatever the pointer crosses fades to its other colours and back: a
+   quick pass is a breath, not a flicker. `transform` is lean.ts's. */
+.ap :is(a, button, summary):not(.ap-tile, .lp-module, .lp-path-step) {
+  transition:
+    background-color 0.28s ease-out,
+    border-color 0.28s ease-out,
+    color 0.28s ease-out,
+    box-shadow 0.28s ease-out,
+    opacity 0.28s ease-out,
+    text-decoration-color 0.28s ease-out;
+}
+
+/* Their underline is always there, so it can fade in too. */
+.ap.ap :is(.landing-nav a, .lp-scn-more, .lp-module-more):not(:hover) {
+  text-decoration: underline transparent;
+}
+
+.ap :is(a, button, summary):focus-visible {
+  outline: var(--borderWidth-thick) solid var(--igni-orange-text);
+  outline-offset: var(--base-size-4);
+}
+
+/* ── Hero ── */
+
+.ap .landing-hero {
+  max-width: none;
+  padding: clamp(4rem, 9vw, 7.5rem) var(--ap-gutter) clamp(3.5rem, 6vw, 5.5rem);
+}
+
+/* The cat's pillow, on the hero's lower edge (CatPillow.tsx, heroCat.ts). */
+.ap .lp-hero {
+  position: relative;
+}
+
+.lp-cat-pillow {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--cat-left) + var(--cat-size) * 0.07);
+  display: none;
+  width: calc(var(--cat-size) * 0.86);
+  pointer-events: none;
+}
+
+.lp-hero[data-cat] .lp-cat-pillow {
+  display: block;
+}
+
+.lp-cat-pillow-top {
+  stop-color: color-mix(in srgb, var(--igni-orange) 70%, firebrick);
+}
+
+.lp-cat-pillow-mid {
+  stop-color: color-mix(in srgb, var(--igni-orange) 35%, firebrick);
+}
+
+.lp-cat-pillow-low {
+  stop-color: color-mix(in srgb, firebrick 62%, black);
+}
+
+/* It springs back when the cat has left. */
+.lp-cat-pillow-dent {
+  transition: opacity 0.3s ease;
+}
+
+.lp-hero[data-cat='away'] .lp-cat-pillow-dent {
+  opacity: 0;
+}
+
+.lp-cat-pillow-fold {
+  fill: none;
+  stroke: color-mix(in srgb, firebrick 45%, black);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.ap .landing-hero h2 {
+  margin-bottom: var(--base-size-24);
+  font-size: clamp(2.5rem, 7.4vw, 6rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.ap .landing-hero h2 .landing-hero-gradient {
+  background: none;
+  color: var(--ap-bright);
+  -webkit-text-fill-color: currentcolor;
+  animation: none;
+}
+
+.ap .landing-hero-sub {
+  max-width: 42rem;
+  margin-bottom: 0;
+  font-size: clamp(1.1875rem, 2vw, 1.5rem);
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.ap .lp-hero-note {
+  max-width: 40rem;
+  margin: var(--base-size-24) auto 0;
+  font-size: var(--text-body-size-medium);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* ── Sections ── */
+
+.ap .landing-section {
+  max-width: 75rem;
+  padding: clamp(5rem, 11vw, 9rem) var(--ap-gutter);
+}
+
+.ap .landing-section-label {
+  margin-bottom: var(--base-size-12);
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.ap .landing-section h3 {
+  margin-bottom: var(--base-size-20);
+  font-size: clamp(2.125rem, 5.2vw, 4rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.ap .landing-section-desc {
+  max-width: 42rem;
+  margin: 0 auto clamp(2.5rem, 5vw, 4.5rem);
+  font-size: clamp(1.0625rem, 1.7vw, 1.3125rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.ap .lp-subhead {
+  margin: clamp(5rem, 9vw, 7.5rem) 0 var(--base-size-48);
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.ap .lp-subhead span {
+  margin-top: var(--base-size-12);
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+}
+
+.ap .lp-note {
+  max-width: 44rem;
+  font-size: var(--text-body-size-medium);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.ap .lp-pill {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.ap .landing-section h3 .lp-pill {
+  display: table;
+  margin: var(--base-size-16) auto 0;
+  padding: var(--base-size-4) var(--base-size-12);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--borderWidth-thin) var(--ap-hairline);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-normal);
+}
+
+/* ── The story: modules on the servers, the core, the clients ── */
+
+.ap .ap-story.landing-section {
+  padding-block: clamp(3.5rem, 5vw, 4.5rem);
+}
+
+.ap .ap-story .landing-section-desc {
+  margin-bottom: clamp(1.75rem, 2.5vw, 2.25rem);
+}
+
+.ap-scene {
+  text-align: left;
+}
+
+.ap-scene-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-4) var(--base-size-16);
+  justify-content: space-between;
+  margin-bottom: var(--base-size-12);
+  padding-inline: var(--base-size-4);
+  color: var(--fgColor-muted);
+}
+
+.ap-scene-label--below {
+  margin: var(--base-size-16) 0 0;
+}
+
+.ap-scene-label strong {
+  font-weight: var(--base-text-weight-semibold);
+  color: var(--fgColor-default);
+}
+
+.ap-scene-label svg {
+  margin-right: var(--base-size-4);
+  vertical-align: text-bottom;
+}
+
+.ap-row,
+.ap-wires {
+  display: grid;
+  gap: var(--base-size-16);
+}
+
+.ap-row--modules {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.05fr) minmax(0, 1.3fr) minmax(0, 0.9fr);
+}
+
+.ap-row--clients {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.35fr);
+}
+
+.ap-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--base-size-16) var(--base-size-24) var(--base-size-24);
+  border-radius: 1.5rem;
+  background-color: var(--ap-card);
+  overflow: hidden;
+}
+
+.ap .ap-tile h4 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--base-size-12);
+  align-items: center;
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+.ap-tile h4 a {
+  display: inline-flex;
+  gap: var(--base-size-6);
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--fgColor-default);
+  text-decoration: none;
+}
+
+.ap-tile h4 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.ap-tile h4 a:focus-visible {
+  outline: none;
+}
+
+.ap-tile h4 a:focus-visible::after {
+  outline: var(--borderWidth-thick) solid var(--igni-orange-text);
+  outline-offset: calc(-1 * var(--borderWidth-thick));
+}
+
+.ap-tile h4 svg {
+  color: var(--igni-orange-text);
+  transition: translate 0.2s;
+}
+
+.ap-tile:hover h4 svg {
+  translate: 0.1875rem 0;
+}
+
+.ap-tile p {
+  margin: 0;
+  font-size: var(--text-body-size-large);
+  line-height: 1.4;
+  color: var(--fgColor-muted);
+}
+
+.ap .ap-tile .lp-pill {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--borderWidth-thin) var(--ap-hairline);
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-normal);
+}
+
+/* A module's drawing stands on the tile's floor, next to the core. */
+.ap-tile--module .ap-tile-art {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: 10rem;
+  margin-top: var(--base-size-16);
+}
+
+.ap-tile--module .ap-tile-art > * {
+  width: 100%;
+}
+
+/* Each module's line runs into the core, and one runs out to each client. */
+.ap-wires i {
+  justify-self: center;
+  width: var(--borderWidth-thick);
+  height: 1.25rem;
+  background-color: var(--ap-accent);
+}
+
+.ap-core {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-8) var(--base-size-32);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--base-size-20) var(--base-size-24);
+  border-radius: 1.5rem;
+  background-color: var(--ap-bright);
+  color: white;
+}
+
+.ap-core strong {
+  display: inline-flex;
+  gap: var(--base-size-8);
+  align-items: center;
+  font-size: 1.375rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+/* Anyone can get it: a finger-sized link, no taller than the bar was. */
+.ap-core strong a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  /* The icon, not its round hover, lines up with the bar's edge. */
+  margin: calc(-1 * var(--base-size-8));
+  margin-right: calc(-1 * var(--base-size-4));
+  border-radius: 50%;
+  color: inherit;
+}
+
+.ap-core strong a:hover {
+  background-color: color-mix(in srgb, white 18%, transparent);
+}
+
+.ap-core ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--base-size-4);
+  margin: 0 calc(-1 * var(--base-size-12));
+  padding: 0;
+  list-style: none;
+}
+
+/* Finger-sized, each with a page of the docs behind it. */
+.ap-core li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--base-size-12);
+  border-radius: var(--borderRadius-full);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.ap-core li a:hover {
+  background-color: color-mix(in srgb, white 18%, transparent);
+}
+
+.ap-core li a:focus-visible {
+  outline: var(--borderWidth-thick) solid white;
+  outline-offset: calc(-1 * var(--borderWidth-thick));
+}
+
+/* A client's picture runs off the tile's lower edge. */
+.ap-row--clients .ap-tile {
+  height: 21rem;
+}
+
+.ap-row--clients .ap-tile-art {
+  margin-top: var(--base-size-20);
+}
+
+.ap-tile--desktop img {
+  display: block;
+  width: 38rem;
+  max-width: none;
+  height: auto;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 var(--borderWidth-thin) var(--ap-hairline), var(--ap-shadow);
+}
+
+.ap-tile--phone img {
+  display: block;
+  width: min(100%, 14rem);
+  height: auto;
+  margin: 0 auto;
+}
+
+.ap-tile--sdk .lp-code {
+  margin: 0;
+}
+
+/* ── The figures ── */
+
+.ap .landing-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--base-size-32);
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: clamp(4rem, 9vw, 7rem) var(--ap-gutter) 0;
+  border: 0;
+}
+
+.ap .lp-stats .landing-stat-value {
+  background: none;
+  color: var(--fgColor-default);
+  -webkit-text-fill-color: currentcolor;
+  font-size: clamp(1.5rem, 3.1vw, 2.5rem);
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.03em;
+  animation: none;
+}
+
+.ap .lp-stats .landing-stat-label {
+  max-width: 14rem;
+  font-size: 1.0625rem;
+  text-wrap: balance;
+}
+
+/* ── Tabs: a segmented control ── */
+
+.ap .lp-scn-tabs,
+.ap .lp-zones-switch {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto var(--base-size-40);
+  padding: var(--base-size-4);
+  overflow-x: auto;
+  border: 0;
+  border-radius: var(--borderRadius-full);
+  background-color: var(--ap-seg, color-mix(in srgb, var(--fgColor-default) 8%, transparent));
+  scrollbar-width: none;
+}
+
+.ap .lp-scn-tab,
+.ap .lp-zones-switch button {
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  padding: 0 var(--base-size-20);
+  border: 0;
+  border-radius: var(--borderRadius-full);
+  background: transparent;
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-normal);
+  white-space: nowrap;
+}
+
+.ap .lp-scn-tab > svg {
+  display: none;
+}
+
+.ap .lp-scn-tab--on,
+.ap .lp-zones-switch button[aria-pressed='true'] {
+  background: none;
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+  box-shadow: none;
+}
+
+/* The pill, which glides from tab to tab (tabMotion.ts). */
+.ap :is(.lp-scn-tabs, .lp-zones-switch) {
+  isolation: isolate;
+}
+
+.ap .lp-scn-tab,
+.ap .lp-zones-switch button {
+  position: relative;
+}
+
+.ap .lp-scn-tab--on::before,
+.ap .lp-zones-switch button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--borderRadius-full);
+  background-color: var(--ap-pill, var(--ap-card));
+  box-shadow: var(--shadow-resting-small);
+}
+
+/* ── What a tab shows: it dissolves into the next, in place ── */
+
+/* All of them lie in one place, so each is there when it is picked. */
+.ap :is(.lp-embed-panel picture, .lp-zones-view) {
+  display: block;
+  position: relative;
+}
+
+.ap :is(.lp-embed-panel picture, .lp-zones-view)[hidden] {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+/* On a phone the pictures differ in height: none hangs over the words. */
+.ap .lp-zones-view[hidden] {
+  bottom: 0;
+  overflow: hidden;
+}
+
+.ap :is(.lp-scn-page, .lp-embed-panel picture, .lp-zones-view)[hidden] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Words: the old ones go before the new ones are there to read. */
+  .ap .lp-scn-page {
+    transition: opacity 0.4s ease-out 0.18s;
+  }
+
+  .ap .lp-scn-page[hidden] {
+    transition:
+      opacity 0.22s ease-in,
+      visibility 0s 0.22s;
+  }
+
+  /* Pictures: the new one appears over the old, which stays until it is
+     covered, so nothing behind them shows through. */
+  .ap :is(.lp-embed-panel picture, .lp-zones-view) {
+    z-index: 1;
+    --ap-dissolve: 0.5s;
+
+    transition: opacity var(--ap-dissolve) ease-in-out;
+  }
+
+  .ap :is(.lp-embed-panel picture, .lp-zones-view)[hidden] {
+    z-index: 0;
+    transition:
+      opacity 0s var(--ap-dissolve),
+      visibility 0s var(--ap-dissolve);
+  }
+
+  .ap .lp-zones-shot .lp-zones-view {
+    --ap-dissolve: 0.25s;
+  }
+
+  .ap .lp-wire-lane {
+    animation: ap-tab-in 0.5s ease-out;
+  }
+}
+
+@keyframes ap-tab-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Films ── */
+
+.ap .lp-playlist {
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  gap: clamp(2rem, 7vw, 6rem);
+  max-width: 62rem;
+}
+
+.ap .lp-video-frame {
+  border: 0;
+  border-radius: var(--ap-radius);
+  box-shadow: var(--ap-shadow);
+}
+
+.ap .lp-playlist-head {
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-normal);
+  color: var(--fgColor-muted);
+}
+
+.ap .lp-playlist-head span {
+  display: none;
+}
+
+.ap .lp-playlist-item {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 2.75rem;
+  padding: var(--base-size-12) 0;
+  border: 0;
+  border-top: var(--borderWidth-thin) solid var(--ap-hairline);
+  border-radius: 0;
+}
+
+.ap .lp-playlist-item:hover,
+.ap .lp-playlist-item[aria-current='true'] {
+  background: transparent;
+}
+
+.ap .lp-playlist-item img {
+  display: none;
+}
+
+.ap .lp-playlist-title strong {
+  font-size: 1.3125rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.015em;
+}
+
+.ap .lp-playlist-item:hover strong,
+.ap .lp-playlist-item[aria-current='true'] strong {
+  color: var(--igni-orange-text);
+}
+
+/* Only the film in the player says what it covers. */
+.ap .lp-playlist-desc {
+  display: none;
+}
+
+.ap .lp-playlist-item[aria-current='true'] .lp-playlist-desc {
+  display: block;
+  font-size: var(--text-body-size-large);
+}
+
+/* ── Departments ── */
+
+.ap .lp-scn {
+  max-width: 70rem;
+}
+
+.ap .lp-scn-panel {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  align-items: start;
+  gap: 0;
+  /* Low enough to see whole, with the tabs above it, on a laptop. */
+  min-height: 34rem;
+  padding: clamp(1.5rem, 3vw, 2rem) clamp(1.5rem, 4vw, 3.5rem);
+  border: 0;
+  border-radius: calc(var(--ap-radius) * 1.25);
+  background-color: var(--ap-card);
+}
+
+/* One over the other, from the same line down: only the words change. */
+.ap .lp-scn-page {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.ap .lp-scn-module {
+  font-size: 1.0625rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ap .lp-scn-text h4 {
+  margin: var(--base-size-4) 0 var(--base-size-16);
+  font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ap .lp-scn-stat {
+  display: flex;
+  gap: var(--base-size-16);
+  align-items: center;
+  margin-bottom: var(--base-size-16);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ap .lp-scn-stat strong {
+  display: block;
+  flex: none;
+  white-space: nowrap;
+  font-size: clamp(2.5rem, 4.4vw, 3.25rem);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--fgColor-default);
+}
+
+.ap .lp-scn-stat span {
+  display: block;
+  margin: 0;
+  font-size: var(--text-body-size-medium);
+  line-height: 1.45;
+  color: var(--fgColor-default);
+}
+
+.ap .lp-scn-text p {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.ap .lp-scn-text .lp-scn-source {
+  font-size: var(--text-body-size-small);
+}
+
+.ap #in-practice .lp-scn-tabs {
+  margin-bottom: var(--base-size-16);
+}
+
+.ap .lp-scn-text .lp-scn-outcome {
+  margin-top: var(--base-size-12);
+  padding-top: 0;
+  border: 0;
+  font-weight: var(--base-text-weight-normal);
+}
+
+.ap .lp-scn-outcome svg {
+  display: none;
+}
+
+.ap .lp-scn-text .lp-scn-price {
+  font-weight: var(--base-text-weight-normal);
+  color: var(--fgColor-muted);
+}
+
+.ap .lp-scn-more,
+.ap .lp-module-more {
+  min-height: 2.5rem;
+  color: var(--igni-orange-text);
+  font-size: 1.0625rem;
+  font-weight: var(--base-text-weight-normal);
+}
+
+/* The drawn screens: flat, on the band's grey. */
+.ap .lp-mock,
+.ap .lp-fleet {
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.25rem;
+  background-color: var(--ap-band);
+  box-shadow: none;
+}
+
+.ap .lp-mock-bar {
+  border-bottom-color: var(--ap-hairline);
+  background: transparent;
+}
+
+.ap .lp-mock-finding {
+  border: 0;
+  border-radius: var(--borderRadius-large);
+  background-color: var(--ap-card);
+  box-shadow: none;
+}
+
+.ap .lp-fleet-cell--awake {
+  background: var(--ap-accent);
+  box-shadow: none;
+}
+
+.ap .lp-fleet-dot--awake {
+  background: var(--ap-accent);
+}
+
+.ap .lp-illustrative {
+  position: static;
+  display: block;
+  margin-bottom: var(--base-size-12);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-normal);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── Points: an icon, a name, a sentence. No box. ── */
+
+.ap .lp-sec-grid,
+.ap .lp-mobile-points,
+.ap .lp-embed-points {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--base-size-40) var(--base-size-32);
+  max-width: 70rem;
+  margin-inline: auto;
+}
+
+.ap .lp-sec-card {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ap .landing-codeindex-capability-icon {
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none;
+}
+
+.ap .lp-sec-card h4 {
+  margin: var(--base-size-12) 0 var(--base-size-8);
+  font-size: 1.1875rem;
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+
+.ap .lp-sec-card p,
+.ap .lp-guarantee p {
+  font-size: var(--text-body-size-large);
+  line-height: 1.5;
+}
+
+.ap .lp-sec-grid + .lp-note {
+  margin-top: var(--base-size-64);
+}
+
+.ap .lp-guarantees {
+  gap: var(--base-size-32);
+  max-width: 70rem;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+.ap .lp-guarantee,
+.ap .lp-guarantee + .lp-guarantee {
+  padding: var(--base-size-24) 0 0;
+  border: 0;
+  border-top: var(--borderWidth-thin) solid var(--ap-hairline);
+}
+
+.ap .lp-guarantee > svg {
+  display: none;
+}
+
+.ap .lp-guarantee strong {
+  font-size: 1.3125rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.015em;
+}
+
+/* ── The app ── */
+
+.ap .lp-app-cta {
+  margin: calc(-1 * var(--base-size-24)) 0 0;
+}
+
+.ap .lp-zones {
+  max-width: none;
+  margin: var(--base-size-64) auto 0;
+}
+
+.ap .lp-zones-shot {
+  border: 0;
+  border-radius: 1.125rem;
+  box-shadow: 0 0 0 var(--borderWidth-thin) var(--ap-hairline), var(--ap-shadow);
+}
+
+.ap .lp-zones-img {
+  border-radius: 1.125rem;
+}
+
+.ap .lp-zones-caption {
+  margin-top: var(--base-size-20);
+  text-align: center;
+}
+
+.ap .lp-zones-legend ol {
+  gap: var(--base-size-32);
+  margin-top: var(--base-size-48);
+}
+
+.ap .lp-zones-legend li {
+  display: block;
+}
+
+.ap .lp-zones-legend li .lp-zone-n {
+  margin-bottom: var(--base-size-12);
+}
+
+.ap .lp-zones-legend strong {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.ap .lp-zones-unseen strong {
+  display: inline;
+  font-size: inherit;
+}
+
+.ap .lp-zones-legend p {
+  font-size: var(--text-body-size-medium);
+}
+
+.ap p.lp-zones-unseen {
+  max-width: 48rem;
+  margin: var(--base-size-40) auto 0;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.ap .lp-ext {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  max-width: 70rem;
+  margin-top: var(--base-size-80);
+  padding: clamp(1.5rem, 5vw, 4.5rem);
+  border-radius: calc(var(--ap-radius) * 1.25);
+  background-color: var(--ap-card);
+}
+
+.ap .lp-ext-approve {
+  max-width: none;
+  font-size: var(--text-body-size-medium);
+}
+
+.ap .lp-ext-approve code,
+.ap .lp-ext-thumb {
+  font-size: var(--text-body-size-small);
+}
+
+.ap .lp-ext-approve-btn {
+  min-height: 2.5rem;
+  border-radius: var(--borderRadius-full);
+  background: var(--ap-accent);
+  font-weight: var(--base-text-weight-normal);
+}
+
+.ap .lp-ext-steps {
+  gap: var(--base-size-28);
+  margin: 0;
+}
+
+.ap .lp-ext-step-icon {
+  display: none;
+}
+
+.ap .lp-ext-steps strong {
+  font-size: 1.3125rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.015em;
+}
+
+.ap .lp-ext-steps p {
+  font-size: var(--text-body-size-large);
+  line-height: 1.5;
+}
+
+/* ── Detail on demand ── */
+
+.ap-more {
+  margin-top: var(--base-size-64);
+  text-align: center;
+}
+
+.ap-more > summary {
+  display: inline-flex;
+  gap: var(--base-size-12);
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--igni-orange-text);
+  font-size: 1.0625rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ap-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ap-more > summary::after,
+.ap .alt-faq-item summary::after {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border: solid currentcolor;
+  border-width: 0 var(--borderWidth-thick) var(--borderWidth-thick) 0;
+  transform: rotate(45deg);
+  transition: transform 0.25s ease;
+}
+
+.ap-more[open] > summary::after,
+.ap .alt-faq-item[open] summary::after {
+  margin-top: 0.25rem;
+  transform: rotate(225deg);
+}
+
+.ap .lp-wire .lp-scn-tabs {
+  margin-bottom: var(--base-size-24);
+}
+
+.ap .lp-wire h4 {
+  display: none;
+}
+
+/* ── igni in your product ── */
+
+.ap .lp-embed-top {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--base-size-48);
+}
+
+.ap .lp-embed-stage {
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.ap .lp-embed-host {
+  height: 40rem;
+  border: 0;
+  border-radius: var(--ap-radius);
+  background-color: var(--ap-band);
+}
+
+.ap .lp-embed-host-bar {
+  padding: var(--base-size-16) var(--base-size-24);
+  background: transparent;
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-large);
+}
+
+.ap .lp-embed-host-tiles {
+  padding: 0 var(--base-size-24);
+}
+
+.ap .lp-embed-host-tile {
+  align-content: start;
+  min-height: 15.5rem;
+  padding: var(--base-size-20);
+  border: 0;
+  border-radius: var(--borderRadius-large);
+  background-color: var(--ap-card);
+}
+
+.ap .lp-embed-panel img {
+  border-radius: 1.125rem;
+}
+
+.ap .lp-embed-switch .lp-scn-tabs {
+  justify-self: center;
+  margin: 0;
+}
+
+.ap .lp-embed-caption {
+  text-align: center;
+  font-size: var(--text-body-size-large);
+}
+
+.ap .lp-embed-points {
+  margin-top: 0;
+}
+
+.ap .lp-embed-code {
+  margin-top: var(--base-size-32);
+  text-align: left;
+}
+
+.ap .lp-embed-host-tile strong {
+  font-size: 3rem;
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+/* The panel sits in the corner of the host's page, as it does in life. */
+@media (min-width: 40.0625rem) {
+  .ap .lp-embed-stage {
+    padding: 0;
+  }
+
+  .ap .lp-embed-panel {
+    right: var(--base-size-24);
+    bottom: 5.5rem;
+    width: min(20rem, 60%);
+  }
+
+  .ap .lp-embed-launcher {
+    right: var(--base-size-24);
+    bottom: var(--base-size-24);
+  }
+}
+
+/* ── Prices ── */
+
+.ap .lp-modules {
+  gap: var(--base-size-20);
+  max-width: 70rem;
+}
+
+.ap .lp-module {
+  padding: var(--base-size-32) var(--base-size-28);
+  border: 0;
+  border-radius: var(--ap-radius);
+  background-color: var(--ap-band);
+  box-shadow: none;
+}
+
+.ap .lp-module h4 {
+  display: block;
+  margin-bottom: var(--base-size-8);
+  font-size: 1.75rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+.ap .lp-module-icon {
+  display: block;
+  margin-bottom: var(--base-size-24);
+  color: var(--igni-orange-text);
+}
+
+.ap .lp-module-line {
+  min-height: 4.5em;
+  margin-bottom: var(--base-size-24);
+  font-size: var(--text-body-size-large);
+}
+
+.ap .lp-module .lp-module-foot {
+  flex: 1;
+  gap: var(--base-size-8);
+  padding-top: var(--base-size-20);
+  border-top-color: var(--ap-hairline);
+}
+
+.ap .lp-module-foot strong {
+  font-size: var(--text-body-size-large);
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1.35;
+}
+
+.ap .lp-module-foot span {
+  font-size: var(--text-body-size-medium);
+  line-height: 1.45;
+}
+
+.ap .lp-module-more {
+  margin-top: auto;
+}
+
+/* ── How you buy ── */
+
+.ap .lp-path {
+  gap: var(--base-size-20);
+  max-width: 70rem;
+}
+
+.ap .lp-path-step,
+.ap .lp-path-step:first-child,
+.ap .lp-path-step:last-child {
+  padding: var(--base-size-40) var(--base-size-32);
+  border: 0;
+  border-radius: var(--ap-radius);
+  background: var(--ap-card);
+  box-shadow: none;
+}
+
+.ap .lp-path-when {
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-normal);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ap .lp-path-step h4 {
+  margin: var(--base-size-8) 0 0;
+  font-size: 2.25rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.03em;
+}
+
+.ap .lp-path-price {
+  margin-bottom: var(--base-size-20);
+  font-size: 1.1875rem;
+  font-weight: var(--base-text-weight-normal);
+  color: var(--igni-orange-text);
+}
+
+.ap .lp-path-step p {
+  font-size: var(--text-body-size-large);
+  line-height: 1.45;
+}
+
+.ap .lp-path-terms,
+.ap .lp-path-step > p + .lp-path-terms {
+  gap: 0;
+  margin: var(--base-size-24) 0 0;
+}
+
+.ap .lp-path-terms li {
+  padding: var(--base-size-16) 0;
+  border-top: var(--borderWidth-thin) solid var(--ap-hairline);
+}
+
+.ap .lp-path-terms strong {
+  display: block;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* ── Questions ── */
+
+.ap .alt-faq {
+  max-width: 52rem;
+}
+
+.ap .alt-faq-item {
+  border-bottom-color: var(--ap-hairline);
+}
+
+.ap .alt-faq-item summary {
+  align-items: center;
+  padding: var(--base-size-28) var(--base-size-4) var(--base-size-28) 0;
+  font-size: clamp(1.125rem, 2vw, 1.3125rem);
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.015em;
+}
+
+.ap .alt-faq-item p {
+  padding-bottom: var(--base-size-32);
+  font-size: 1.0625rem;
+}
+
+/* ── Integrators ── */
+
+.ap .lp-partners-band {
+  gap: clamp(2.5rem, 7vw, 6rem);
+  max-width: 70rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.ap .lp-partners-text p {
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.ap .lp-partners-gets {
+  gap: var(--base-size-24);
+  padding: var(--base-size-40);
+  border-radius: var(--ap-radius);
+  background-color: var(--ap-card);
+}
+
+.ap .lp-partners-gets-label {
+  font-size: 1.3125rem;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  color: var(--fgColor-default);
+}
+
+.ap .lp-partners-gets li {
+  font-size: var(--text-body-size-large);
+}
+
+.ap .lp-partners-gets li svg {
+  display: none;
+}
+
+/* ── Footer ── */
+
+.ap .landing-footer {
+  border-top-color: var(--ap-hairline);
+}
+
+/* ── Motion: the large pictures grow the last few percent as they arrive.
+ * Nothing starts hidden, so a print or a full-page capture is whole. ── */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ap :is(.ap-scene, .lp-scn-panel, .lp-zones-shot, .lp-embed-stage) {
+      animation: ap-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 30rem);
+    }
+  }
+}
+
+@keyframes ap-arrive {
+  from {
+    scale: 0.94;
+  }
+}
+
+/* ── Narrower ── */
+
+@media (max-width: 62.5rem) {
+  .ap .lp-sec-grid,
+  .ap .lp-mobile-points,
+  .ap .lp-embed-points,
+  .ap .landing-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ap-row--modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ap-row--clients {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ap-row--clients .ap-tile--sdk {
+    grid-column: 1 / -1;
+    height: auto;
+  }
+
+  .ap-wires {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ap-wires i:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (max-width: 53.75rem) {
+  .ap .lp-scn-page,
+  .ap .lp-ext,
+  .ap .lp-path {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ap .lp-scn-panel {
+    min-height: 0;
+  }
+
+  /* The words first: on one column the drawing would push them off. */
+  .ap .lp-scn-text {
+    order: -1;
+  }
+}
+
+@media (max-width: 47.5rem) {
+  .ap .lp-playlist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .ap-tile--module .ap-tile-art {
+    min-height: 0;
+  }
+
+  .ml-code {
+    min-height: 12rem;
+  }
+
+  .ml-docs {
+    max-width: 20rem;
+  }
+
+  .ap-wires i:nth-child(n + 2) {
+    display: none;
+  }
+
+  .ap-tile--desktop img {
+    width: 22rem;
+  }
+
+  .ap {
+    --ap-gutter: var(--base-size-20);
+  }
+
+  .ap .lp-sec-grid,
+  .ap .lp-mobile-points,
+  .ap .lp-embed-points,
+  .ap .lp-guarantees,
+  .ap-row--modules,
+  .ap-row--clients,
+  .ap-wires {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ap .lp-app-cta {
+    margin-top: 0;
+  }
+
+  .ap .lp-hero-cta > a {
+    padding-inline: var(--base-size-16);
+    white-space: nowrap;
+  }
+
+  .ap .landing-section .lp-scn-tabs,
+  .ap .lp-zones-switch {
+    width: 100%;
+    margin-inline: 0;
+    padding: var(--base-size-4);
+    -webkit-mask-image: none;
+    mask-image: none;
+    justify-content: flex-start;
+  }
+
+  .ap .lp-scn-tab,
+  .ap .lp-zones-switch button {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: var(--base-size-8);
+    letter-spacing: -0.01em;
+  }
+
+  .ap .lp-module-line {
+    min-height: 0;
+  }
+}
+
+/* Tall enough for a thumb. */
+.ap a.lp-scn-more {
+  min-height: 2.75rem;
+}
+
+.ap .lp-mock-eval-row--ours .lp-mock-eval-bar span {
+  background: var(--ap-accent);
+}
+
+/* ── Under the pointer ────────────────────────────────────────────
+ *
+ * lean.ts moves things; this gives the one in front its place and shadow.
+ */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ap :is(.ap-tile, .ap-core, .lp-module, .lp-path-step, .lp-embed-stage) {
+    transition:
+      box-shadow 0.4s ease-out,
+      background-color 0.2s;
+  }
+
+  .ap
+    :is(
+      .ap-tile, .ap-core, .lp-module, .lp-path-step, .lp-scn-visual, .lp-ext-visual, .lp-zones-shot, .lp-embed-stage
+    ):hover {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Only what has a surface casts a shadow. */
+  .ap :is(.ap-tile, .ap-core, .lp-module, .lp-path-step, .lp-embed-stage):hover {
+    box-shadow: 0 2.5rem 4rem -1.5rem color-mix(in srgb, black 34%, transparent);
+  }
+}

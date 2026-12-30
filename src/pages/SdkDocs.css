@@ -5,49 +5,64 @@
  * 900px (56.25rem) and 640px (40rem), plus 75rem, below which the table
  * of contents moves above the article to leave the article its width. */
 
-.sdk-wrapper {
-  max-width: 90rem;
-}
-
 .sdk-layout {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr) 14rem;
-  gap: var(--base-size-32);
+  grid-template-columns: 13rem minmax(0, 1fr) 12rem;
+  gap: var(--base-size-40);
   align-items: start;
 }
 
 /* ── The package's pages, left ── */
 .sdk-sidebar {
   position: sticky;
-  top: var(--base-size-16);
-  max-height: calc(100vh - var(--base-size-48));
+  top: var(--dx-under-nav);
+  max-height: calc(100vh - var(--dx-under-nav) - var(--base-size-24));
   overflow-y: auto;
+  overscroll-behavior: contain;
   font-size: var(--text-body-size-medium);
 }
 
 .sdk-sidebar-package {
   display: flex;
   align-items: center;
-  gap: var(--base-size-8);
   padding: var(--base-size-8);
-  font-weight: 600;
   color: var(--fgColor-default);
+  font-size: 1.1875rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.014em;
   text-decoration: none;
 }
 
+.sdk-sidebar-package svg {
+  display: none;
+}
+
 .sdk-sidebar-package:hover {
-  color: var(--fgColor-accent);
+  color: var(--igni-orange-text);
+}
+
+/* The page being read is orange; no bar and no fill beside it. */
+.dx :is(.sdk-sidebar, .sdk-sidebar-mobile) [aria-current] {
+  color: var(--igni-orange-text);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.dx :is(.sdk-sidebar, .sdk-sidebar-mobile) li:has(> [aria-current]) {
+  background-color: transparent;
+}
+
+.dx :is(.sdk-sidebar, .sdk-sidebar-mobile) li:has(> [aria-current])::after {
+  content: none;
 }
 
 .sdk-sidebar-mobile {
   display: none;
 }
 
-.sdk-article-kicker {
-  display: flex;
-  align-items: center;
-  gap: var(--base-size-8);
-  margin-bottom: var(--base-size-8);
+.dx .sdk-article-kicker {
+  margin: 0 0 var(--base-size-12);
+  color: var(--igni-orange-text);
+  font-size: 1.0625rem;
 }
 
 /* A method's name is one long word: it may break anywhere rather than
@@ -55,47 +70,63 @@
 .sdk-article-body h2,
 .sdk-article-body h3 {
   overflow-wrap: anywhere;
-  scroll-margin-top: var(--base-size-16);
 }
 
-/* ── Landing: the three packages ── */
+/* ── Landing: the packages ── */
 .sdk-packages {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: var(--base-size-12);
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: var(--base-size-20);
 }
 
 .sdk-package-card {
   display: flex;
   flex-direction: column;
-  gap: var(--base-size-8);
-  padding: var(--base-size-16);
-  border: var(--borderWidth-thin) solid var(--borderColor-default);
-  border-radius: var(--borderRadius-medium);
+  gap: var(--base-size-12);
+  padding: var(--base-size-32);
+  border-radius: var(--ap-radius);
+  background-color: var(--ap-raised);
 }
 
 .sdk-package-card p {
   margin: 0;
+  font-size: var(--text-body-size-medium);
+  line-height: 1.5;
+}
+
+.sdk-package-card code {
+  font-family: var(--fontStack-monospace);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.sdk-package-card .sdk-package-for {
+  font-size: 1.0625rem;
+}
+
+.sdk-package-card p a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .sdk-package-head {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--base-size-4) var(--base-size-12);
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--base-size-8);
 }
 
 .sdk-package-title {
-  display: flex;
-  align-items: center;
-  gap: var(--base-size-8);
-  font-size: var(--text-title-size-small) !important;
+  font-size: 1.375rem;
+  letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
 }
 
 .sdk-package-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--base-size-4) var(--base-size-16);
+  gap: 0 var(--base-size-20);
   margin-top: auto;
 }
 
@@ -120,11 +151,11 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+  border-top: var(--borderWidth-thin) solid var(--ap-hairline);
 }
 
 .sdk-hits li {
-  border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
+  border-bottom: var(--borderWidth-thin) solid var(--ap-hairline);
 }
 
 .sdk-hit {
@@ -144,11 +175,6 @@
   font-size: var(--text-body-size-small);
 }
 
-/* ── The /docs index: the SDK section ── */
-.docs-sdk-title {
-  font-size: var(--text-title-size-small) !important;
-}
-
 /* ── Below 75rem: the table of contents above the article ── */
 @media (max-width: 75rem) {
   .sdk-layout {
@@ -161,38 +187,6 @@
 
   .sdk-layout .doc-toc-mobile {
     display: block;
-    border: var(--borderWidth-thin) solid var(--borderColor-default);
-    border-radius: var(--borderRadius-medium);
-  }
-
-  .sdk-layout .doc-toc-mobile summary {
-    display: flex;
-    align-items: center;
-    gap: var(--base-size-8);
-    min-height: var(--base-size-44);
-    padding: 0 var(--base-size-12);
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--fgColor-muted);
-  }
-
-  .sdk-layout .doc-toc-mobile ol {
-    list-style: none;
-    margin: 0;
-    padding: 0 0 var(--base-size-6);
-    border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
-    max-height: 60vh;
-    overflow-y: auto;
-  }
-
-  .sdk-layout .doc-toc-mobile a {
-    display: flex;
-    align-items: center;
-    min-height: var(--base-size-44);
-    padding: 0 var(--base-size-12);
-    color: var(--fgColor-default);
-    text-decoration: none;
-    overflow-wrap: anywhere;
   }
 }
 
@@ -208,23 +202,6 @@
 
   .sdk-sidebar-mobile {
     display: block;
-    border: var(--borderWidth-thin) solid var(--borderColor-default);
-    border-radius: var(--borderRadius-medium);
-  }
-
-  .sdk-sidebar-mobile summary {
-    display: flex;
-    align-items: center;
-    gap: var(--base-size-8);
-    min-height: var(--base-size-44);
-    padding: 0 var(--base-size-12);
-    cursor: pointer;
-    list-style: none;
-    font-weight: 600;
-  }
-
-  .sdk-sidebar-mobile summary::-webkit-details-marker {
-    display: none;
   }
 
   .sdk-sidebar-mobile-label {
@@ -291,8 +268,8 @@
   .sdk-article-body tr {
     margin: 0 0 var(--base-size-8);
     padding: var(--base-size-8) var(--base-size-12);
-    border: var(--borderWidth-thin) solid var(--borderColor-default);
-    border-radius: var(--borderRadius-medium);
+    border-radius: 1.125rem;
+    background-color: var(--ap-band);
   }
 
   /* The label in a column of its own at the cell's left, the value
@@ -343,8 +320,4 @@
     padding-left: calc(var(--indent, 0ch) + 4ch);
     text-indent: calc(-1 * (var(--indent, 0ch) + 4ch));
   }
-}
-
-.sdk-card-title {
-  font-size: var(--text-body-size-medium) !important;
 }

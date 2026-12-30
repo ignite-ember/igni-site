@@ -9,6 +9,7 @@ import approvalLight from '../../assets/chat/approval-light.webp'
 import approvalDark from '../../assets/chat/approval-dark.webp'
 import filesLight from '../../assets/chat/files-light.webp'
 import filesDark from '../../assets/chat/files-dark.webp'
+import { darkOnly, useTheme } from '../../theme/theme'
 import './media.css'
 
 /* ── igni's chat in your own product ──────────────────────────────
@@ -107,10 +108,22 @@ const HOST_TILES = [
 ]
 
 export function ChatEmbed() {
+  const theme = useTheme()
   const [shown, setShown] = useState<ShotId>('home')
   return (
     <div className="lp-embed">
       <div className="lp-embed-top">
+        <div className="lp-embed-switch">
+          <PillTabs
+            label="The chat panel"
+            tabs={SHOTS.map((s) => ({ id: s.id, label: s.label }))}
+            active={shown}
+            onSelect={setShown}
+            idPrefix="lp-embed-tab"
+            panelId="lp-embed-panel"
+          />
+          <p className="lp-embed-caption">{SHOTS.find((s) => s.id === shown)?.caption}</p>
+        </div>
         <div className="lp-embed-stage">
           <div className="lp-embed-host" aria-hidden="true">
             <div className="lp-embed-host-bar">ACME</div>
@@ -126,7 +139,7 @@ export function ChatEmbed() {
           <div className="lp-embed-panel" role="tabpanel" id="lp-embed-panel" aria-labelledby={`lp-embed-tab-${shown}`}>
             {SHOTS.map((s) => (
               <picture key={s.id} hidden={s.id !== shown}>
-                <source media="(prefers-color-scheme: dark)" srcSet={s.dark} />
+                <source media={darkOnly(theme)} srcSet={s.dark} />
                 <img src={s.light} alt={s.alt} loading="lazy" decoding="async" />
               </picture>
             ))}
@@ -136,15 +149,6 @@ export function ChatEmbed() {
           </span>
         </div>
         <div className="lp-embed-side">
-          <PillTabs
-            label="The chat panel"
-            tabs={SHOTS.map((s) => ({ id: s.id, label: s.label }))}
-            active={shown}
-            onSelect={setShown}
-            idPrefix="lp-embed-tab"
-            panelId="lp-embed-panel"
-          />
-          <p className="lp-embed-caption">{SHOTS.find((s) => s.id === shown)?.caption}</p>
           <div className="lp-embed-points">
             {POINTS.map((p) => (
               <div key={p.title} className="lp-sec-card">
@@ -158,12 +162,15 @@ export function ChatEmbed() {
           </div>
         </div>
       </div>
-      <div className="lp-embed-code">
-        <CodeWindow file="your-product.tsx" lang="TypeScript · chat-react" code={EMBED_CODE} />
-        <Link className="lp-embed-docs" to="/docs/sdk/chat-react/as-a-site-widget">
-          How to embed it &rarr;
-        </Link>
-      </div>
+      <details className="ap-more">
+        <summary>For developers: the code</summary>
+        <div className="lp-embed-code">
+          <CodeWindow file="your-product.tsx" lang="TypeScript · chat-react" code={EMBED_CODE} />
+          <Link className="lp-embed-docs" to="/docs/sdk/chat-react/as-a-site-widget">
+            How to embed it &rarr;
+          </Link>
+        </div>
+      </details>
     </div>
   )
 }

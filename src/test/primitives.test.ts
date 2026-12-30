@@ -77,14 +77,10 @@ const CEILINGS: Record<string, number> = {
   // Brand marketing control, measured at its values.
   // +1 on 2026-12-22: the product page's "Two ways to use it" grid keeps the
   // 1120px content width the sections beside it use; it has no token.
-  'pages/LandingPage.css': 822,
-  // +3 on 2026-11-03: breakpoints for the stacked prev/next, the
-  // narrow-screen table of contents and the phone pass.
-  // −12 on 2026-11-11: the code palette is Primer's functional roles
-  // (--fgColor-*), so the syntax colours follow the page's theme
-  // instead of being written out twice — once for the dark theme and
-  // once for the system.
-  'pages/DocsPage.css': 88,
+  // −50 on 2026-12-30: the product pages moved to their own sheet
+  // (ProductPage.css), which has none. −13 the same day: their last styles
+  // here went with the comparison page's new look.
+  'pages/LandingPage.css': 759,
   // Geometry inside a `viewBox`, which is not CSS pixels. A
   // `font-size` on SVG text is a length in *user units* that scales
   // with the drawing, so a text-size token there would size a label
@@ -102,13 +98,6 @@ const CEILINGS: Record<string, number> = {
   // 2026-11-03: the phone breakpoint. −1 on 2026-11-04: the IDE
   // plugin cards, and their grid minimum, went (decision D19).
   'pages/DownloadPage.css': 4,
-  // Three breakpoints (the third, 2026-11-03, for the phone pass),
-  // which a `@media` condition cannot take from a
-  // custom property, and the 1px box of the standard visually-hidden
-  // pattern (a status word kept for screen readers on a phone).
-  // Everything else in the file is a token, or rem for a column width
-  // Primer has no token for.
-  'pages/AgentCorePage.css': 5,
 }
 
 function stylesheets(dir: string, found: string[] = []): string[] {

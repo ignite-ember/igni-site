@@ -32,6 +32,22 @@ test.describe('the comparison renders', () => {
     const box = await page.locator('#cost').boundingBox()
     expect(box!.y).toBeLessThan(400)
   })
+
+  test('a link to something folded opens it', async ({ page }) => {
+    await page.goto(`${URL}#own-gpu`)
+    await expect(page.locator('#own-gpu')).toBeInViewport()
+  })
+
+  test('with everything opened, the page still never scrolls sideways', async ({ page }) => {
+    for (const width of [390, 820, 1280]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(URL)
+      await page.locator('.cmp-disclosure-btn').first().waitFor()
+      await page.evaluate(() => document.querySelectorAll<HTMLElement>('.cmp-disclosure-btn[aria-expanded=false]').forEach((b) => b.click()))
+      await expect(page.locator('.cmp-disclosure-btn[aria-expanded=false]')).toHaveCount(0)
+      expect(await pageOverflow(page), `${width}`).toBe(0)
+    }
+  })
 })
 
 for (const colorScheme of ['light', 'dark'] as const) {

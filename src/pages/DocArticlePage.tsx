@@ -1,20 +1,15 @@
 import { useMemo } from 'react'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import 'highlight.js/styles/github.css'
 import {
   Breadcrumbs,
-  Button,
-  Heading,
   Stack,
-  Text,
 } from '@primer/react'
 import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
   BookIcon,
 } from '@primer/octicons-react'
 import { Blankslate } from '@primer/react/experimental'
@@ -33,6 +28,7 @@ import { markdownComponents } from '../docs/markdownComponents'
 import { CodeLanguageProvider } from '../docs/CodeLanguage'
 import { rehypeCodeGroups } from '../docs/rehypeCodeGroups'
 import { MobileTableOfContents, TableOfContents } from '../docs/DocToc'
+import { PrevNext } from '../docs/DocCards'
 import { useActiveSectionId } from '../docs/useActiveSectionId'
 import './DocsPage.css'
 
@@ -52,7 +48,6 @@ export function DocArticlePage(props?: { package?: string; version?: string; slu
   const pkgSlug = props?.package ?? params.package
   const rawVersion = props?.version ?? params.version
   const slug = props?.slug ?? params.slug
-  const navigate = useNavigate()
   // Everything derived from the (stable) URL parts in one memo, so the
   // table-of-contents observer sees a stable `sectionIds` across renders.
   const view = useMemo(() => {
@@ -95,7 +90,7 @@ export function DocArticlePage(props?: { package?: string; version?: string; slu
   }
 
   return (
-    <div className="docs-public-wrapper">
+    <main className="docs-public-wrapper">
     <div className="doc-article-layout">
       <div className="doc-article-main">
         <Stack gap="normal">
@@ -108,15 +103,13 @@ export function DocArticlePage(props?: { package?: string; version?: string; slu
             <Breadcrumbs.Item selected>{doc.title}</Breadcrumbs.Item>
           </Breadcrumbs>
 
-          <div>
-            <Stack direction="horizontal" align="center" justify="space-between" wrap="wrap">
-              <Heading as="h1" className="doc-article-title">{doc.title}</Heading>
-              {pkg && (
-                <VersionSelector pkg={pkg} version={version} rawVersion={rawVersion} article={doc} />
-              )}
-            </Stack>
-            <Text className="docs-muted">{doc.description}</Text>
-          </div>
+          <header className="doc-article-head">
+            <h1 className="doc-article-title">{doc.title}</h1>
+            <p>{doc.description}</p>
+            {pkg && (
+              <VersionSelector pkg={pkg} version={version} rawVersion={rawVersion} article={doc} />
+            )}
+          </header>
 
           {pkg && <VersionBanner pkg={pkg} version={version} article={doc} />}
 
@@ -128,28 +121,10 @@ export function DocArticlePage(props?: { package?: string; version?: string; slu
             </CodeLanguageProvider>
           </div>
 
-          <nav className="doc-prev-next">
-            {prevDoc ? (
-              <Button
-                variant="default"
-                size="large"
-                leadingVisual={ArrowLeftIcon}
-                onClick={() => { navigate(docHrefAt(prevDoc, version)) }}
-              >
-                {prevDoc.title}
-              </Button>
-            ) : <span />}
-            {nextDoc ? (
-              <Button
-                variant="default"
-                size="large"
-                trailingVisual={ArrowRightIcon}
-                onClick={() => { navigate(docHrefAt(nextDoc, version)) }}
-              >
-                {nextDoc.title}
-              </Button>
-            ) : <span />}
-          </nav>
+          <PrevNext
+            prev={prevDoc && { title: prevDoc.title, to: docHrefAt(prevDoc, version) }}
+            next={nextDoc && { title: nextDoc.title, to: docHrefAt(nextDoc, version) }}
+          />
         </Stack>
       </div>
 
@@ -157,6 +132,6 @@ export function DocArticlePage(props?: { package?: string; version?: string; slu
         <TableOfContents sections={toc} activeSectionId={activeSectionId} />
       )}
     </div>
-    </div>
+    </main>
   )
 }

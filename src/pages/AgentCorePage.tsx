@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { GitCompareIcon, MailIcon } from '@primer/octicons-react'
+import { MailIcon } from '@primer/octicons-react'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import {
   AUTOPILOT_PRICES,
@@ -13,7 +13,10 @@ import {
   mailto,
 } from './site/siteData'
 import { SiteFooter, SiteNav } from './site/SiteChrome'
-import { Section as SiteSection, StatRow } from './site/Sections'
+import { SectionHead, StatRow } from './site/Sections'
+import { ProductStage, type StageScene } from './site/stages/ProductStage'
+import { CompareStage } from './site/stages/CompareStage'
+import { useLean } from './site/lean'
 import {
   AC_RUNTIME,
   AWS_CHECKED,
@@ -70,6 +73,8 @@ import claimsChatLight from '../assets/igni-claims-chat-light.png'
 import claimsChatDark from '../assets/igni-claims-chat-dark.png'
 import './landing-shared.css'
 import './LandingPage.css'
+import './LandingApple.css'
+import './ProductPage.css'
 import './AgentCorePage.css'
 
 /* ── igni + Fleet against AWS Bedrock AgentCore ───────────────────
@@ -89,6 +94,10 @@ import './AgentCorePage.css'
  * those is the first thing a buyer's architect takes apart.
  *
  * AgentCore is named in text only: no AWS logo, mark or colours.
+ *
+ * The look is the landing page's (LandingApple.css): the difference at work
+ * on black, then one picture a section. The exact tables are all here, each
+ * behind a button; what counts against igni is not folded.
  */
 
 const FLEET_200 = FLEET_PRICES[BAND_200]
@@ -113,20 +122,37 @@ const TOC: { id: string; label: string }[] = [
   { id: 'sources', label: 'Assumptions & sources' },
 ]
 
-/** A landing-page section whose content reads left-aligned in one column. */
+const SCENES: StageScene[] = [
+  { name: 'Where', title: 'Your data stays in your network.', line: 'Both give every agent a microVM of its own. The difference is whose servers it runs on.', stay: 8 },
+  { name: 'Files', title: 'Monday’s work is there on Friday.', line: 'Fleet keeps each person’s workspace through every update, until you erase it.', stay: 9, note: 'Illustration. AgentCore’s session storage is in preview.' },
+  { name: 'Speed', title: 'Back in a blink.', line: 'An agent returns from a pause in about 30 milliseconds.', stay: 8, note: 'Fleet: our measurement, p50. AgentCore: AWS’s published P75 cold start.' },
+  { name: 'Bill', title: 'A bill that stands still.', line: 'AgentCore charges for use. igni is a fixed licence, however much it is used.', stay: 9, note: 'Illustration, not a quote. AgentCore’s bill follows your use.' },
+]
+
+/** The differences in a few words each; the whole of it is behind the button below them. */
+const DIFFERENCES: [question: string, aws: string, igni: string][] = [
+  ['A VM belongs to', 'A session, for up to 8 hours', 'A person or an app, until you erase it'],
+  ['It runs', 'In the AWS regions that offer it', 'On your own servers, air-gapped if you want'],
+  ['Each person keeps', '1 GB of session storage, for 14 idle days', '10–50\u00a0GiB, encrypted'],
+  ['An agent update', 'Wipes session storage', 'Leaves every file in place'],
+  ['You pay', 'For use, metered', 'A fixed licence a year'],
+]
+
+/** A section with its headline in the middle and what follows in one column. */
 function Section({ id, label, title, sub, band, children }: { id: string; label: string; title: string; sub?: ReactNode; band?: boolean; children: ReactNode }) {
-  return (
-    <SiteSection id={id} label={label} title={title} desc={sub} band={band} className="cmp-section">
+  const section = (
+    <section id={id} className="landing-section lp-center cmp-section">
+      <SectionHead label={label} title={title}>{sub}</SectionHead>
       <div className="cmp-wrap">{children}</div>
-    </SiteSection>
+    </section>
   )
+  return band ? <div className="ap-band">{section}</div> : section
 }
 
 function Pill({ tone, children }: { tone: 'good' | 'warn'; children: ReactNode }) {
   return <span className={`lp-pill ${tone === 'good' ? 'lp-pill--free' : 'lp-pill--build'}`}>{children}</span>
 }
 
-/** A detail cell that opens with a status pill. */
 /**
  * A detail cell that opens with its status, in the at-a-glance table's
  * own dots: filled orange for has it, half for via open source.
@@ -147,31 +173,25 @@ const DESCRIPTION =
 
 export function AgentCorePage() {
   useDocumentTitle('igni + Fleet vs AWS Bedrock AgentCore', DESCRIPTION)
+  useLean('.ap')
 
   return (
-    <main className="landing landing--main lp lp-prod lp-prod--orange lp-cmp">
+    <main className="landing landing--main lp ap pp lp-cmp">
       <SiteNav />
 
-      <section className="landing-hero lp-prod-hero cmp-hero">
-        <span className="lp-prod-kicker">
-          <GitCompareIcon size={20} /> Comparison
-        </span>
+      <section className="landing-hero">
+        <p className="pp-name">Comparison</p>
         <h2>
           igni + Fleet{' '}
           <span className="landing-hero-gradient">vs AWS Bedrock AgentCore</span>
         </h2>
         <p className="landing-hero-sub">
-          For organisations deciding whether their AI agent platform lives in AWS or
-          in-house. AgentCore is AWS&rsquo;s managed agent runtime, billed by use. igni is
-          the whole stack — models, harness, server, and Fleet as the runtime — on your own
-          servers, for a fixed licence.
+          AgentCore is AWS&rsquo;s managed runtime for agents, billed by use. igni is the
+          whole platform on your own servers, for a fixed licence.
         </p>
         <div className="lp-hero-cta">
           <a href={CALENDLY_URL} className="landing-btn-primary" target="_blank" rel="noopener noreferrer">
             Schedule a call
-          </a>
-          <a href={mailto('igni + Fleet vs AgentCore')} className="landing-btn-secondary" title={CONTACT_EMAIL}>
-            <MailIcon size={16} /> Email us
           </a>
           <a href="/fleet" className="landing-btn-secondary">
             About Fleet
@@ -180,41 +200,39 @@ export function AgentCorePage() {
         <p className="lp-hero-note">
           Checked against AWS documentation, <span className="cmp-nowrap">{AWS_CHECKED}</span>.
         </p>
-        <p className="lp-prod-callout">
-          <strong>Short version.</strong> igni + Fleet runs agents, models, keys and audit
-          inside your network, for a fixed licence that does not move with usage, and gives
-          each person a 10–50 GiB encrypted workspace that survives redeploys until you erase
-          it. For 200 people with an open-weight model, igni&rsquo;s servers and one GH200
-          are bought once (≈€{k1(IGNI_200.buy)}k); after that igni costs about half of
-          AgentCore&rsquo;s bill a year, and it has cost less in total from about month{' '}
-          {PAYBACK_200[0]}–{PAYBACK_200[1]}. Against Claude Sonnet, each year after the first
-          costs about an eighth. AgentCore is ahead on certifications, managed high
-          availability, 24/7 support and breadth of services.
-        </p>
       </section>
 
-      <StatRow
-        stats={[
-          { value: '10–50 GiB', label: 'Workspace kept per person on Fleet, against 1 GB of AgentCore session storage (preview).' },
-          { value: 'Until erased', label: 'How long Fleet keeps files, against 14 days on AgentCore, which also wipes them on every agent update.' },
-          { value: '≈65%', label: 'Usage above which igni costs less than AgentCore over 4 years, its hardware bought once (open-weight model, Qwen3 32B on Bedrock).' },
-          { value: '~30 ms', label: 'Fleet back from a pause (p50; under 45 ms after a long idle), against ~2 s for AgentCore’s cold start once its idle timeout has ended the session (P75, AWS).' },
-        ]}
-      />
-
-      <nav className="lp-scn-tabs cmp-toc" aria-label="On this page">
-        {TOC.map((t) => (
-          <a key={t.id} href={`#${t.id}`} className="lp-scn-tab">{t.label}</a>
-        ))}
-      </nav>
+      <ProductStage label="The difference" scenes={SCENES} Drawing={CompareStage} />
 
         {/* ── How the two differ ─────────────────────────── */}
         <Section
           id="model"
           label="The model"
           title="How the two differ"
-          sub="Both put each agent in its own Firecracker microVM. They differ in what the VM belongs to, where it runs and how it is paid for."
         >
+          <table className="cmp-diff">
+            <thead>
+              <tr>
+                <td />
+                <th scope="col">AgentCore</th>
+                <th scope="col">igni + Fleet</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DIFFERENCES.map(([question, aws, igni]) => (
+                <tr key={question}>
+                  <th scope="row">{question}</th>
+                  <td>{aws}</td>
+                  <td>{igni}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="pp-aside">
+            <strong>AgentCore is ahead</strong> on certifications, managed high availability, 24/7
+            support and breadth of services. <a href="#aws-wins">See where, and what we do about it</a>
+          </p>
+          <Disclosure id="model-detail" show="Show how each is built" hide="Hide how each is built">
           <Figure
             title="Where each piece runs"
             caption="AgentCore’s session VMs are thrown away and everything lasting lives in separate AWS services. Fleet’s VMs belong to a person or app and keep their own disk, all inside your network."
@@ -258,15 +276,31 @@ export function AgentCorePage() {
               igni="Keeps by default and erases on command: discard an app (a new one starts at once while the old data is erased in the background), erase a removed person’s VM, or erase idle apps and spaces after a set time. Erasure destroys the keys and the data, is audited, and resumes after a crash (so far tested against simulated nodes, not yet on a real Fleet host)."
             />
           </div>
+          </Disclosure>
         </Section>
+
+      <div className="ap-band">
+        <StatRow
+          stats={[
+            { value: '10–50 GiB', label: 'Workspace kept per person on Fleet, against 1 GB of AgentCore session storage (preview).' },
+            { value: 'Until erased', label: 'How long Fleet keeps files, against 14 idle days on AgentCore.' },
+            { value: '~30 ms', label: 'Fleet back from a pause (p50), against ~2 s for AgentCore’s cold start after its idle timeout (P75, AWS).' },
+            { value: '≈65%', label: 'Usage above which igni costs less than AgentCore over 4 years, hardware included (open-weight model).' },
+          ]}
+        />
+        <nav className="cmp-toc" aria-label="On this page">
+          {TOC.map((t) => (
+            <a key={t.id} href={`#${t.id}`}>{t.label}</a>
+          ))}
+        </nav>
+      </div>
 
         {/* ── Feature by feature ─────────────────────────── */}
         <Section
           id="features"
-          band
           label="Features"
           title="Feature by feature"
-          sub="AgentCore’s services, and what igni has in their place. On the igni side this is the free harness and server plus paid modules (Fleet, CodeIndex, DocChain, the Factory)."
+          sub="AgentCore’s services, and what igni has in their place: the free harness and server, plus the paid modules."
         >
           <Figure
             title="At a glance"
@@ -302,6 +336,7 @@ export function AgentCorePage() {
             />
           </Disclosure>
 
+          <Disclosure id="vm-detail" show="Show what can go in an agent’s VM" hide="Hide the VM">
           <h4 className="lp-subhead" id="vm-profiles">The agent&rsquo;s VM is extensible</h4>
           <p className="landing-section-desc lp-desc cmp-desc">What the agent&rsquo;s environment contains, who decides, and what happens when it changes.</p>
           <div className="cmp-grid cmp-grid--3">
@@ -343,21 +378,17 @@ export function AgentCorePage() {
             browser; the browser has no per-request charge. The heavy-use bill below includes
             Web Search but not Browser.
           </p>
+          </Disclosure>
         </Section>
 
         {/* ── Extensions and the UI ──────────────────────── */}
         <Section
           id="extensions"
+          band
           label="Extensions"
           title="Extensions and the UI"
-          sub="AgentCore is a back end: you build the agent and the app your people use. igni ships the app, and lets your own systems plug into it."
+          sub="With AgentCore you build the app your people use. igni ships it, and your own systems plug in."
         >
-          <Figure
-            title="How an extension connects your system to the agent and the app"
-            after="AgentCore’s equivalent stops at the tool: Gateway turns your APIs into MCP tools, and any screen people see is yours to build."
-          >
-            <ExtensionFlow />
-          </Figure>
           <Figure
             title="What it looks like in the igni app"
             caption={<>Screenshots of the real igni web client. The claims and the &ldquo;Claims desk&rdquo; extension are example data: first igni on its own, then with the extension installed.</>}
@@ -412,6 +443,13 @@ export function AgentCorePage() {
               },
               ]}
             />
+          </Figure>
+          <Disclosure id="extension-detail" show="Show how extensions work" hide="Hide how extensions work">
+          <Figure
+            title="How an extension connects your system to the agent and the app"
+            after="AgentCore’s equivalent stops at the tool: Gateway turns your APIs into MCP tools, and any screen people see is yours to build."
+          >
+            <ExtensionFlow />
           </Figure>
           <div className="cmp-grid cmp-grid--2">
             <div className="lp-sec-card cmp-card">
@@ -488,15 +526,15 @@ export function AgentCorePage() {
               </p>
             </div>
           </div>
+          </Disclosure>
         </Section>
 
         {/* ── Models and GPU capacity ────────────────────── */}
         <Section
           id="models"
-          band
           label="Models"
           title="Models and GPU capacity"
-          sub="igni is not tied to one model. Run igni’s own models on your GPUs, any open-weight model you serve, or — where your policy allows — the hosted APIs you already approve."
+          sub="igni is not tied to one model, and one GPU server carries about 200 people."
         >
           <div className="cmp-grid cmp-grid--3">
             <div className="lp-sec-card cmp-card">
@@ -527,6 +565,7 @@ export function AgentCorePage() {
               </p>
             </div>
           </div>
+          <Disclosure id="gpu-detail" show="Show what one GPU carries" hide="Hide the GPU">
           <Figure
             title="What one GH200 carries with the 27B"
             caption="Our sizing. A person’s agent works hard for about a minute, then waits about three while the person reads, thinks or types. Those bursts overlap, so 200 people can work at the same time while only ~60 requests are being generated at any moment, each with 25–100k tokens of context."
@@ -552,21 +591,31 @@ export function AgentCorePage() {
               </p>
             </div>
           </div>
+          </Disclosure>
         </Section>
 
         {/* ── Cost ───────────────────────────────────────── */}
         <Section
           id="cost"
+          band
           label="Cost"
           title="Cost for 200 people"
-          sub="The same heavy-use workload both sides: 200 people, agent working 8 hours a day, 22 days a month, 5 M tokens a person a day. All figures in euros at €1 = $1.10. Only what each needs to run: AgentCore’s services and tokens; igni’s licence, servers and GPU, the hardware bought once in the first year. Staff and development are left out on both sides."
+          sub={<>With an open-weight model, igni costs about half of AgentCore&rsquo;s bill each year after the first, and less in total from about month {PAYBACK_200[0]}–{PAYBACK_200[1]}. Its servers and GPU are bought once, for about €{k1(IGNI_200.buy)}k.</>}
         >
           <Figure
             title="Cost a year, side by side"
             after="AgentCore costs the same every year; its ranges run from committed rates with a 10% enterprise discount to list price. igni’s first year includes buying its servers and GPU. Bars are scaled to the upper figure."
           >
             <CostBars />
+            <p className="cmp-cap cmp-cap--after">
+              Over 4 years, below about 100 people AgentCore is cheaper. Against Claude Sonnet,
+              igni costs about an eighth each year after the first.
+            </p>
           </Figure>
+          <Disclosure id="cost-detail" show="Show every line of both bills" hide="Hide the bills">
+          <p className="cmp-note cmp-note--top">
+            The same heavy-use workload both sides: 200 people, agent working 8 hours a day, 22 days a month, 5 M tokens a person a day. All figures in euros at €1 = $1.10. Only what each needs to run: AgentCore’s services and tokens; igni’s licence, servers and GPU, the hardware bought once in the first year. Staff and development are left out on both sides.
+          </p>
 
           <div className="cmp-grid cmp-grid--2 cmp-cost-tables">
             <figure className="cmp-panel cmp-panel--table">
@@ -652,6 +701,8 @@ export function AgentCorePage() {
             already have approved.
           </p>
 
+          </Disclosure>
+          <Disclosure id="cost-sizes" show="Show other team sizes and set-ups" hide="Hide other team sizes">
           <Figure
             title="What each bill is made of"
             caption="Open-weight model, heavy use, € thousand at the middle of each range. AgentCore at list price, the same every year. igni’s first year buys the servers and GPU; every year after is the licence and power and support. The model is AgentCore’s biggest line and grows with use; igni’s GPUs do not."
@@ -660,7 +711,7 @@ export function AgentCorePage() {
           </Figure>
 
           <h4 className="lp-subhead">If the team is a different size</h4>
-          <p className="landing-section-desc lp-desc cmp-desc">
+          <p className="cmp-note cmp-note--top">
             The same heavy per-person workload at different team sizes &mdash; and it is not
             only people: the app agents a Fleet licence includes and the parallel subagent runs an
             agent spawns load the same GPUs too. AgentCore bills every session, token and busy
@@ -740,15 +791,15 @@ export function AgentCorePage() {
               </ul>
             </div>
           </div>
+          </Disclosure>
         </Section>
 
         {/* ── Cost by usage ──────────────────────────────── */}
         <Section
           id="cost-usage"
-          band
           label="Cost by usage"
           title="Cost by usage"
-          sub="The 200-person case prices people. This prices use: how many agent sessions run, and how much of every 15 minutes each spends working. AgentCore bills each second an agent computes or holds memory; Fleet costs its licence plus servers, bought once. Both in euros, AgentCore at €1 = $1.10 as above. Model tokens are left out on both sides."
+          sub="AgentCore bills each second an agent computes or holds memory. Fleet costs its licence plus servers, bought once."
         >
           <Figure
             title="Three worked cases"
@@ -758,13 +809,14 @@ export function AgentCorePage() {
             <WorkedLines />
           </Figure>
 
-          <h4 className="lp-subhead">Work it out for your own load</h4>
-          <p className="landing-section-desc lp-desc cmp-desc">
-            Move the sliders, or start from a worked case.
-          </p>
-          <UsageCalculator />
+          <Disclosure id="usage-calculator" show="Work it out for your own load" hide="Hide the calculator">
+            <UsageCalculator />
+          </Disclosure>
 
           <Disclosure id="usage-method" show="How these are worked out" hide="Hide how these are worked out">
+            <p className="cmp-note">
+              The 200-person case prices people. This prices use: how many agent sessions run, and how much of every 15 minutes each spends working. AgentCore bills each second an agent computes or holds memory; Fleet costs its licence plus servers, bought once. Both in euros, AgentCore at €1 = $1.10 as above. Model tokens are left out on both sides.
+            </p>
             <div className="cmp-grid cmp-grid--2 cmp-gap">
               <div className="lp-sec-card cmp-card cmp-card--aws">
                 <h4>How AgentCore is priced here</h4>
@@ -802,10 +854,19 @@ export function AgentCorePage() {
         {/* ── Speed ──────────────────────────────────────── */}
         <Section
           id="speed"
+          band
           label="Speed"
           title="Speed"
-          sub={<>Fleet figures are measured through the real gateway with the real igni image, p50, on a bare-metal GCP server (C3) with 100–300 agents; the figures for an app first used days later on a nested-virtualisation GCP VM. Details are on the <a href="/fleet">Fleet page</a>.</>}
+          sub="How long a person waits for their agent after it has been idle."
         >
+          <Figure
+            title="Drawn to scale"
+            caption="To scale. Fleet: measured p50, first answer from igni through the real gateway, bare-metal GCP server, 100–300 agents; a person’s first VM is prepared ahead of time, so nobody waits for it. AgentCore: AWS’s published P75 cold start for runtime V2, once the idle timeout (15 min by default) has ended the session; inside the timeout the VM is still warm, and AWS publishes no figure for that."
+          >
+            <WakeChart />
+          </Figure>
+          <Disclosure id="speed-detail" show="Show every measurement" hide="Hide the detail">
+          <p className="cmp-note cmp-note--top">Fleet figures are measured through the real gateway with the real igni image, p50, on a bare-metal GCP server (C3) with 100–300 agents; the figures for an app first used days later on a nested-virtualisation GCP VM. Details are on the <a href="/fleet">Fleet page</a>.</p>
           <RTable
             head={['Moment', 'AgentCore', 'Fleet (measured)']}
             rows={[
@@ -816,16 +877,11 @@ export function AgentCorePage() {
               ['Upgrades', 'A redeploy wipes session storage', 'An image upgrade restarts each session once; files persist'],
             ]}
           />
-          <Figure
-            title="How long a person waits for their agent after it has been idle"
-            caption="To scale. Fleet: measured p50, first answer from igni through the real gateway, bare-metal GCP server, 100–300 agents; a person’s first VM is prepared ahead of time, so nobody waits for it. AgentCore: AWS’s published P75 cold start for runtime V2, once the idle timeout (15 min by default) has ended the session; inside the timeout the VM is still warm, and AWS publishes no figure for that."
-          >
-            <WakeChart />
-          </Figure>
+          </Disclosure>
         </Section>
 
         {/* ── Security ───────────────────────────────────── */}
-        <Section id="security" band label="Security" title="Security and where data lives">
+        <Section id="security" label="Security" title="Security and where data lives">
           <div className="cmp-grid cmp-grid--2">
             <div className="lp-sec-card cmp-card cmp-card--aws">
               <h4>AgentCore</h4>
@@ -849,7 +905,7 @@ export function AgentCorePage() {
         </Section>
 
         {/* ── Erasure ────────────────────────────────────── */}
-        <Section id="erasure" label="Erasure" title="What erasure covers">
+        <Section id="erasure" band label="Erasure" title="What erasure covers">
           <Figure
             title="What happens on a discard in Fleet"
             after="AgentCore discards the VM; Memory, S3, CloudWatch and session storage are deleted service by service, by you."
@@ -867,7 +923,7 @@ export function AgentCorePage() {
         </Section>
 
         {/* ── Where AgentCore is ahead ───────────────────── */}
-        <Section id="aws-wins" band label="Honestly" title="Where AgentCore is ahead">
+        <Section id="aws-wins" label="Honestly" title="Where AgentCore is ahead">
           <RTable
             className="cmp-wins"
             head={['Area', 'Gap', 'How igni addresses it']}
@@ -885,7 +941,7 @@ export function AgentCorePage() {
         </Section>
 
         {/* ── Which to choose ────────────────────────────── */}
-        <Section id="choose" label="Choosing" title="Which to choose">
+        <Section id="choose" band label="Choosing" title="Which to choose">
           <div className="cmp-grid cmp-grid--2">
             <div className="lp-sec-card cmp-card cmp-card--aws">
               <h4>Choose AgentCore when…</h4>
@@ -919,7 +975,9 @@ export function AgentCorePage() {
         </Section>
 
         {/* ── Assumptions and sources ────────────────────── */}
-        <Section id="sources" band label="Sources" title="Assumptions and sources">
+        <Section id="sources" label="Sources" title="Assumptions and sources">
+          <p className="cmp-note cmp-note--center">Written {WRITTEN}. AWS facts and list prices checked on {AWS_CHECKED}.</p>
+          <Disclosure id="sources-detail" show="Show assumptions and sources" hide="Hide assumptions and sources">
           <ul className="cmp-sources">
             <li>Written {WRITTEN}. AWS facts and list prices checked against AWS documentation on {AWS_CHECKED}. Usage figures are the assumptions below. €1 = $1.10 assumed throughout.</li>
             <li>AgentCore prices: aws.amazon.com/bedrock/agentcore/pricing, us-east-1 list, 1 Nov 2026. Runtime V2 $0.1276 / vCPU-hour and $0.0169 / GB-hour; committed $0.0997 and $0.0132. Committed figures also assume a 10% enterprise discount.</li>
@@ -939,9 +997,10 @@ export function AgentCorePage() {
             <li>GPU sizing: one GH200 for ~200 people with the 27B, assuming each agent works hard for ~1 minute then idles ~3; ~60 requests generating at once with 25–100k tokens of context; FP8 weights; KV cache tiered across GPU memory, CPU RAM and SSD. Our calculation; a pilot load test confirms it on your hardware. How igni routes to inference nodes: <a href="/docs/inference-backends">Inference backends</a>.</li>
             <li>Model providers: igni&rsquo;s client configuration — OpenAI-compatible, native Anthropic (Messages API, prompt caching, extended thinking) and Gemini — checked 2 Nov 2026.</li>
           </ul>
+          </Disclosure>
         </Section>
 
-      <div className="lp-band">
+      <div className="ap-band">
         <section className="landing-section lp-center cmp-close">
           <p className="lp-note">
             <strong>Estimates, not a quote.</strong> List prices in EUR per year, excluding

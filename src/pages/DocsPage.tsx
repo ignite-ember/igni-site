@@ -1,22 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { useNavigate } from 'react-router-dom'
-import {
-  Breadcrumbs,
-  Heading,
-  Label,
-  PageHeader,
-  Stack,
-  Text,
-  TextInput,
-} from '@primer/react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRightIcon,
-  BookIcon,
-  PackageIcon,
-  SearchIcon,
-} from '@primer/octicons-react'
+import { TextInput } from '@primer/react'
+import { ArrowRightIcon, BookIcon, SearchIcon } from '@primer/octicons-react'
 import { Blankslate } from '@primer/react/experimental'
 import {
   DOCS,
@@ -25,128 +11,69 @@ import {
   docPackage,
   packageHref,
   packageVersionLabel,
-  type DocArticle,
   type DocPackage,
 } from '../docs/docsManifest'
+import { ArticleCard } from '../docs/DocCards'
+import { useLean } from './site/lean'
 import { searchSdk } from '../docs/sdkManifest'
 import './DocsPage.css'
 import './SdkDocs.css'
 
 /**
- * A product card on the `/docs` grid: a package's title, its current
- * version and a one-line description, linking into that package's docs.
+ * A tile on `/docs`: a package's title, a one-line description and its
+ * current version, linking into that package's docs.
  */
 function PackageCard({ pkg }: { pkg: DocPackage }) {
-  const navigate = useNavigate()
-  const to = packageHref(pkg)
-  const version = packageVersionLabel(pkg)
   return (
-    <div
-      className="doc-card product-card"
-      onClick={() => navigate(to)}
-      role="link"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') navigate(to) }}
-    >
-      <Stack gap="condensed">
-        <Stack direction="horizontal" align="center" justify="space-between">
-          <Heading as="h3" className="product-card-title">{pkg.title}</Heading>
-          {version && <Label>{version}</Label>}
-        </Stack>
-        <Text size="small" className="docs-muted">{pkg.tagline}</Text>
-      </Stack>
-    </div>
+    <Link className="product-card dx-tile" to={packageHref(pkg)}>
+      <h2 className="product-card-title">{pkg.title}</h2>
+      <p>{pkg.tagline}</p>
+      <span className="product-card-foot">
+        {packageVersionLabel(pkg)} <ArrowRightIcon size={16} />
+      </span>
+    </Link>
   )
 }
 
-/** A card for a single article, shown while searching. */
-function ArticleCard({ article }: { article: DocArticle }) {
-  const navigate = useNavigate()
-  const to = docHref(article)
-  const pkg = docPackage(article.package)
+/** The SDKs' tile: the whole last row, and black, as the landing page's one dark band. */
+function SdkCard() {
   return (
-    <div
-      className="doc-card"
-      onClick={() => navigate(to)}
-      role="link"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') navigate(to) }}
-    >
-      <Stack gap="condensed">
-        <Stack direction="horizontal" align="center" justify="space-between">
-          <Heading as="h3" className="doc-card-title">{article.title}</Heading>
-          <ArrowRightIcon size={16} className="doc-card-arrow" />
-        </Stack>
-        <Text size="small" className="docs-muted">
-          {pkg ? `${pkg.title} · ` : ''}{article.description}
-        </Text>
-      </Stack>
-    </div>
+    <Link className="product-card product-card--sdk dx-tile" to="/docs/sdk">
+      <h2 className="product-card-title">SDKs</h2>
+      <p>Build igni into your own software. Six packages for Python and TypeScript, with the full reference.</p>
+      <code>pip install igni-client</code>
+      <span className="product-card-foot">
+        Python and TypeScript <ArrowRightIcon size={16} />
+      </span>
+    </Link>
   )
 }
 
-/**
- * The SDK, shown as a product card in the grid and — while searching —
- * as the SDK pages, methods and models that match.
- */
-function SdkSection({ query, hits }: { query: string; hits: ReturnType<typeof searchSdk> }) {
-  if (query.trim() && hits.length === 0) return null
+/** The SDK pages, methods and models that match a search. */
+function SdkHits({ hits }: { hits: ReturnType<typeof searchSdk> }) {
   return (
     <div className="docs-category-section">
       <div>
-        <Heading as="h2" className="docs-sdk-title">SDK</Heading>
-        <Text size="small" className="docs-muted">
-          The Python and TypeScript SDKs: drive an igni, build an extension, run its service, build a page.{' '}
-          <Link to="/docs/sdk">All SDK documentation</Link>
-        </Text>
+        <h2 className="doc-category-title">SDK</h2>
+        <p className="docs-muted">Pages, methods and models</p>
       </div>
-      {query.trim() ? (
-        <ul className="sdk-hits" aria-label="SDK search results">
-          {hits.map((hit) => (
-            <li key={hit.path}>
-              <Link to={hit.path} className="sdk-hit">
-                <span className="sdk-hit-title">{hit.title}</span>
-                <span className="docs-muted sdk-hit-context">{hit.context}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="docs-card-grid">
-          <SdkCard />
-        </div>
-      )}
-    </div>
-  )
-}
-
-function SdkCard() {
-  const navigate = useNavigate()
-  return (
-    <div
-      className="doc-card product-card"
-      onClick={() => navigate('/docs/sdk')}
-      role="link"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') navigate('/docs/sdk') }}
-    >
-      <Stack gap="condensed">
-        <Stack direction="horizontal" align="center" justify="space-between">
-          <Heading as="h3" className="product-card-title">
-            <PackageIcon size={16} /> SDKs
-          </Heading>
-          <ArrowRightIcon size={16} className="doc-card-arrow" />
-        </Stack>
-        <Text size="small" className="docs-muted">
-          Six published packages — igni-client, igni-service, igni-extension and the three TypeScript page packages — with the full generated reference.
-        </Text>
-      </Stack>
+      <ul className="sdk-hits" aria-label="SDK search results">
+        {hits.map((hit) => (
+          <li key={hit.path}>
+            <Link to={hit.path} className="sdk-hit">
+              <span className="sdk-hit-title">{hit.title}</span>
+              <span className="docs-muted sdk-hit-context">{hit.context}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
 
 export function DocsPage() {
   useDocumentTitle('Documentation', 'Documentation for igni, per package: core, the app, the server, Fleet, DocChain, CodeIndex and the SDKs.')
+  useLean('.docs-home')
   const [query, setQuery] = useState('')
 
   const matches = useMemo(() => {
@@ -161,75 +88,55 @@ export function DocsPage() {
   const searching = query.trim().length > 0
 
   return (
-    <main className="docs-public-wrapper">
-    <div className="docs-page-stack">
-      <div className="docs-page-header">
-        <Breadcrumbs className="doc-breadcrumbs">
-          <Breadcrumbs.Item as={Link} to="/">igni</Breadcrumbs.Item>
-          <Breadcrumbs.Item selected>Docs</Breadcrumbs.Item>
-        </Breadcrumbs>
-        <PageHeader>
-          <PageHeader.TitleArea>
-            <PageHeader.LeadingVisual><BookIcon size={24} /></PageHeader.LeadingVisual>
-            <PageHeader.Title as="h1">Documentation</PageHeader.Title>
-          </PageHeader.TitleArea>
-          <PageHeader.Description>
-            <Text size="medium">Pick a product, or search across every package</Text>
-          </PageHeader.Description>
-        </PageHeader>
-
+    <main className="docs-home">
+      <header className="docs-hero">
+        <h1>Documentation</h1>
+        <p>Pick a product, or search across all of them.</p>
         <TextInput
           leadingVisual={SearchIcon}
           aria-label="Search documentation"
-          placeholder="Search documentation..."
+          placeholder="Search documentation"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="docs-search"
         />
-      </div>
+      </header>
 
-      {searching ? (
-        matches.length === 0 && sdkHits.length === 0 ? (
-          <Blankslate spacious>
-            <Blankslate.Visual><BookIcon size={24} /></Blankslate.Visual>
-            <Blankslate.Heading>No results found</Blankslate.Heading>
-            <Blankslate.Description>Try a different search term.</Blankslate.Description>
-          </Blankslate>
-        ) : (
-          <div className="docs-categories-stack">
-            {matches.length > 0 && (
-              <div className="docs-category-section">
-                <div>
-                  <Heading as="h2" className="doc-category-title">Articles</Heading>
-                  <Text size="small" className="docs-muted">Matching documentation across every package</Text>
-                </div>
-                <div className="docs-card-grid">
-                  {matches.map((doc) => (
-                    <ArticleCard key={`${doc.package}/${doc.slug}`} article={doc} />
-                  ))}
-                </div>
-              </div>
-            )}
-            <SdkSection query={query} hits={sdkHits} />
+      {!searching ? (
+        <section className="ap-band docs-shelf" aria-label="Products">
+          <div className="product-grid">
+            {PACKAGES.map((pkg) => (
+              <PackageCard key={pkg.slug} pkg={pkg} />
+            ))}
+            <SdkCard />
           </div>
-        )
+        </section>
+      ) : matches.length === 0 && sdkHits.length === 0 ? (
+        <Blankslate spacious>
+          <Blankslate.Visual><BookIcon size={24} /></Blankslate.Visual>
+          <Blankslate.Heading>No results found</Blankslate.Heading>
+          <Blankslate.Description>Try a different search term.</Blankslate.Description>
+        </Blankslate>
       ) : (
-        <div className="docs-categories-stack">
-          <div className="docs-category-section">
-            <div>
-              <Heading as="h2" className="doc-category-title">Products</Heading>
-              <Text size="small" className="docs-muted">Each package has its own documentation</Text>
+        <div className="docs-public-wrapper docs-categories-stack">
+          {matches.length > 0 && (
+            <div className="docs-category-section">
+              <div>
+                <h2 className="doc-category-title">Articles</h2>
+                <p className="docs-muted">From every product</p>
+              </div>
+              <div className="docs-card-grid">
+                {matches.map((doc) => (
+                  <ArticleCard key={`${doc.package}/${doc.slug}`} to={docHref(doc)} title={doc.title}>
+                    {docPackage(doc.package)?.title} · {doc.description}
+                  </ArticleCard>
+                ))}
+              </div>
             </div>
-            <div className="docs-card-grid">
-              {PACKAGES.map((pkg) => (
-                <PackageCard key={pkg.slug} pkg={pkg} />
-              ))}
-              <SdkCard />
-            </div>
-          </div>
+          )}
+          {sdkHits.length > 0 && <SdkHits hits={sdkHits} />}
         </div>
       )}
-    </div>
     </main>
   )
 }

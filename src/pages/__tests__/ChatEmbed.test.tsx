@@ -1,6 +1,6 @@
 /**
  * igni in a host's own product: the embeddable chat, shown on the landing
- * page and the Fleet page.
+ * page.
  *
  * What it must say: that each of the host's users gets a whole app of
  * their own, isolated and encrypted, not a chatbot; and the example host

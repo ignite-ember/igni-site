@@ -295,74 +295,6 @@
   margin: 0 auto;
 }
 
-.lp-mobile .lp-scn-tabs {
-  justify-content: center;
-}
-
-.lp-mobile-shots {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: var(--base-size-40);
-  min-height: 32rem;
-  margin: var(--base-size-32) 0 var(--base-size-48);
-}
-
-.lp-mobile-shot {
-  margin: 0;
-}
-
-.lp-mobile-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  /* Black in both themes: a shadow of the page's text colour glows on
-   * the dark canvas instead of falling under the device. */
-  filter: drop-shadow(0 0.75rem 1.5rem color-mix(in srgb, black 22%, transparent));
-}
-
-.lp-mobile-shot figcaption {
-  margin-top: var(--base-size-12);
-  font-size: var(--text-body-size-small);
-  color: var(--fgColor-muted);
-}
-
-/* Sized by height, so a row of devices stands on one line: phones are
- * 1:2, the open Duo and the landscape iPad ~1.4:1. */
-
-/* The iPhone tab's five phones share one row, centred in the stage's
- * height, each caption two lines tall so the phones line up whether a
- * caption wraps or not. */
-.lp-mobile-shots--iphone {
-  align-items: center;
-  gap: var(--base-size-24);
-}
-
-.lp-mobile-shot--phone {
-  width: calc((100% - 4 * var(--base-size-24)) / 5);
-  max-width: 13rem;
-}
-
-.lp-mobile-shot--phone figcaption {
-  min-height: 2lh;
-}
-
-.lp-mobile-shots--duo .lp-mobile-shot--wide {
-  width: 41rem;
-}
-
-.lp-mobile-shots--duo .lp-mobile-shot--tall {
-  width: 22rem;
-}
-
-.lp-mobile-shots--ipad .lp-mobile-shot--wide {
-  width: 42rem;
-}
-
-.lp-mobile-shots--ipad .lp-mobile-shot--tall {
-  width: 21rem;
-}
-
 .lp-mobile-points {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -371,40 +303,8 @@
 }
 
 @media (max-width: 62.5rem) {
-  .lp-mobile-shots {
-    flex-wrap: wrap;
-    min-height: 0;
-    gap: var(--base-size-24);
-  }
-
-  /* No stage height to centre in, and captions may wrap to three lines:
-   * the phones line up by their tops. */
-  .lp-mobile-shots--iphone {
-    align-items: flex-start;
-  }
-
-  .lp-mobile-shots--duo .lp-mobile-shot--wide,
-  .lp-mobile-shots--ipad .lp-mobile-shot--wide {
-    width: 100%;
-    max-width: 42rem;
-  }
-
-  .lp-mobile-shots--duo .lp-mobile-shot--tall,
-  .lp-mobile-shots--ipad .lp-mobile-shot--tall {
-    width: 60%;
-    max-width: 22rem;
-  }
-
   .lp-mobile-points {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Too narrow for five in a row without scrolling sideways: three, then
- * two, centred. */
-@media (max-width: 40rem) {
-  .lp-mobile-shot--phone {
-    width: calc((100% - 2 * var(--base-size-24)) / 3);
   }
 }
 
@@ -512,8 +412,16 @@
   gap: var(--base-size-16);
 }
 
-.lp-embed-side .lp-scn-tabs {
+/* What you choose, above what it shows. */
+.lp-embed-switch {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--base-size-16);
+}
+
+.lp-embed-switch .lp-scn-tabs {
   justify-content: flex-start;
+  margin: 0;
 }
 
 .lp-embed-caption {

@@ -102,16 +102,16 @@ describe('the choice is shared and remembered', () => {
     fireEvent.click(getAllByRole('button', { name: 'TypeScript' })[0])
 
     for (const button of getAllByRole('button', { name: 'TypeScript' })) {
-      expect(button).toHaveAttribute('aria-current', 'true')
+      expect(button).toHaveAttribute('aria-pressed', 'true')
     }
     for (const button of getAllByRole('button', { name: 'Python' })) {
-      expect(button).toHaveAttribute('aria-current', 'false')
+      expect(button).toHaveAttribute('aria-pressed', 'false')
     }
 
     fireEvent.click(getAllByRole('button', { name: 'Python' })[1])
 
     for (const button of getAllByRole('button', { name: 'Python' })) {
-      expect(button).toHaveAttribute('aria-current', 'true')
+      expect(button).toHaveAttribute('aria-pressed', 'true')
     }
   })
 

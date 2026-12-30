@@ -60,11 +60,27 @@
 }
 
 .landing-nav-cat {
+  position: relative;
   display: block;
   flex: none;
 }
 
-.landing-nav-brand h1 {
+/* The cat itself, which on the landing page comes from the hero (heroCat.ts). */
+.landing-nav-cat > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.landing-nav-brand .landing-nav-name {
+  /* Over the big cat, where it passes. */
+  position: relative;
+  z-index: 1;
   font-size: 20px;
   font-weight: 700;
   margin: 0;
@@ -89,6 +105,44 @@
 
 .landing-nav-links a:hover {
   color: var(--fgColor-default);
+}
+
+/* Room for the theme's switch before the links give way to the menu. */
+@media (max-width: 73rem) {
+  .landing-nav-links.landing-nav-links {
+    gap: var(--base-size-16);
+  }
+}
+
+/* Light or dark. In the phone's menu it is a line like the others. */
+.site-theme {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: calc(-1 * var(--base-size-8));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fgColor-default);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.site-theme:hover {
+  background-color: color-mix(in srgb, var(--fgColor-default) 10%, transparent);
+}
+
+.site-theme--words {
+  display: flex;
+  gap: var(--base-size-8);
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  border-radius: 0;
+  font: inherit;
 }
 
 /* ── Hero ────────────────────────────────────────────────────────── */

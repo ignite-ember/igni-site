@@ -2,8 +2,8 @@
  *
  * Page-specific styles on top of landing-shared.css (nav, hero, buttons,
  * sections, footer). Colours come from Primer's tokens wherever one
- * exists, so both themes follow the OS through Primer's
- * ``colorMode="auto"``; the brand orange is the only hard-coded hue,
+ * exists, so both themes follow the page's
+ * (src/theme/theme.ts); the brand orange is the only hard-coded hue,
  * and as text it uses ``--igni-orange-text`` for contrast (F137).
  *
  * Three accents carry meaning across every visual on the page and must
@@ -28,12 +28,9 @@
 
 /* #B03A09 is the light-theme text orange (F137); on Primer's dark
  * canvas it falls to ~3:1. A lighter tint of the same hue reads at
- * ~7:1 there, so the page swaps it in when the OS is dark — the
- * portal's colour mode follows the OS. */
-@media (prefers-color-scheme: dark) {
-  .lp {
-    --igni-orange-text: #FB923C;
-  }
+ * ~7:1 there, so the page swaps it in when it is dark. */
+:where([data-color-mode='dark']) .lp {
+  --igni-orange-text: #FB923C;
 }
 
 .lp-center {
@@ -2570,10 +2567,8 @@
   align-self: start;
 }
 
-@media (prefers-color-scheme: dark) {
-  .lp-eval--factory {
-    --lp-violet-text: #a371f7;
-  }
+:where([data-color-mode='dark']) .lp-eval--factory {
+  --lp-violet-text: #a371f7;
 }
 
 @media (max-width: 860px) {
@@ -3570,290 +3565,6 @@ p.lp-zones-unseen {
   font-size: 13px;
 }
 
-/* ── A product page ─────────────────────────────────────────────── */
-
-.lp-prod-hero h2 {
-  max-width: 900px;
-  margin-left: auto;
-  margin-right: auto;
-  font-size: clamp(34px, 5vw, 56px);
-  text-wrap: balance;
-}
-
-.lp-prod-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--igni-orange-text);
-}
-
-.lp-prod--violet .lp-prod-kicker {
-  color: var(--lp-violet);
-}
-
-.lp-prod--blue .lp-prod-kicker {
-  color: var(--lp-blue);
-}
-
-.lp-prod--blue .lp-step-n {
-  background-color: var(--lp-blue);
-}
-
-.lp-prod--violet .lp-step-n {
-  background-color: var(--lp-violet);
-}
-
-/* Under the hero: the one fact a reader needs before the rest. */
-.lp-prod-callout {
-  max-width: 760px;
-  margin: 28px auto 0;
-  padding: 16px 20px;
-  border: 1px solid var(--borderColor-default);
-  border-radius: 12px;
-  background-color: var(--bgColor-muted);
-  font-size: 15px;
-  line-height: 1.6;
-  text-align: left;
-  color: var(--fgColor-muted);
-}
-
-.lp-prod-callout strong {
-  color: var(--fgColor-default);
-}
-
-.lp-prod-points {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  max-width: 1120px;
-  margin: 0 auto;
-  text-align: left;
-}
-
-.lp-prod-points .lp-sec-card h4 {
-  margin-top: 0;
-}
-
-/* Two ways to use a module: its cards beside a short real sample. */
-.lp-prod-ways {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--base-size-24);
-  align-items: start;
-  max-width: 1120px;
-  margin: var(--base-size-24) auto 0;
-  text-align: left;
-}
-
-.lp-prod-ways-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--base-size-16);
-}
-
-.lp-prod-ways-list .lp-sec-card {
-  display: block;
-}
-
-.lp-prod-ways-list .lp-sec-card h4 {
-  margin-top: 0;
-}
-
-.lp-prod-how {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-  max-width: 1120px;
-  margin: 24px auto 0;
-  text-align: left;
-}
-
-.lp-prod-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lp-prod-steps li {
-  display: flex;
-  gap: 14px;
-}
-
-.lp-prod-steps .lp-step-n {
-  flex-shrink: 0;
-}
-
-.lp-prod--orange .lp-step-n {
-  background-color: var(--lp-orange);
-}
-
-.lp-prod-steps h4 {
-  margin: 4px 0 4px;
-  font-size: 16px;
-}
-
-.lp-prod-steps p,
-.lp-prod-list li,
-.lp-prod-notyet li,
-.lp-prod-proof-note p,
-.lp-prod-proof-note li {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--fgColor-muted);
-}
-
-.lp-prod-proof-note {
-  max-width: 760px;
-  margin: 24px auto 0;
-  text-align: left;
-}
-
-.lp-prod-proof-note p + *,
-.lp-prod-proof-note ul {
-  margin-top: 16px;
-}
-
-.lp-prod-proof-note ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-left: 20px;
-}
-
-.lp-prod-cols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px;
-  max-width: 1120px;
-  margin: 24px auto 0;
-  text-align: left;
-}
-
-.lp-prod-colhead {
-  margin: 0 0 16px;
-  font-size: 18px;
-}
-
-.lp-prod-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lp-prod-list strong {
-  color: var(--fgColor-default);
-}
-
-.lp-prod-notyet {
-  max-width: 1120px;
-  margin: 32px auto 0;
-  padding: 24px;
-  border: 1px dashed var(--lp-build);
-  border-radius: var(--lp-radius);
-  text-align: left;
-}
-
-.lp-prod-notyet h4 {
-  margin: 0 0 12px;
-  font-size: 16px;
-}
-
-.lp-prod-notyet ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding-left: 20px;
-}
-
-.lp-prod-table {
-  max-width: 520px;
-  margin: 24px auto 0;
-}
-
-.lp-prod-flat {
-  max-width: 640px;
-  margin: 16px auto 0;
-  font-size: 16px;
-  color: var(--fgColor-muted);
-}
-
-.lp-prod-docs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 20px;
-  margin-top: 16px;
-}
-
-.lp-prod-docs a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.lp-prod-others {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  max-width: 1120px;
-  margin: 24px auto 0;
-  text-align: left;
-}
-
-.lp-prod-other {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 20px;
-  border: 1px solid var(--borderColor-default);
-  border-radius: var(--lp-radius);
-  color: inherit;
-  text-decoration: none;
-}
-
-.lp-prod-other:hover {
-  border-color: var(--lp-orange-line);
-}
-
-.lp-prod-other span {
-  font-size: 14px;
-  color: var(--fgColor-muted);
-}
-
-/* The product page's cards have no icon, so the phone grid that puts
-   an icon beside the title does not apply. */
-.lp-prod-points .lp-sec-card {
-  display: block;
-}
-
-@media (max-width: 860px) {
-  .lp-prod-points,
-  .lp-prod-ways,
-  .lp-prod-how,
-  .lp-prod-cols,
-  .lp-prod-others {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lp-prod-how {
-    gap: 32px;
-  }
-}
-
 /* The unlimited band: the infinity icon beside its name. */
 .lp-band-icon {
   vertical-align: text-bottom;
@@ -3951,14 +3662,9 @@ p.lp-zones-unseen {
   }
 
   .lp-scn-more,
-  .lp-module-more,
-  .lp-prod-docs a {
+  .lp-module-more {
     min-height: var(--base-size-44);
     margin-top: 0;
-  }
-
-  .lp-prod-docs {
-    row-gap: 0;
   }
 
   .lp-pricelist summary {
@@ -3976,13 +3682,6 @@ p.lp-zones-unseen {
 
   .lp-code-line {
     padding-right: var(--base-size-32);
-  }
-
-  /* Product pages: consecutive sections on one background each added
-     3.5rem, so every heading sat under a var(--base-size-112) gap. */
-  .lp-prod:not(.lp-cmp) .landing-section {
-    padding-top: var(--base-size-40);
-    padding-bottom: var(--base-size-40);
   }
 
   .lp-h3-tight {

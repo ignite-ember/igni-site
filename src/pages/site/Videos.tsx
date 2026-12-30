@@ -188,7 +188,7 @@ export function ProductVideos({ product }: { product: string }) {
   return (
     <section className="landing-section lp-center" id="videos">
       <span className="landing-section-label">Watch</span>
-      <h3 className="lp-h3-tight">In under four minutes</h3>
+      <h3 className="lp-h3-tight">In under four minutes.</h3>
       <div className="lp-videos-row lp-videos-row--product">
         {videos.map((v) => (
           <VideoCard key={v.slug} video={v} />

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import 'highlight.js/styles/github.css'
-import { Breadcrumbs, Button, Heading, Label, Stack, Text } from '@primer/react'
-import { ArrowLeftIcon, ArrowRightIcon, BookIcon } from '@primer/octicons-react'
+import { Breadcrumbs, Stack } from '@primer/react'
+import { BookIcon } from '@primer/octicons-react'
 import { Blankslate } from '@primer/react/experimental'
 
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -14,6 +14,7 @@ import { CodeLanguageProvider } from '../docs/CodeLanguage'
 import { rehypeCodeGroups } from '../docs/rehypeCodeGroups'
 import { rehypeSdkLayout } from '../docs/rehypeSdkLayout'
 import { MobileTableOfContents, TableOfContents } from '../docs/DocToc'
+import { PrevNext } from '../docs/DocCards'
 import { useActiveSectionId } from '../docs/useActiveSectionId'
 import { SdkSidebar, SdkSidebarMobile } from '../docs/SdkSidebar'
 import {
@@ -58,7 +59,6 @@ export function SdkArticlePage(props: { version?: string; pkg?: string; page?: s
   const { version: rawVersion, pkg, page: slug } = props.pkg !== undefined ? props : params
   const version = resolveSdkVersion(rawVersion)
   const docs = useSdkDocs(version)
-  const navigate = useNavigate()
   const location = useLocation()
   const meta = docs && sdkPackage(pkg, docs)
   const page = docs && sdkPage(pkg, slug, docs)
@@ -116,14 +116,8 @@ export function SdkArticlePage(props: { version?: string; pkg?: string; page?: s
     )
   }
 
-  // The scroll is reset by ScrollToTop on every route change, so this
-  // only has to navigate.
-  const go = (to: string) => {
-    navigate(to)
-  }
-
   return (
-    <div className="docs-public-wrapper sdk-wrapper">
+    <main className="docs-public-wrapper sdk-wrapper">
       <div className="sdk-layout">
         <SdkSidebar docs={docs} pkg={meta.name} current={page.slug} />
 
@@ -143,19 +137,16 @@ export function SdkArticlePage(props: { version?: string; pkg?: string; page?: s
 
             <SdkSidebarMobile docs={docs} pkg={meta.name} current={page.slug} title={page.title} />
 
-            <div>
-              <Stack direction="horizontal" align="center" justify="space-between" wrap="wrap">
-                <div className="sdk-article-kicker">
-                  <Label variant="accent">{sdkLabel(meta)} {meta.version}</Label>
-                  <Text size="small" className="docs-muted">{SDK_CATEGORY_LABEL[page.category]}</Text>
-                </div>
-                <SdkVersionSelector version={version} rawVersion={rawVersion} pkg={meta.name} page={page.slug} />
-              </Stack>
-              <Heading as="h1" className="doc-article-title">
+            <header className="doc-article-head">
+              <p className="sdk-article-kicker">
+                <span>{sdkLabel(meta)} {meta.version}</span> · {SDK_CATEGORY_LABEL[page.category]}
+              </p>
+              <h1 className="doc-article-title">
                 {page.slug === 'overview' ? sdkLabel(meta) : page.title}
-              </Heading>
-              <Text className="docs-muted">{page.description}</Text>
-            </div>
+              </h1>
+              <p>{page.description}</p>
+              <SdkVersionSelector version={version} rawVersion={rawVersion} pkg={meta.name} page={page.slug} />
+            </header>
 
             <SdkVersionBanner version={version} pkg={meta.name} page={page.slug} />
 
@@ -173,23 +164,15 @@ export function SdkArticlePage(props: { version?: string; pkg?: string; page?: s
               </CodeLanguageProvider>
             </div>
 
-            <nav className="doc-prev-next" aria-label="Previous and next page">
-              {prev ? (
-                <Button variant="default" size="large" leadingVisual={ArrowLeftIcon} onClick={() => go(sdkPath(prev.package, prev.slug, '', version))}>
-                  {prev.title}
-                </Button>
-              ) : <span />}
-              {next ? (
-                <Button variant="default" size="large" trailingVisual={ArrowRightIcon} onClick={() => go(sdkPath(next.package, next.slug, '', version))}>
-                  {next.title}
-                </Button>
-              ) : <span />}
-            </nav>
+            <PrevNext
+              prev={prev && { title: prev.title, to: sdkPath(prev.package, prev.slug, '', version) }}
+              next={next && { title: next.title, to: sdkPath(next.package, next.slug, '', version) }}
+            />
           </Stack>
         </div>
 
         {toc.length > 2 && <TableOfContents sections={toc} activeSectionId={activeSectionId} />}
       </div>
-    </div>
+    </main>
   )
 }
