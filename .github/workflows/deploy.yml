@@ -68,8 +68,8 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-  # The Playwright suite in four parallel shards, after the ref checks above:
-  # one job ran it in about 19 of its 20 minutes.
+  # The Playwright suite in six parallel shards, after the ref checks above;
+  # ci.yml says why six.
   e2e:
     needs: check
     runs-on: ubuntu-24.04
@@ -77,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,8 +92,8 @@ jobs:
 
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
-      - name: Playwright (chromium), shard ${{ matrix.shard }} of 4
-        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}/4
+      - name: Playwright (chromium), shard ${{ matrix.shard }} of ${{ strategy.job-total }}
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
       - name: Keep the Playwright results on failure
         if: failure()
