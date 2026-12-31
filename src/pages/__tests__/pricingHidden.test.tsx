@@ -10,6 +10,7 @@ import { Route, Routes } from 'react-router-dom'
 import { renderWithProviders } from '../../test/render'
 import { LandingPage } from '../LandingPage'
 import { ProductPage } from '../ProductPage'
+import { AtlasPage } from '../AtlasPage'
 import {
   AUTOPILOT_PRICES,
   CODEINDEX_PRICES,
@@ -78,6 +79,13 @@ describe('prices are not published', () => {
     expect(document.querySelector('.lp-ratecard')).toBeNull()
     expect(document.body.textContent).not.toMatch(PER_PERSON)
     expect(document.body.textContent).not.toMatch(/Estimate a deal/)
+  })
+})
+
+describe('Atlas', () => {
+  test('names no price at all', () => {
+    render('/atlas', <AtlasPage />)
+    expect(document.body.textContent).not.toMatch(/€/)
   })
 })
 

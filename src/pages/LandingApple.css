@@ -50,8 +50,9 @@
   background-color: var(--ap-band);
 }
 
-/* The one black band, for the phones, in both themes. */
-.ap-band--dark {
+/* The one black band, for the phones, in both themes. Atlas's tile is as dark. */
+.ap-band--dark,
+.ap .ap-tile--atlas {
   --fgColor-default: color-mix(in srgb, white 96%, black);
   --fgColor-muted: color-mix(in srgb, white 64%, black);
   --igni-orange-text: color-mix(in srgb, var(--lp-orange) 82%, white);

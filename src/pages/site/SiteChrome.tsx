@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronDownIcon, MarkGithubIcon, MoonIcon, SunIcon } from '@primer/octicons-react'
-import { CALENDLY_URL, COMPARE_AGENTCORE, CONTACT_EMAIL, GITHUB_REPO, PRODUCT_GROUPS, PRODUCTS, mailto } from './siteData'
+import { MarkGithubIcon, MoonIcon, SunIcon } from '@primer/octicons-react'
+import { CALENDLY_URL, COMPARE_AGENTCORE, CONTACT_EMAIL, GITHUB_REPO, PRODUCTS, mailto } from './siteData'
+import { AtlasCard, ProductsMenu } from './NavMenu'
 import { HeaderCat } from '../../components/HeaderCat'
 import { setTheme, useTheme } from '../../theme/theme'
-
-function productsIn(slugs: string[]) {
-  return slugs.map((slug) => PRODUCTS.find((p) => p.slug === slug)!).filter(Boolean)
-}
 
 /* ── The public site's nav and footer ─────────────────────────────
  *
@@ -59,27 +56,7 @@ export function SiteNav({ home = false, titled = false }: { home?: boolean; titl
             <Name className="landing-nav-name">igni</Name>
           </a>
           <ul className="landing-nav-links lp-nav-center">
-            {/* Opens on hover and on keyboard focus; no state to get stuck. */}
-            <li className="lp-nav-products">
-              <button type="button" className="lp-nav-products-btn" aria-haspopup="true">
-                Products <ChevronDownIcon size={12} />
-              </button>
-              {/* One column per kind of product, side by side. */}
-              <div className="lp-nav-menu">
-                {PRODUCT_GROUPS.map((g) => (
-                  <div key={g.label} className="lp-nav-menu-group">
-                    <span className="lp-nav-menu-label">{g.label}</span>
-                    <span className="lp-nav-menu-note">{g.note}</span>
-                    {productsIn(g.slugs).map((p) => (
-                      <a key={p.slug} href={`/${p.slug}`}>
-                        <strong>{p.name}</strong>
-                        <span>{p.line}</span>
-                      </a>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </li>
+            <ProductsMenu />
             {SECTIONS.map((n) => (
               <li key={n.id}><a href={sectionHref(n.id, home)}>{n.label}</a></li>
             ))}
@@ -126,14 +103,12 @@ export function SiteNav({ home = false, titled = false }: { home?: boolean; titl
       {mobileNavOpen && (
         <div className="landing-mobile-nav-overlay" onClick={closeMobileNav}>
           <div className="landing-mobile-nav" onClick={(e) => e.stopPropagation()}>
-            {PRODUCT_GROUPS.map((g) => (
-              <div key={g.label} className="lp-mobile-nav-group">
-                <span className="lp-nav-menu-label">{g.label}</span>
-                {productsIn(g.slugs).map((p) => (
-                  <a key={p.slug} href={`/${p.slug}`} onClick={closeMobileNav}>{p.name}</a>
-                ))}
-              </div>
-            ))}
+            <AtlasCard art onClick={closeMobileNav} />
+            <div className="lp-mobile-nav-group">
+              {PRODUCTS.filter((p) => p.slug !== 'atlas').map((p) => (
+                <a key={p.slug} href={`/${p.slug}`} onClick={closeMobileNav}>{p.name}</a>
+              ))}
+            </div>
             {SECTIONS.map((n) => (
               <a key={n.id} href={sectionHref(n.id, home)} onClick={closeMobileNav}>{n.label}</a>
             ))}

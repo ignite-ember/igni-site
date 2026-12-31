@@ -4,6 +4,7 @@ import { BaseStyles, ThemeProvider } from "@primer/react";
 import { useTheme } from "./theme/theme";
 import { LandingPage } from "./pages/LandingPage";
 import { ProductPage } from "./pages/ProductPage";
+import { AtlasPage } from "./pages/AtlasPage";
 import { DownloadPage } from "./pages/DownloadPage";
 import { PricingInternalPage } from "./pages/PricingInternalPage";
 import { DocsPage } from "./pages/DocsPage";
@@ -71,6 +72,8 @@ export default function App() {
           <ScrollToTop />
           <Routes>
             <Route index element={<LandingPage />} />
+            {/* Atlas, the application on top of the modules. */}
+            <Route path="atlas" element={<AtlasPage />} />
             {/* One page per paid module. */}
             <Route path="codeindex" element={<ProductPage slug="codeindex" />} />
             <Route path="docchain" element={<ProductPage slug="docchain" />} />

@@ -1,0 +1,46 @@
+/* ── The Atlas page: what only it has (AtlasPage.tsx). No hex, no px. ── */
+
+.at-base {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 56rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.ap .at-base + .pp-aside a {
+  color: var(--igni-orange-text);
+}
+
+/* The tiles stand on the page itself here, so they take its raised grey. */
+.ap .at-base .ap-tile {
+  background-color: var(--ap-raised);
+}
+
+.at-stands {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  max-width: 68rem;
+}
+
+/* What is coming is the longer list: two columns of its own. */
+.at-stands > :last-child .pp-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+@media (max-width: 53.75rem) {
+  .at-stands {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .at-stands > :last-child .pp-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .at-base {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

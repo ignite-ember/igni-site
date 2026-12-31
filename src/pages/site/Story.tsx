@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { SectionHead } from './Sections'
 import { CodeWindow } from './CodeWindow'
 import { MODULES } from './moduleTiles'
+import { AtlasLoop } from './AtlasMap'
+import { ATLAS_PATH, ATLAS_STATUS } from './siteData'
 import desktopLight from '../../assets/igni-claims-plain-light.png'
 import desktopDark from '../../assets/igni-claims-plain-dark.png'
 import desktopNarrowLight from '../../assets/igni-claims-plain-mobile-light.png'
@@ -12,6 +14,7 @@ import { darkOnly, useTheme } from '../../theme/theme'
 
 /* ── What igni is, in one connected scene ─────────────────────────
  *
+ * Atlas stands on top: it runs the whole company on the modules.
  * igni is not a desktop app with extras: modules on the customer's
  * servers, clients in people's hands, and the igni core joining the two.
  * Every module stands on the core and every client hangs from it, so the
@@ -83,6 +86,10 @@ export function Story() {
             <strong>Your servers</strong>
             <span>GPUs you own, or dedicated GPUs you rent</span>
           </div>
+          <Tile kind="atlas" name="Atlas" href={ATLAS_PATH} line="Your whole company on autopilot, with your people in the loop. See where every task started, what changed it and how it got done." pill={ATLAS_STATUS}>
+            <AtlasLoop />
+          </Tile>
+          <Wires row="modules" count={MODULES.length} />
           <div className="ap-row ap-row--modules">
             {MODULES.map((m) => (
               <Tile key={m.name} kind="module" name={m.name} href={m.href} line={m.line}>

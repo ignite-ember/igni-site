@@ -1,0 +1,249 @@
+/* ── The nav's Products menu (NavMenu.tsx) ────────────────────────
+ *
+ * The drawings bring their own styles and take their colours from the
+ * landing page, so the menu names those colours itself: it is also on
+ * pages that do not have them. No hex, no px.
+ */
+
+.lp-nav-menu,
+.landing-mobile-nav {
+  --ap-bright: rgb(220 58 0);
+  --ap-accent: color-mix(in srgb, var(--lp-orange) 58%, darkred);
+  --ap-hairline: color-mix(in srgb, var(--fgColor-default) 14%, transparent);
+  --ap-card: var(--bgColor-muted);
+  --ap-band: color-mix(in srgb, var(--fgColor-default) 9%, var(--bgColor-default));
+}
+
+.lp-nav-menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: none;
+  flex-direction: column;
+  gap: var(--base-size-8);
+  width: min(70rem, calc(100vw - 2rem));
+  padding: var(--base-size-8);
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: 1.5rem;
+  background-color: var(--bgColor-default);
+  box-shadow: 0 2rem 5rem -1rem color-mix(in srgb, black 45%, transparent);
+  transform: translateX(-50%);
+}
+
+/* An invisible strip along the menu's top edge, so the pointer stays on
+   the menu while it crosses the gap below the Products link. */
+.lp-nav-menu::before {
+  content: '';
+  position: absolute;
+  inset: -1rem 0 auto;
+  height: 1rem;
+}
+
+.lp-nav-products:hover .lp-nav-menu,
+.lp-nav-products:focus-within .lp-nav-menu {
+  display: flex;
+  animation: nm-open 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes nm-open {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+.landing-nav .lp-nav-menu a:hover {
+  text-decoration: none;
+}
+
+.lp-nav-menu a:focus-visible {
+  outline: var(--borderWidth-thick) solid var(--igni-orange-text);
+  outline-offset: calc(-1 * var(--borderWidth-thick));
+}
+
+/* ── Atlas: always on black, like its stage ── */
+
+.landing-nav .nm-atlas,
+.landing-mobile-nav .nm-atlas {
+  --fgColor-default: color-mix(in srgb, white 96%, black);
+  --fgColor-muted: color-mix(in srgb, white 70%, black);
+
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  gap: var(--base-size-24);
+  align-items: center;
+  padding: var(--base-size-24) var(--base-size-32);
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.125rem;
+  background: radial-gradient(ellipse 60% 110% at 70% 115%, color-mix(in srgb, var(--ap-bright) 34%, black), black 72%) black;
+  color: var(--fgColor-default);
+  text-decoration: none;
+}
+
+.nm-atlas-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+}
+
+.nm-atlas-name {
+  display: flex;
+  gap: var(--base-size-12);
+  align-items: center;
+  font-size: var(--text-body-size-large);
+}
+
+.nm-atlas-name em {
+  padding: 0 var(--base-size-8);
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 var(--borderWidth-thin) color-mix(in srgb, white 34%, transparent);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  font-style: normal;
+  font-weight: var(--base-text-weight-normal);
+  line-height: 1.6;
+}
+
+.nm-atlas-title {
+  font-size: 2rem;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.nm-atlas-line {
+  color: var(--fgColor-muted);
+  font-size: 0.9375rem;
+  font-weight: var(--base-text-weight-normal);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.nm-more {
+  display: inline-flex;
+  gap: var(--base-size-6);
+  align-items: center;
+  margin-top: var(--base-size-4);
+  color: color-mix(in srgb, var(--lp-orange) 82%, white);
+  font-size: 0.9375rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.nm-more svg,
+.nm-module strong svg {
+  transition: translate 0.2s;
+}
+
+.nm-atlas:hover .nm-more svg,
+.nm-module:hover strong svg {
+  translate: 0.25rem 0;
+}
+
+.nm-atlas .nm-art {
+  display: block;
+  min-height: 12.5rem;
+}
+
+/* The words on the map stop the line behind them; here the ground is not plain black. */
+.nm-atlas .am text {
+  stroke-width: 4;
+}
+
+/* ── The modules ── */
+
+.nm-modules {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--base-size-8);
+}
+
+.landing-nav .nm-module {
+  display: flex;
+  flex-direction: column;
+  padding: var(--base-size-16) var(--base-size-16) var(--base-size-20);
+  border-radius: 1.125rem;
+  background-color: var(--bgColor-muted);
+  color: var(--fgColor-default);
+  transition: background-color 0.2s;
+}
+
+.landing-nav .nm-module:hover {
+  background-color: color-mix(in srgb, var(--fgColor-default) 6%, var(--bgColor-muted));
+}
+
+.nm-module .nm-art {
+  display: grid;
+  align-items: center;
+  height: 8rem;
+  margin-bottom: var(--base-size-16);
+  overflow: hidden;
+}
+
+.nm-module .nm-art > * {
+  width: 100%;
+  max-height: 100%;
+}
+
+/* More agents than the card can show. */
+.nm-module--fleet .nm-art {
+  align-items: start;
+  mask-image: linear-gradient(black 60%, transparent);
+}
+
+.nm-module--fleet .nm-art > * {
+  max-height: none;
+}
+
+.nm-module strong {
+  display: flex;
+  gap: var(--base-size-6);
+  align-items: center;
+  font-size: 1.125rem;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.nm-module strong svg {
+  color: var(--igni-orange-text);
+}
+
+.nm-line {
+  margin-top: var(--base-size-4);
+  color: var(--fgColor-muted);
+  font-size: 0.875rem;
+  font-weight: var(--base-text-weight-normal);
+  line-height: 1.4;
+}
+
+/* A low window: the words matter more than the drawings. */
+@media (max-height: 42rem) {
+  .nm-module .nm-art {
+    display: none;
+  }
+}
+
+/* ── In the phone's menu ── */
+
+.landing-mobile-nav .nm-atlas {
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--base-size-16);
+  margin-block: var(--base-size-8);
+  padding: var(--base-size-20);
+}
+
+.landing-mobile-nav .nm-atlas-title {
+  font-size: 1.625rem;
+}
+
+.landing-mobile-nav .nm-atlas .nm-art {
+  min-height: 0;
+  aspect-ratio: 1000 / 270;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-nav-products .lp-nav-menu {
+    animation: none;
+  }
+}
