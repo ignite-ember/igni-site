@@ -31,7 +31,7 @@ export const EVENTS: TaskEvent[] = [
   { name: 'Tom decides', kind: 'person', x: 695, y: B },
   { name: 'Refund paid', kind: 'result', x: 890, y: B },
   { name: 'Late delivery', kind: 'alarm', x: 110, y: C },
-  { name: 'Supplier called', kind: 'agent', x: 305, y: C },
+  { name: 'Supplier asked', kind: 'agent', x: 305, y: C },
   { name: 'New date', kind: 'agent', x: 500, y: C },
   { name: 'Client told', kind: 'agent', x: 695, y: C },
   { name: 'Plan changed', kind: 'result', x: 890, y: C },
@@ -44,14 +44,14 @@ export const HOURS = ['09:00', '10:00', '11:00', '14:00', '16:00'].map((name, i)
 export const LINKS: Link[] = [
   ['Client email', 'Contract draft'], ['Contract draft', 'New terms'], ['New terms', 'Anna decides'], ['Anna decides', 'Signed'],
   ['New rule', 'Policy approved'], ['Policy approved', 'New terms'],
-  ['Late delivery', 'Supplier called'], ['Supplier called', 'New date'], ['New date', 'Client told'], ['Client told', 'Plan changed'],
-  ['Supplier called', 'Refund asked'], ['Refund asked', 'Tom decides'], ['Tom decides', 'Refund paid'],
+  ['Late delivery', 'Supplier asked'], ['Supplier asked', 'New date'], ['New date', 'Client told'], ['Client told', 'Plan changed'],
+  ['Supplier asked', 'Refund asked'], ['Refund asked', 'Tom decides'], ['Tom decides', 'Refund paid'],
 ]
 
 /** The order in which it all happens. What starts a task comes first. */
 export const ORDER = [
   'Client email', 'New rule', 'Late delivery',
-  'Contract draft', 'Policy approved', 'New terms', 'Supplier called', 'Refund asked', 'New date',
+  'Contract draft', 'Policy approved', 'New terms', 'Supplier asked', 'Refund asked', 'New date',
   'Anna decides', 'Client told', 'Tom decides', 'Signed', 'Refund paid', 'Plan changed',
 ]
 /** How many of them start something. */
@@ -71,7 +71,7 @@ export function happened(n: number): States {
 }
 
 /** Kinds of work that keep coming become a way of working: the late delivery, here. */
-export const PATTERN = ['Late delivery', 'Supplier called', 'New date', 'Client told', 'Plan changed']
+export const PATTERN = ['Late delivery', 'Supplier asked', 'New date', 'Client told', 'Plan changed']
 
 /* ── One task: where it started, how it changed, how it ended ── */
 
