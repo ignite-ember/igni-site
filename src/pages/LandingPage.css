@@ -3470,99 +3470,15 @@ p.lp-zones-unseen {
   cursor: pointer;
 }
 
-.lp-nav-menu {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  display: none;
-  flex-direction: row;
-  gap: 8px;
-  width: max-content;
-  max-width: min(780px, calc(100vw - 32px));
-  padding: 12px;
-  border: 1px solid var(--borderColor-default);
-  border-radius: 12px;
-  background-color: var(--bgColor-default);
-  box-shadow: var(--shadow-floating-small);
-}
-
-/* An invisible strip along the menu's top edge, so the pointer stays on
-   the menu while it crosses the gap below the Products link. */
-.lp-nav-menu::before {
-  content: '';
-  position: absolute;
-  top: -16px;
-  left: 0;
-  right: 0;
-  height: 16px;
-}
-
-.lp-nav-products:hover .lp-nav-menu,
-.lp-nav-products:focus-within .lp-nav-menu {
-  display: flex;
-}
-
-.landing-nav-links .lp-nav-menu a {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: 8px;
-}
-
-.landing-nav-links .lp-nav-menu a:hover {
-  background-color: var(--bgColor-muted);
-  text-decoration: none;
-}
-
-.lp-nav-menu strong {
-  color: var(--fgColor-default);
-}
-
-.lp-nav-menu-group {
-  display: flex;
-  flex-direction: column;
-  width: 240px;
-}
-
-.lp-nav-menu-group + .lp-nav-menu-group {
-  padding-left: 8px;
-  border-left: 1px solid var(--borderColor-muted, var(--borderColor-default));
-}
-
-.lp-nav-menu-label {
-  padding: 4px 12px 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--fgColor-muted);
-}
-
-.lp-nav-menu-note {
-  padding: 0 12px 6px;
-  font-size: 12px;
-  color: var(--fgColor-muted);
-}
-
 .lp-mobile-nav-group {
   display: flex;
   flex-direction: column;
-}
-
-.lp-mobile-nav-group .lp-nav-menu-label {
-  padding: 14px 0 0;
 }
 
 /* The base rule drops the last link's divider; inside a group the last
    link is not the last in the menu. */
 .landing-mobile-nav .lp-mobile-nav-group a:last-child {
   border-bottom: 1px solid var(--borderColor-muted, var(--borderColor-default));
-}
-
-.lp-nav-menu span {
-  font-size: 13px;
 }
 
 /* The unlimited band: the infinity icon beside its name. */

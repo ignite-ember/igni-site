@@ -203,20 +203,21 @@ export const EVAL_ROWS: { q: string; index: number; grep: number }[] = [
 ]
 
 
+/** Atlas, the application on top of the modules. Not a paid module yet: no price, no licence. */
+export const ATLAS_PATH = '/atlas'
+/** Said wherever Atlas is named as a product. Change it here when it ships. */
+export const ATLAS_STATUS = 'Coming soon'
+/** One line under its name: the Products menu. */
+export const ATLAS_LINE = 'Your people stay in the loop. See where every task started, what changed it and how it got done.'
+
 /** The product pages, in nav order. */
-export const PRODUCTS: { slug: string; name: string; line: string }[] = [
-  { slug: 'codeindex', name: 'CodeIndex', line: 'Answers and reviews from a map of your code' },
+export const PRODUCTS: { slug: string; name: string; line: string; status?: string }[] = [
+  { slug: 'atlas', name: 'Atlas', line: 'Your whole company on autopilot, and the story of every task', status: ATLAS_STATUS },
   { slug: 'docchain', name: 'DocChain', line: 'Documents that know what they were built on' },
   { slug: 'fleet', name: 'Fleet', line: 'A cloud agent in an isolated VM for every person and app' },
+  { slug: 'codeindex', name: 'CodeIndex', line: 'Answers and reviews from a map of your code' },
   { slug: 'factory', name: 'Factory', line: 'Domain models trained on your data' },
 ]
 
 /** The comparison with AWS Bedrock AgentCore: linked from the footer and the Fleet page. */
 export const COMPARE_AGENTCORE = '/compare/agentcore'
-
-/** The Products menu: the pages grouped by what kind of thing each is. */
-export const PRODUCT_GROUPS: { label: string; note: string; slugs: string[] }[] = [
-  { label: 'Extensions', note: 'Add to the igni app', slugs: ['codeindex', 'docchain'] },
-  { label: 'Cloud', note: 'Agents on your servers', slugs: ['fleet'] },
-  { label: 'Models', note: 'Built from your data', slugs: ['factory'] },
-]

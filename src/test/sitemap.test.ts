@@ -55,6 +55,7 @@ describe('the committed sitemap', () => {
       '/',
       '/docs',
       '/compare/agentcore',
+      '/atlas',
       '/download',
       ...products,
       ...docCanonicalPaths().map((s) => `/${s}`),

@@ -80,7 +80,7 @@ const CEILINGS: Record<string, number> = {
   // −50 on 2026-12-30: the product pages moved to their own sheet
   // (ProductPage.css), which has none. −13 the same day: their last styles
   // here went with the comparison page's new look.
-  'pages/LandingPage.css': 759,
+  'pages/LandingPage.css': 737,
   // Geometry inside a `viewBox`, which is not CSS pixels. A
   // `font-size` on SVG text is a length in *user units* that scales
   // with the drawing, so a text-size token there would size a label
