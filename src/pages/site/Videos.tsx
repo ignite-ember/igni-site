@@ -144,7 +144,7 @@ export function VideoShelf() {
               <span>{g.line}</span>
             </h4>
             <ul>
-              {VIDEOS.filter((v) => v.kind === g.kind).map((v) => {
+              {VIDEOS.filter((v) => v.kind === g.kind && !v.soon).map((v) => {
                 const here = v.slug === current.slug
                 return (
                   <li key={v.slug}>
@@ -181,15 +181,15 @@ export function VideoShelf() {
   )
 }
 
-/** A module page's two films, explainer first; nothing for a module without any. */
-export function ProductVideos({ product }: { product: string }) {
+/** A product page's films, explainer first; nothing for a product without any. */
+export function ProductVideos({ product, title = 'In under four minutes.' }: { product: string; title?: string }) {
   const videos = VIDEOS.filter((v) => v.product === product)
   if (videos.length === 0) return null
   return (
     <section className="landing-section lp-center" id="videos">
       <span className="landing-section-label">Watch</span>
-      <h3 className="lp-h3-tight">In under four minutes.</h3>
-      <div className="lp-videos-row lp-videos-row--product">
+      <h3 className="lp-h3-tight">{title}</h3>
+      <div className={`lp-videos-row lp-videos-row--product${videos.length === 1 ? ' lp-videos-row--one' : ''}`}>
         {videos.map((v) => (
           <VideoCard key={v.slug} video={v} />
         ))}

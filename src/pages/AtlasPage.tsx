@@ -7,6 +7,7 @@ import { Tile } from './site/Story'
 import { ProductStage, type StageScene } from './site/stages/ProductStage'
 import { AtlasStage } from './site/stages/AtlasStage'
 import { useLean } from './site/lean'
+import { ProductVideos } from './site/Videos'
 import './landing-shared.css'
 import './LandingPage.css'
 import './LandingApple.css'
@@ -110,6 +111,8 @@ export function AtlasPage() {
       </section>
 
       <ProductStage label="How work lives in Atlas" scenes={SCENES} Drawing={AtlasStage} />
+
+      <ProductVideos product="atlas" title="In three minutes." />
 
       <section className="landing-section lp-center" id="autopilot">
         <SectionHead label="On autopilot" title={<>It does the work.<br /> Your people stay in the loop.</>}>

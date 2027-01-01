@@ -66,6 +66,14 @@ describe('the Atlas page', () => {
     expect(document.querySelector('main')).not.toHaveTextContent('igni Atlas')
   })
 
+  test('shows its film, which downloads nothing until it is played', () => {
+    renderWithProviders(<AtlasPage />, { route: '/atlas' })
+    const film = document.querySelector('#videos video')!
+    expect(film).toHaveAttribute('src', '/videos/atlas-explainer.mp4')
+    expect(film).toHaveAttribute('preload', 'none')
+    expect(screen.getByRole('button', { name: 'Play Atlas, explained, 2:59' })).toBeInTheDocument()
+  })
+
   test('makes no measured claim', () => {
     renderWithProviders(<AtlasPage />, { route: '/atlas' })
     expect(document.body.textContent).not.toMatch(/\d\s?%/)
