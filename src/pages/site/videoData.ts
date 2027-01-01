@@ -3,16 +3,18 @@ import docchainExplainerPoster from '../../assets/videos/docchain-explainer.webp
 import fleetExplainerPoster from '../../assets/videos/fleet-explainer.webp'
 import docchainDevelopersPoster from '../../assets/videos/docchain-developers.webp'
 import fleetDevelopersPoster from '../../assets/videos/fleet-developers.webp'
+import atlasExplainerPoster from '../../assets/videos/atlas-explainer.webp'
 
 /* ── The explainer and developer videos ───────────────────────────
  *
- * Five vertical films (9:16), made in igni__business-ops
+ * Six vertical films (9:16), made in igni__business-ops
  * (gtm/videos/<slug>): an overview of igni as a whole for someone who
  * has never heard of it, an explainer per module for leaders, compliance
  * people and engineers, and a developer cut of each that builds one real
  * app. The overview ends by sending viewers to the module explainers, and
  * the developer cuts open by sending newcomers to them, so the overview
- * comes first and each explainer before its developer cut.
+ * comes first and each explainer before its developer cut. Atlas is not
+ * out yet: its film is marked `soon`, and only its own page shows it.
  *
  * The files are not in this repository. Each final cut is 80 MB and a
  * web encode is still ~9 MB, which would grow the repository on every
@@ -23,7 +25,7 @@ import fleetDevelopersPoster from '../../assets/videos/fleet-developers.webp'
  * below). Only the posters are committed.
  */
 
-export type VideoProduct = 'igni' | 'docchain' | 'fleet'
+export type VideoProduct = 'igni' | 'docchain' | 'fleet' | 'atlas'
 
 export type Video = {
   slug: string
@@ -34,6 +36,8 @@ export type Video = {
   length: string
   desc: string
   poster: string
+  /** About something not out yet: not on the landing page's shelf. */
+  soon?: boolean
 }
 
 export const VIDEO_BASE = '/videos'
@@ -83,5 +87,15 @@ export const VIDEOS: readonly Video[] = [
     length: '3:33',
     desc: 'One app shipped to Fleet, a bank’s loan-file checker: spaces, events, schedules, packages, state, sites and traces.',
     poster: fleetDevelopersPoster,
+  },
+  {
+    slug: 'atlas-explainer',
+    product: 'atlas',
+    kind: 'explainer',
+    title: 'Atlas, explained',
+    length: '2:59',
+    desc: 'A company driven by AI: what most try first, where it breaks, and how Atlas is designed to get there. Coming soon.',
+    poster: atlasExplainerPoster,
+    soon: true,
   },
 ]

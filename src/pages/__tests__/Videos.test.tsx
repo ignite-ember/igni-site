@@ -1,6 +1,6 @@
 /**
  * The explainer and developer films: on the landing page's shelf and on
- * the DocChain and Fleet pages.
+ * the DocChain, Fleet and Atlas pages.
  *
  * What matters to a visitor: each film says what it is and how long it
  * runs before they press play, nothing downloads until they do, and two
@@ -11,6 +11,9 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '../../test/render'
 import { ProductVideos, VideoShelf } from '../site/Videos'
 import { VIDEOS } from '../site/videoData'
+
+/** What the shelf offers: everything that is out. */
+const SHELF = VIDEOS.filter((v) => !v.soon)
 
 let play: ReturnType<typeof vi.fn<() => Promise<void>>>
 let pause: ReturnType<typeof vi.fn<() => void>>
@@ -46,7 +49,7 @@ describe('the landing page shelf', () => {
 
   test('lists every film beside it: the overview, both explainers, then both developer cuts', () => {
     renderWithProviders(<VideoShelf />)
-    expect(list().map((b) => b.getAttribute('aria-label'))).toEqual(VIDEOS.map((v) => `${v.title}, ${v.length}`))
+    expect(list().map((b) => b.getAttribute('aria-label'))).toEqual(SHELF.map((v) => `${v.title}, ${v.length}`))
     const group = (name: RegExp) => screen.getByRole('heading', { name }).parentElement!
     expect(within(group(/^Start here/)).getByText('igni, explained')).toBeInTheDocument()
     expect(within(group(/^Explained/)).getByText('DocChain, explained')).toBeInTheDocument()
@@ -57,7 +60,7 @@ describe('the landing page shelf', () => {
 
   test('each film in the list says how long it runs and what it covers', () => {
     renderWithProviders(<VideoShelf />)
-    for (const v of VIDEOS) {
+    for (const v of SHELF) {
       const item = screen.getByRole('button', { name: `${v.title}, ${v.length}` })
       expect(item).toHaveAccessibleDescription(v.desc)
     }
@@ -130,6 +133,13 @@ describe('a module page', () => {
       `/videos/${product}-explainer.mp4`,
       `/videos/${product}-developers.mp4`,
     ])
+  })
+
+  test('Atlas has one film, which says it is coming soon and stays off the landing page', () => {
+    const { container } = renderWithProviders(<ProductVideos product="atlas" title="In three minutes." />)
+    expect(films(container).map((f) => f.getAttribute('src'))).toEqual(['/videos/atlas-explainer.mp4'])
+    expect(container.querySelector('figcaption')).toHaveTextContent(/Coming soon/)
+    expect(SHELF.map((v) => v.product)).not.toContain('atlas')
   })
 
   test('starting one film pauses the other', () => {
